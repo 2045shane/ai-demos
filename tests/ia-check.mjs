@@ -137,7 +137,7 @@ const pluginUrls = {
 };
 const titles = catalog.projects.map((item) => item.title);
 const githubLinks = catalog.projects.filter((item) => /^https:\/\/github\.com\/2045shane\//.test(item.url || ""));
-check(titles.length === 16, "plugins list sixteen cards");
+check(titles.length === 17, "plugins list seventeen cards");
 check(Object.keys(pluginUrls).length === 15, "plugins list fifteen GitHub links");
 check(githubLinks.length === 15, "catalog projects contain fifteen GitHub links");
 check(titles.at(-1) === "AI研究", "AI研究 stays last");
@@ -155,6 +155,11 @@ Object.entries(pluginUrls).forEach(([title, url]) => {
 const research = catalog.projects.find((item) => item.title === "AI研究");
 check(research && research.url === "" && !LabIA.pluginOffersDownload(research), "AI研究 has no download");
 check(research && String(research.contact).includes("珊哥爱读书"), "AI研究 keeps the contact line");
+const languageStudy = catalog.projects.find((item) => item.title === "语言学习");
+check(languageStudy && languageStudy.url === "" && !LabIA.pluginOffersDownload(languageStudy), "语言学习 has no download");
+check(languageStudy && String(languageStudy.contact).includes("珊哥爱读书"), "语言学习 keeps the contact line");
+check(titles.indexOf("语言学习") !== -1 && titles.indexOf("语言学习") < titles.indexOf("AI研究"), "语言学习 sits before AI研究");
+
 
 const countdown = catalog.works.find((item) => item.url === "job-countdown/");
 check(countdown && countdown.section === "play", "job-countdown section is play");

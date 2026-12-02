@@ -14,7 +14,7 @@ U0 已关（Shane → 黑执事，按默认）。v6 规则继续有效，本 cut
 1. 没有独立 Latest 整段。教学区顶部最多 1 张 Featured，从 `section !== "play"` 的教学实验里按日期从新到旧取 1 条；同一天再按 `url` 倒序。
 2. 小红书互动课：只有仓库里已经有站内页，或 catalog 里已经有真实外链时，才放进教学。本仓库两者都没有，不造卡。
 3. 导航左侧保持 `SHANE / AI LAB`。右侧为「插件 · 教学 · 好玩 · 新闻 · 关于 · 联系我」。
-4. 未公开「AI研究」留在插件区：`url` 为空，只显示联系我，不提供下载。
+4. 未公开「语言学习」和「AI研究」留在插件区：`url` 为空，只显示联系我，不提供下载。「AI研究」仍排在最后。
 5. Hugging Face 已按 Shane 的要求放进新闻，地址固定 `https://huggingface.co/`，排在原来 15 站后面。
 
 ## 导航
@@ -83,6 +83,7 @@ U0 已关（Shane → 黑执事，按默认）。v6 规则继续有效，本 cut
 | 房产工具 | `https://github.com/2045shane/property-listing-tools` |
 | 能否投递 | `https://github.com/2045shane/remote-from` |
 | PHI Mask 本地脱敏 | `https://github.com/2045shane/phi-mask` |
+| 语言学习 | `url` 为空；`contact` 为小红书私信「珊哥爱读书」；标签为未公开 · 本机工具 |
 | AI研究 | `url` 为空；`contact` 为小红书私信「珊哥爱读书」 |
 
 已有 GitHub 地址不改。公开卡新标签打开。`url` 为空的卡不渲染外链，也不提供下载。
@@ -138,4 +139,4 @@ U0 已关（Shane → 黑执事，按默认）。v6 规则继续有效，本 cut
 
 `npm test` 跑 `tests/ia-check.mjs`。`.github/workflows/ia-check.yml` 在 pull request 和推送到 `main` 时跑同一条命令。
 
-检查锁住：导航六项文案和锚点（新闻在好玩与关于之间）、区块 id 顺序、Hero 四句、没有独立 Latest、Featured 不抽好玩、职业倒计时的 `section` 与 URL、十六张插件卡和十五条 GitHub 地址、「AI研究」无下载且排在插件表最后、联系我在关于之后且无邮箱、无主题切换、教学页和旧跳转页返回 200、新闻正好 16 条且 URL 与中文说明与上表一致（含 Hugging Face `https://huggingface.co/`）、新闻卡新标签打开并带 `noopener`。
+检查锁住：导航六项文案和锚点（新闻在好玩与关于之间）、区块 id 顺序、Hero 四句、没有独立 Latest、Featured 不抽好玩、职业倒计时的 `section` 与 URL、十七张插件卡和十五条 GitHub 地址、「语言学习」与「AI研究」无下载且「AI研究」排在插件表最后、联系我在关于之后且无邮箱、无主题切换、教学页和旧跳转页返回 200、新闻正好 16 条且 URL 与中文说明与上表一致（含 Hugging Face `https://huggingface.co/`）、新闻卡新标签打开并带 `noopener`。
