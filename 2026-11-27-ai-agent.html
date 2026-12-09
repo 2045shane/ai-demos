@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>智能体：AI 怎么自己动手干活？· AI替我说</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;background:#E0F2FE;color:#1E3A5F;min-height:100vh;}
+.wrap{max-width:720px;margin:0 auto;padding:36px 20px 60px;}
+.badge{display:inline-block;background:#DBEAFE;border:2px solid #2563EB;color:#1D4ED8;font-size:14px;font-weight:700;padding:6px 16px;border-radius:999px;}
+h1{font-size:32px;line-height:1.35;font-weight:900;margin-top:16px;}
+h1 .hl{background:#F97316;color:#fff;padding:0 10px;border-radius:8px;display:inline-block;transform:rotate(-1deg);}
+.def{margin-top:18px;font-size:17px;line-height:1.8;background:#fff;border:2px solid #BFDBFE;border-radius:16px;padding:18px 20px;}
+.def b{color:#2563EB;}
+.meta{margin-top:12px;font-size:13px;color:#64748B;}
+.card{background:#fff;border:2px solid #BFDBFE;border-radius:20px;padding:22px;margin-top:22px;}
+.card h2{font-size:20px;}
+.card .hint{font-size:14px;color:#64748B;margin-top:6px;line-height:1.6;}
+.tasks{display:flex;flex-direction:column;gap:10px;margin-top:16px;}
+.task{border:2px solid #BFDBFE;background:#F0F9FF;border-radius:12px;padding:14px 16px;font-size:17px;font-weight:700;text-align:left;cursor:pointer;color:#1E3A5F;}
+.task:hover{border-color:#2563EB;}
+.task.on{border-color:#2563EB;background:#DBEAFE;}
+.perm{margin-top:18px;background:#FFF7ED;border:2px solid #FDBA74;border-radius:12px;padding:14px 16px;font-size:15px;line-height:1.6;font-weight:700;color:#7C2D12;}
+.perm input{width:20px;height:20px;accent-color:#F97316;vertical-align:-3px;margin-right:8px;}
+.perm .sub{font-weight:500;font-size:13px;color:#9A3412;margin-top:6px;}
+.loop{margin-top:18px;display:flex;flex-direction:column;gap:10px;}
+.step{display:none;border-radius:14px;padding:16px 18px;font-size:16px;line-height:1.7;}
+.step.show{display:block;}
+.step.think{background:#EFF6FF;border:2px solid #93C5FD;}
+.step.act{background:#FFF7ED;border:2px solid #FDBA74;}
+.step.see{background:#F0FDF4;border:2px solid #86EFAC;}
+.step.done{background:#1E3A5F;color:#E0F2FE;border:2px solid #1E3A5F;}
+.step .k{font-weight:900;font-size:15px;letter-spacing:1px;}
+.step.think .k{color:#1D4ED8;}
+.step.act .k{color:#EA580C;}
+.step.see .k{color:#15803D;}
+.step.done .k{color:#F97316;}
+.ask{display:none;margin-top:14px;background:#FEF2F2;border:2px solid #FCA5A5;border-radius:14px;padding:16px 18px;font-size:16px;line-height:1.7;}
+.ask.show{display:block;}
+.ask .btns{display:flex;gap:10px;margin-top:12px;}
+.ask button{flex:1;border:none;border-radius:10px;padding:12px;font-size:16px;font-weight:900;cursor:pointer;}
+.ask .yes{background:#2563EB;color:#fff;}
+.ask .no{background:#E2E8F0;color:#1E3A5F;}
+.next{margin-top:18px;width:100%;border:none;border-radius:12px;background:#1E3A5F;color:#E0F2FE;padding:15px;font-size:18px;font-weight:900;cursor:pointer;}
+.next:disabled{background:#CBD5E1;color:#64748B;cursor:default;}
+.next.orange{background:#F97316;color:#fff;}
+.progress{margin-top:14px;font-size:14px;color:#64748B;text-align:center;font-weight:700;}
+.end{margin-top:26px;font-size:16px;line-height:1.8;background:#1E3A5F;color:#E0F2FE;border-radius:16px;padding:20px;}
+.end b{color:#FDBA74;}
+footer{margin-top:26px;text-align:center;font-size:13px;color:#64748B;line-height:1.8;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="badge">🤖 AI替我说 · 智能体 AI Agent</span>
+  <h1>AI 不只会聊天，<span class="hl">还会自己干活</span></h1>
+  <p class="def"><b>智能体就是会自己动手干活的 AI：你给它一个目标，它自己拆步骤、挑工具、看结果、再调整，一步步把事办完，而不只是陪你聊天。</b>下面 3 个任务，你来当指挥官，派它去干活。</p>
+  <p class="meta">作者：AI替我说 · 2026-11-27 · 网页内金额、票号为示意</p>
+
+  <div class="card">
+    <h2>🎯 第一步：给智能体派个任务</h2>
+    <p class="hint">点一个任务，智能体就开始「想 → 做 → 看」的循环。每点一次「下一步」，走一轮。</p>
+    <div class="tasks">
+      <button class="task on" onclick="pickTask(0,this)">🎫 任务一：订下周五去上海的票</button>
+      <button class="task" onclick="pickTask(1,this)">🗺️ 任务二：做一份三天上海旅行攻略</button>
+      <button class="task" onclick="pickTask(2,this)">🧾 任务三：整理本周的 5 张报销单</button>
+    </div>
+    <div class="perm">
+      <label><input type="checkbox" id="payPerm">允许智能体直接花钱（下单、付款）</label>
+      <div class="sub">默认没勾：碰到花钱的步骤，它会先停下来问你。勾上再试一次任务一，看看有什么不同。</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🔄 智能体的干活现场</h2>
+    <p class="hint">想 Thought → 做 Action → 看 Observation，循环直到办完。</p>
+    <div class="loop" id="loop"></div>
+    <div class="ask" id="ask">
+      <b>💳 这一步要花 ¥553（示意），智能体停下来先问你</b><br>
+      它没有直接下单，因为你没给它花钱的权限。花钱、下单这种步骤，先问你再动手，才是安全的用法。
+      <div class="btns">
+        <button class="yes" onclick="confirmPay(true)">确认下单</button>
+        <button class="no" onclick="confirmPay(false)">先不买了</button>
+      </div>
+    </div>
+    <button class="next" id="nextBtn" onclick="nextStep()">下一步 ▶</button>
+    <div class="progress" id="progress"></div>
+  </div>
+
+  <div class="end">🤔 <b>想一想：</b>智能体的本事不是它多聪明，而是「想 → 做 → 看」的循环加上工具和记忆。但它也会走偏、打转、编结果，所以用之前先定好边界：<b>先给只读权限，花钱的步骤让它先问你</b>。如果有个智能体帮你干活，你最想先交给它什么事？</div>
+
+  <footer>作者：AI替我说 · 2026-11-27<br>原理参考 ReAct 论文（Yao 等，2022，arXiv:2210.03629）· 网页内金额、票号为示意</footer>
+</div>
+
+<script>
+var TASKS = [
+  { name: "订下周五去上海的票", steps: [
+    {k:"think", t:"想：下周五去上海，先查有哪些车次和票价。"},
+    {k:"act", t:"做：调「查票」工具，查下周五上海方向的车次。"},
+    {k:"see", t:"看：看到 3 趟车，最便宜的 ¥553（示意），二等座有票。"},
+    {k:"think", t:"想：比价完成，选最便宜的这趟。下一步是下单——要花钱。"},
+    {k:"act", t:"做：调「下单」工具，准备付款 ¥553（示意）。", pay:true},
+    {k:"see", t:"看：下单成功，票号已出，回来向你汇报。"},
+    {k:"done", t:"✅ 办完了：下周五去上海的票已订好，最便宜那趟 ¥553（示意）。"}
+  ]},
+  { name: "做一份三天上海旅行攻略", steps: [
+    {k:"think", t:"想：三天行程，先查天气，再按天气排室内外景点。"},
+    {k:"act", t:"做：调「查天气」工具，查未来三天的上海天气。"},
+    {k:"see", t:"看：周六晴、周日有雨，周日改排室内景点。"},
+    {k:"think", t:"想：按天气排好 3 天行程，再查每个景点的门票。"},
+    {k:"act", t:"做：调「查门票」工具，逐个查门票价格和开放时间。"},
+    {k:"see", t:"看：门票信息齐了，攻略写好交给你。"},
+    {k:"done", t:"✅ 办完了：三天攻略已按天气排好，周日是室内路线，门票信息都附上了。"}
+  ]},
+  { name: "整理本周的 5 张报销单", steps: [
+    {k:"think", t:"想：先把 5 张票据按类别分好，再逐张核对金额。"},
+    {k:"act", t:"做：调「读票据」工具，读出 5 张票据的金额和类别。"},
+    {k:"see", t:"看：5 张都读出来了，其中 1 张金额模糊，看不清。"},
+    {k:"think", t:"想：模糊的那张先标出来问你，不猜。"},
+    {k:"act", t:"做：把清楚的 4 张汇总成表，模糊的 1 张单独列出。"},
+    {k:"see", t:"看：表格做好了，等你确认那张模糊的。"},
+    {k:"done", t:"✅ 办完了：4 张已汇总成表，1 张模糊的单独标出，等你确认——没把握的不硬猜。"}
+  ]}
+];
+var LABEL = {think:"💭 想 Thought", act:"🛠️ 做 Action", see:"👀 看 Observation", done:"🎉 完成"};
+var cur = 0, idx = 0, waitingPay = false;
+
+function renderLoop(){
+  var box = document.getElementById("loop");
+  box.innerHTML = "";
+  var steps = TASKS[cur].steps;
+  for (var i = 0; i < idx; i++){
+    var s = steps[i];
+    var d = document.createElement("div");
+    d.className = "step show " + s.k;
+    d.innerHTML = '<div class="k">' + LABEL[s.k] + '</div>' + s.t;
+    box.appendChild(d);
+  }
+  document.getElementById("progress").textContent =
+    idx >= steps.length ? "任务完成 🎉" : "已走 " + idx + " / " + steps.length + " 步 · " + TASKS[cur].name;
+  var btn = document.getElementById("nextBtn");
+  btn.disabled = idx >= steps.length || waitingPay;
+  btn.textContent = idx >= steps.length ? "✅ 这个任务办完了" : "下一步 ▶";
+}
+
+function pickTask(i, el){
+  cur = i; idx = 0; waitingPay = false;
+  document.getElementById("ask").classList.remove("show");
+  var btns = document.querySelectorAll(".task");
+  for (var j = 0; j < btns.length; j++) btns[j].classList.remove("on");
+  el.classList.add("on");
+  renderLoop();
+}
+
+function nextStep(){
+  var steps = TASKS[cur].steps;
+  if (idx >= steps.length) return;
+  var s = steps[idx];
+  if (s.pay && !document.getElementById("payPerm").checked){
+    waitingPay = true;
+    document.getElementById("ask").classList.add("show");
+    document.getElementById("nextBtn").disabled = true;
+    return;
+  }
+  idx++;
+  renderLoop();
+}
+
+function confirmPay(ok){
+  document.getElementById("ask").classList.remove("show");
+  waitingPay = false;
+  if (ok){
+    idx++;
+    renderLoop();
+  } else {
+    var box = document.getElementById("loop");
+    var d = document.createElement("div");
+    d.className = "step show done";
+    d.innerHTML = '<div class="k">⏸️ 已停下</div>你说先不买，智能体停下了，没花一分钱。想买的时候再派它去。';
+    box.appendChild(d);
+    document.getElementById("progress").textContent = "任务已停下 · 没花一分钱";
+    document.getElementById("nextBtn").disabled = true;
+    document.getElementById("nextBtn").textContent = "⏸️ 已停下，等你决定";
+  }
+}
+
+renderLoop();
+</script>
+</body>
+</html>

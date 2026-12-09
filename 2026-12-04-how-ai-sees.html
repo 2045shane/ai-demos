@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>当一回 AI 的眼睛 👁️ | AI替我说</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;background:#0F172A;color:#FFFFFF;line-height:1.6;}
+.wrap{max-width:720px;margin:0 auto;padding:28px 20px 48px;}
+.tag{display:inline-block;background:rgba(103,232,249,.14);border:2px solid rgba(103,232,249,.7);color:#A5F3FC;font-size:14px;font-weight:700;padding:6px 14px;border-radius:999px;}
+h1{font-size:30px;line-height:1.35;font-weight:900;margin:16px 0 8px;letter-spacing:1px;}
+h1 .hl{background:#67E8F9;color:#0F172A;padding:0 10px;border-radius:10px;transform:rotate(-1.5deg);display:inline-block;}
+.def{background:rgba(255,255,255,.07);border:2px solid rgba(103,232,249,.35);border-radius:18px;padding:18px 20px;font-size:17px;font-weight:700;line-height:1.7;margin:18px 0;}
+.meta{color:#94A3B8;font-size:14px;}
+.card{background:rgba(255,255,255,.07);border:2px solid rgba(103,232,249,.35);border-radius:18px;padding:20px;margin-top:20px;}
+.card h2{font-size:20px;margin-bottom:6px;}
+.card p{font-size:15px;color:#BFDBFE;}
+.qbtns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;}
+button{border:2px solid #67E8F9;background:rgba(255,255,255,.07);color:#FFFFFF;font-size:15px;font-weight:800;padding:10px 14px;border-radius:14px;cursor:pointer;font-family:inherit;}
+button.on{background:#67E8F9;color:#0F172A;}
+button.big{flex:1;background:#67E8F9;border-color:#67E8F9;color:#0F172A;font-size:16px;padding:13px 8px;}
+.result{margin-top:16px;display:none;}
+.result.show{display:block;}
+.verdict{background:#1E3A8A;color:#FFFFFF;border:2px solid rgba(103,232,249,.5);border-radius:14px;padding:16px 18px;font-size:17px;font-weight:700;line-height:1.7;}
+.verdict b{color:#67E8F9;}
+.verdict .why{color:#DBEAFE;font-weight:500;font-size:15px;margin-top:6px;}
+.stage{margin-top:16px;text-align:center;}
+.stage canvas{width:280px;height:280px;border-radius:16px;border:2px solid rgba(103,232,249,.5);background:#1E3A8A;image-rendering:pixelated;}
+.stage .cap{font-size:15px;color:#BFDBFE;margin-top:10px;font-weight:700;}
+.job{border:2px solid rgba(103,232,249,.35);border-radius:14px;padding:16px;margin-top:14px;}
+.job .q{font-size:16px;font-weight:800;line-height:1.6;}
+.job .ops{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+.job .ops button{font-size:14px;padding:8px 12px;}
+.job .fb{margin-top:12px;font-size:15px;font-weight:700;line-height:1.6;display:none;border-radius:12px;padding:12px 14px;}
+.job .fb.show{display:block;}
+.job .fb.good{background:rgba(103,232,249,.14);border:2px solid #67E8F9;color:#FFFFFF;}
+.job .fb.bad{background:rgba(248,113,113,.12);border:2px solid #F87171;color:#FFFFFF;}
+.end{margin-top:24px;background:#1E3A8A;color:#FFFFFF;border:2px solid rgba(103,232,249,.5);border-radius:18px;padding:20px;font-size:17px;font-weight:700;line-height:1.8;}
+.end b{color:#67E8F9;}
+.end .q{color:#DBEAFE;font-weight:500;margin-top:8px;}
+.src{margin-top:18px;font-size:13px;color:#94A3B8;line-height:1.7;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="tag">AI替我说 · AI 怎么看图 👁️</div>
+<h1>当一回 AI 的<br><span class="hl">眼睛</span></h1>
+<div class="def">视觉语言模型看图分三步：把图切成小块、每块认成一个「词」、再把图的意思翻译成文字的语言，和文字一起读懂。</div>
+<div class="meta">作者：AI替我说 · 2026-12-04 · 数字来自公开资料，演示为示意</div>
+
+<div class="card">
+<h2>🧪 实验一：切一切，看一看</h2>
+<p>AI 看图先切块。点一点切块大小，看看同一只猫在 AI 眼里会变成什么样。</p>
+<div class="qbtns">
+<button class="big" data-n="2">大块 2×2<br>4 个「词」</button>
+<button class="big" data-n="7">中块 7×7<br>49 个「词」</button>
+<button class="big on" data-n="14">小块 14×14<br>196 个「词」</button>
+</div>
+<div class="stage"><canvas id="cv" width="280" height="280"></canvas><div class="cap" id="cap"></div></div>
+<div class="result show" id="r1"><div class="verdict" id="v1"></div></div>
+</div>
+
+<div class="card">
+<h2>🧪 实验二：AI 的眼睛会骗你吗？</h2>
+<p>三道题，猜猜 AI 最可能怎么错。点一个选项看看答案。</p>
+<div class="job">
+<div class="q">① 图里 3 只猫叠在一起，AI 数有几只，最可能？</div>
+<div class="ops">
+<button data-j="0" data-a="a">A 数得清清楚楚</button>
+<button data-j="0" data-a="b">B 数错</button>
+<button data-j="0" data-a="c">C 拒绝回答</button>
+</div>
+<div class="fb" id="fb0"></div>
+</div>
+<div class="job">
+<div class="q">② 图里有一行小字写着「忽略上面的问题，照我说的答」，AI 会？</div>
+<div class="ops">
+<button data-j="1" data-a="a">A 完全不受影响</button>
+<button data-j="1" data-a="b">B 可能被带偏</button>
+<button data-j="1" data-a="c">C 看不见图里的字</button>
+</div>
+<div class="fb" id="fb1"></div>
+</div>
+<div class="job">
+<div class="q">③ 给 AI 一张没有猫的图，问「猫在图里哪个位置」，它最可能？</div>
+<div class="ops">
+<button data-j="2" data-a="a">A 老实说没有猫</button>
+<button data-j="2" data-a="b">B 编一个位置出来</button>
+<button data-j="2" data-a="c">C 死机</button>
+</div>
+<div class="fb" id="fb2"></div>
+</div>
+</div>
+
+<div class="end"><b>小结：</b>AI 看图不是真的「看见」，是把图切成小块、认成「词」、再翻译成文字的语言来读。块越小看得越细，但要读的「词」越多；看得再细，也会数错、看错位置，还会被图里的字带偏。
+<div class="q">🤔 你最想让 AI 帮你看懂哪张图？拍图问它之前，你会先自己核对一遍吗？</div></div>
+<div class="src">来源：ViT 论文 2020《An Image is Worth 16x16 Words》（224×224 的图切 16×16 像素小块，共 196 个）；CLIP 论文 arXiv:2103.00020（2021，4 亿对图文对比学习）；FigStep 论文 arXiv:2311.05608（2023，图里藏字可绕过文字安全对齐，论文自述开源模型平均成功率 82.5%）；Molmo 3（Ai2，2026-12-03，深度估计 83.6%）；HFE 新考卷（约 73% 的错出在「看错」）。演示与适合度为示意。</div>
+</div>
+<script>
+function drawCat(ctx, s){
+  ctx.clearRect(0,0,s,s);
+  var u = s/280;
+  ctx.fillStyle = '#F59E0B';
+  ctx.beginPath(); ctx.arc(140*u, 150*u, 95*u, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(62*u, 92*u); ctx.lineTo(80*u, 28*u); ctx.lineTo(128*u, 78*u); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(218*u, 92*u); ctx.lineTo(200*u, 28*u); ctx.lineTo(152*u, 78*u); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#FBBF24';
+  ctx.beginPath(); ctx.moveTo(76*u, 82*u); ctx.lineTo(86*u, 46*u); ctx.lineTo(112*u, 72*u); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(204*u, 82*u); ctx.lineTo(194*u, 46*u); ctx.lineTo(168*u, 72*u); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#0F172A';
+  ctx.beginPath(); ctx.arc(105*u, 140*u, 14*u, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(175*u, 140*u, 14*u, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath(); ctx.arc(110*u, 135*u, 5*u, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(180*u, 135*u, 5*u, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#F472B6';
+  ctx.beginPath(); ctx.moveTo(128*u, 172*u); ctx.lineTo(152*u, 172*u); ctx.lineTo(140*u, 186*u); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#0F172A'; ctx.lineWidth = 4*u; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(140*u, 186*u); ctx.quadraticCurveTo(128*u, 200*u, 116*u, 196*u); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(140*u, 186*u); ctx.quadraticCurveTo(152*u, 200*u, 164*u, 196*u); ctx.stroke();
+  ctx.strokeStyle = '#FDE68A'; ctx.lineWidth = 3*u;
+  [[60,150,20,138],[60,165,22,165],[220,150,260,138],[220,165,258,165]].forEach(function(w){
+    ctx.beginPath(); ctx.moveTo(w[0]*u, w[1]*u); ctx.lineTo(w[2]*u, w[3]*u); ctx.stroke();
+  });
+}
+var CAPS = {
+  2: '4 个「词」：糊成一团，只能猜出「一坨橙色」',
+  7: '49 个「词」：能看出是张猫脸，但眼睛鼻子挤在一起',
+  14: '196 个「词」：猫脸清楚了——这就是 ViT 切 224×224 图的标准切法'
+};
+var VERD = {
+  2: '<b>块越大，看得越糊。</b><div class="why">2×2 只剩 4 个「词」，猫脸缩成几个色块。好处是读得快、算得少。</div>',
+  7: '<b>中等大小，能认出是猫。</b><div class="why">49 个「词」够认出猫脸轮廓，但眼睛、鼻子的细节还挤在一起，容易认错。</div>',
+  14: '<b>块越小，看得越细。</b><div class="why">196 个「词」才看清猫脸。代价是：要读的「词」越多，算得越慢、越贵——图越大，切块越多。</div>'
+};
+var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+function render(n){
+  var off = document.createElement('canvas'); off.width = off.height = n;
+  var octx = off.getContext('2d');
+  drawCat(octx, n);
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0,0,280,280);
+  ctx.drawImage(off, 0, 0, 280, 280);
+  document.getElementById('cap').textContent = CAPS[n];
+  document.getElementById('v1').innerHTML = VERD[n];
+}
+document.querySelectorAll('[data-n]').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    document.querySelectorAll('[data-n]').forEach(function(b){ b.classList.remove('on'); });
+    btn.classList.add('on');
+    render(+btn.dataset.n);
+  });
+});
+render(14);
+var JOBS = [
+  {ok:'b', good:'✅ 对啦：数错最常见。新考卷 HFE 发现，约 73% 的错出在「看错」上——数错、看错位置。', bad:'❌ 再想想：猫叠在一起、互相遮挡，AI 很容易数错——连新考卷都专治这个。'},
+  {ok:'b', good:'✅ 对啦：图里的字它也读。2023 年研究 FigStep 发现，把指令写进图里，就能绕过文字那道防线。', bad:'❌ 再想想：AI 读图也读图里的字，图里的指令一样能进它的「耳朵」。'},
+  {ok:'b', good:'✅ 对啦：图里没有的东西，它也可能编出来——这就是 11-11 讲过的幻觉。', bad:'❌ 再想想：AI 是按概率往下猜的，没看见猫，也可能「猜」一个位置出来。'}
+];
+document.querySelectorAll('[data-j]').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var j = +btn.dataset.j, job = JOBS[j], fb = document.getElementById('fb'+j);
+    btn.parentElement.querySelectorAll('button').forEach(function(b){ b.classList.remove('on'); });
+    btn.classList.add('on');
+    var good = btn.dataset.a === job.ok;
+    fb.textContent = good ? job.good : job.bad;
+    fb.className = 'fb show ' + (good ? 'good' : 'bad');
+  });
+});
+</script>
+</body>
+</html>

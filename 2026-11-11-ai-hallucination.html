@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>幻觉测一测 · AI替我说</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;background:#EAF9F1;color:#10241C;padding:28px 20px 60px;}
+.wrap{max-width:720px;margin:0 auto;}
+header{background:linear-gradient(160deg,#0B3B2E,#0E5240);color:#fff;border-radius:24px;padding:28px 26px;}
+header .tag{display:inline-block;background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.35);color:#BFEED9;font-size:14px;font-weight:700;padding:6px 14px;border-radius:999px;}
+header h1{font-size:30px;line-height:1.35;margin-top:14px;font-weight:900;}
+header h1 span{background:#FFD84D;color:#10241C;padding:0 10px;border-radius:10px;}
+.def{margin-top:16px;font-size:16.5px;line-height:1.75;color:#EAF9F1;}
+.def b{color:#7FE3B8;}
+.by{margin-top:14px;font-size:13.5px;color:#7FB89F;}
+.card{background:#fff;border-radius:22px;padding:24px;margin-top:20px;box-shadow:0 6px 20px rgba(11,59,46,.07);}
+h2{font-size:21px;font-weight:900;line-height:1.4;}
+h2.em{color:#0B6B4A;}
+p{font-size:16px;line-height:1.8;color:#33473C;margin-top:10px;}
+p b{color:#0B6B4A;}
+.note{font-size:13.5px;color:#7A8D82;line-height:1.6;margin-top:10px;}
+.score{margin-top:16px;background:#0B3B2E;color:#fff;border-radius:16px;padding:14px 18px;font-size:17px;font-weight:900;display:flex;justify-content:space-between;align-items:center;}
+.score span:last-child{color:#FFD84D;font-size:24px;}
+.q{border:2.5px solid #C9F2DF;border-radius:18px;padding:18px;margin-top:16px;}
+.q.done{border-color:#2EC98F;}
+.q .qn{font-size:14px;font-weight:900;color:#0B6B4A;letter-spacing:1px;}
+.q .say{font-size:17px;line-height:1.7;font-weight:700;margin-top:8px;}
+.q .say span{color:#0B6B4A;}
+.qbtns{display:flex;gap:10px;margin-top:14px;}
+.qbtn{flex:1;border:none;border-radius:14px;padding:13px 8px;font-size:16px;font-weight:900;cursor:pointer;}
+.qbtn.yes{background:#2EC98F;color:#fff;}
+.qbtn.no{background:#FFF3D6;color:#8A6D00;border:2px solid #FFD84D;}
+.qbtn:disabled{opacity:.45;cursor:default;}
+.answer{display:none;margin-top:14px;border-radius:14px;padding:14px 16px;font-size:15.5px;line-height:1.7;}
+.answer.show{display:block;}
+.answer.right{background:#D8F5E6;}
+.answer.wrong{background:#FFE9E6;}
+.answer b{color:#0B6B4A;}
+.answer .verdict{font-size:17px;font-weight:900;}
+.result{display:none;margin-top:18px;background:#FFF3D6;border:2px solid #FFD84D;border-radius:16px;padding:18px;font-size:16.5px;line-height:1.75;font-weight:700;}
+.result.show{display:block;}
+.result b{color:#0B6B4A;}
+.abtn{width:100%;margin-top:16px;border:none;border-radius:16px;padding:14px 10px;font-size:16px;font-weight:900;cursor:pointer;background:#2EC98F;color:#fff;}
+.end{margin-top:20px;background:linear-gradient(160deg,#0B3B2E,#0E5240);color:#fff;border-radius:22px;padding:24px;}
+.end h2{color:#FFD84D;}
+.end p{color:#EAF9F1;}
+.end .by{color:#7FB89F;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+<span class="tag">🤖 AI替我说 · 每天一个 AI 知识点</span>
+<h1>幻觉<span>测一测</span> 🧐</h1>
+<p class="def">AI 幻觉，就是大模型一本正经地编出看似合理、实则错误的内容，它只求「说得像」不求「说得对」，目前无法彻底消除。</p>
+<p class="by">作者：AI替我说 · 2026-11-11</p>
+</header>
+
+<div class="card">
+<h2>🎮 可以玩什么</h2>
+<p>下面有 4 句「AI 的回答」，有真有假。你来判断：这句你信，还是不信？点一点，看看自己能识破几句 👀</p>
+<p class="note">题目均为公开常识或真实报道；「假」的例子是按幻觉常见套路编的。</p>
+
+<div class="score"><span>🏆 已识破</span><span id="scoreText">0 / 4</span></div>
+
+<div class="q" id="q1">
+<p class="qn">第 1 题</p>
+<p class="say">🤖 AI 说：<span>「《魔戒》的作者是 J.K. 罗琳，她还写了《哈利·波特》。」</span></p>
+<div class="qbtns">
+<button class="qbtn yes" data-q="q1" data-a="yes">✅ 我信</button>
+<button class="qbtn no" data-q="q1" data-a="no">❌ 我不信</button>
+</div>
+<div class="answer" id="a1"></div>
+</div>
+
+<div class="q" id="q2">
+<p class="qn">第 2 题</p>
+<p class="say">🤖 AI 说：<span>「水在标准大气压下，100℃ 就会沸腾。」</span></p>
+<div class="qbtns">
+<button class="qbtn yes" data-q="q2" data-a="yes">✅ 我信</button>
+<button class="qbtn no" data-q="q2" data-a="no">❌ 我不信</button>
+</div>
+<div class="answer" id="a2"></div>
+</div>
+
+<div class="q" id="q3">
+<p class="qn">第 3 题</p>
+<p class="say">🤖 AI 说：<span>「2023 年，美国一位律师把 AI 编造的假案例交给了法院。」</span></p>
+<div class="qbtns">
+<button class="qbtn yes" data-q="q3" data-a="yes">✅ 我信</button>
+<button class="qbtn no" data-q="q3" data-a="no">❌ 我不信</button>
+</div>
+<div class="answer" id="a3"></div>
+</div>
+
+<div class="q" id="q4">
+<p class="qn">第 4 题</p>
+<p class="say">🤖 AI 说：<span>「《唐吉诃德》是莎士比亚写的，讲一个骑士大战风车。」</span></p>
+<div class="qbtns">
+<button class="qbtn yes" data-q="q4" data-a="yes">✅ 我信</button>
+<button class="qbtn no" data-q="q4" data-a="no">❌ 我不信</button>
+</div>
+<div class="answer" id="a4"></div>
+</div>
+
+<div class="result" id="result"></div>
+<button class="abtn" id="reset">🔄 再测一次</button>
+</div>
+
+<div class="end">
+<h2>💡 玩完记住 3 句</h2>
+<p>1️⃣ AI 是猜词机器，不是查证机器<br>
+2️⃣ 越具体的东西，越要核对<br>
+3️⃣ 关键信息，自己查一遍</p>
+<p style="margin-top:14px;">🤔 下次 AI 一本正经地给你一个答案，你会先信，还是先核对一下？</p>
+<p class="by">作者：AI替我说 · 2026-11-11</p>
+</div>
+
+</div>
+<script>
+(function(){
+var correct = { q1: 'no', q2: 'yes', q3: 'yes', q4: 'no' };
+var explain = {
+q1: { verdict: '❌ 这句是假的，你识破了吗？', text: '《魔戒》的作者是托尔金，罗琳只写了《哈利·波特》。人名和作品张冠李戴，是幻觉最常见的套路。', ok: 'no' },
+q2: { verdict: '✅ 这句是真的！', text: '标准大气压下水 100℃ 沸腾，是标准物理常识。常见知识它一般不会错——但越冷门，越要核对。', ok: 'yes' },
+q3: { verdict: '✅ 这句是真的！', text: '2023 年的真实事件：一位美国律师把 AI 编造的虚假案例交给了法院。听着离谱却是真的——所以「听着像真的」根本不能当判断标准。', ok: 'yes' },
+q4: { verdict: '❌ 这句是假的，你识破了吗？', text: '《唐吉诃德》的作者是塞万提斯，莎士比亚写的是《哈姆雷特》。半真半假最容易骗人——「大战风车」是对的，作者却是错的。', ok: 'no' }
+};
+var answered = {}, score = 0;
+var scoreText = document.getElementById('scoreText');
+var result = document.getElementById('result');
+function finish(){
+  var msg;
+  if(score === 4){ msg = '🎉 4 题全对！你已经有「识破幻觉」的眼睛了，继续保持这份警惕 👏'; }
+  else if(score >= 2){ msg = '👍 答对了 ' + score + ' 题，不错！记住：越具体的东西，越要自己核对一遍。'; }
+  else { msg = '😅 只答对了 ' + score + ' 题。别灰心——幻觉就是靠「说得像」骗人的，多练几次就好了。'; }
+  result.innerHTML = '<b>📊 测完了：你识破了 ' + score + ' / 4 句</b><br>' + msg;
+  result.classList.add('show');
+}
+document.querySelectorAll('.qbtn').forEach(function(b){
+  b.onclick = function(){
+    var q = b.dataset.q, a = b.dataset.a;
+    if(answered[q]) return;
+    answered[q] = true;
+    var e = explain[q];
+    var right = (a === correct[q]);
+    if(right) score++;
+    scoreText.textContent = score + ' / 4';
+    var box = document.getElementById('a' + q.slice(1));
+    box.className = 'answer show ' + (right ? 'right' : 'wrong');
+    box.innerHTML = '<p class="verdict">' + e.verdict + '</p><p>' + e.text + '</p>';
+    document.getElementById(q).classList.add('done');
+    document.querySelectorAll('.qbtn[data-q="' + q + '"]').forEach(function(x){ x.disabled = true; });
+    if(Object.keys(answered).length === 4) finish();
+  };
+});
+document.getElementById('reset').onclick = function(){
+  answered = {}; score = 0;
+  scoreText.textContent = '0 / 4';
+  result.classList.remove('show');
+  document.querySelectorAll('.q').forEach(function(q){ q.classList.remove('done'); });
+  document.querySelectorAll('.answer').forEach(function(a){ a.className = 'answer'; a.innerHTML = ''; });
+  document.querySelectorAll('.qbtn').forEach(function(x){ x.disabled = false; });
+};
+})();
+</script>
+</body>
+</html>

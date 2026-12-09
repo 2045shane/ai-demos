@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>扩散模型：从雪花里洗出一张图 | AI替我说</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;background:#FAFAFA;color:#111111;line-height:1.6;}
+.wrap{max-width:720px;margin:0 auto;padding:28px 20px 48px;}
+.badge{display:inline-block;background:#00E676;color:#101010;font-size:13px;font-weight:700;padding:5px 14px;border-radius:999px;letter-spacing:1px;}
+h1{font-size:30px;line-height:1.3;font-weight:900;margin:16px 0 12px;}
+h1 .hl{background:#00E676;color:#101010;padding:0 8px;border-radius:8px;}
+.def{font-size:17px;line-height:1.75;background:#F2F2F2;border:2px solid #B9F6CA;border-radius:16px;padding:18px 20px;}
+.def b{color:#00813E;}
+.meta{margin-top:12px;font-size:14px;color:#555555;}
+section{background:#fff;border:1px solid #E5E7EB;border-radius:18px;padding:22px 20px;margin-top:22px;box-shadow:0 4px 16px rgba(16,16,16,.05);}
+h2{font-size:21px;font-weight:900;margin-bottom:6px;}
+h2 .n{display:inline-block;background:#101010;color:#69F0AE;border-radius:10px;padding:1px 10px;margin-right:6px;font-size:18px;}
+.desc{font-size:15px;color:#555555;margin-bottom:16px;}
+.stage{position:relative;border-radius:16px;overflow:hidden;border:2px solid #101010;background:#F2F2F2;}
+.stage svg{display:block;width:100%;height:auto;}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+.prompt-line{margin-top:14px;font-size:16px;font-weight:700;background:#F2F2F2;border-radius:12px;padding:12px 16px;}
+.prompt-line b{color:#00813E;}
+.slider-row{margin-top:16px;}
+.slider-row label{display:flex;justify-content:space-between;font-size:15px;font-weight:700;margin-bottom:8px;}
+input[type=range]{width:100%;accent-color:#00E676;height:28px;cursor:pointer;}
+.step-line{font-size:15px;font-weight:700;color:#00813E;margin-top:6px;}
+.btns{display:flex;gap:12px;margin-top:16px;flex-wrap:wrap;}
+button{flex:1;min-width:140px;border:none;border-radius:12px;padding:13px 10px;font-size:16px;font-weight:900;cursor:pointer;font-family:inherit;}
+.btn-green{background:#00E676;color:#101010;}
+.btn-dark{background:#101010;color:#FAFAFA;}
+.btn-green:disabled{background:#B9F6CA;color:#555555;cursor:default;}
+.btn-dark:disabled{background:#9E9E9E;color:#F2F2F2;cursor:default;}
+.scene-btns{display:flex;gap:12px;margin-top:12px;flex-wrap:wrap;}
+.scene-btns button{flex:1;min-width:100px;background:#F2F2F2;border:2px solid #E0E0E0;color:#111111;font-size:15px;padding:11px 8px;}
+.scene-btns button.on{background:#00E676;border-color:#00E676;color:#101010;}
+.quiz-q{font-size:17px;font-weight:900;margin:18px 0 10px;}
+.quiz-q:first-of-type{margin-top:4px;}
+.opt{display:block;width:100%;text-align:left;background:#F9FAFB;border:2px solid #E5E7EB;border-radius:12px;padding:12px 16px;font-size:15px;font-weight:700;margin-top:8px;cursor:pointer;font-family:inherit;color:#111111;}
+.opt:hover{border-color:#00E676;}
+.opt.correct{background:#ECFDF5;border-color:#00E676;color:#065F46;}
+.opt.wrong{background:#FEF2F2;border-color:#F87171;color:#991B1B;}
+.opt:disabled{cursor:default;opacity:.85;}
+.feedback{font-size:14px;margin-top:8px;display:none;font-weight:700;}
+.feedback.show{display:block;}
+.score{margin-top:18px;border-radius:14px;padding:16px 18px;font-size:16px;font-weight:900;background:#F2F2F2;border:2px solid #B9F6CA;display:none;}
+.score.show{display:block;}
+.note{font-size:13px;color:#555555;margin-top:10px;}
+.end{margin-top:22px;background:#101010;color:#FAFAFA;border-radius:18px;padding:22px 20px;}
+.end h2{color:#69F0AE;}
+.end p{font-size:16px;line-height:1.75;margin-top:8px;}
+.end p b{color:#69F0AE;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<span class="badge">🧪 AI替我说 · 每天一个 AI 知识点</span>
+<h1>AI 画图，居然是<span class="hl">「洗」</span>出来的📺</h1>
+<div class="def"><b>扩散模型是 AI 画图的主流原理：训练时把真图一步步加噪成雪花，学会反向去噪；画图时从纯噪点出发，顺着提示一步步洗回成图。</b></div>
+<div class="meta">作者：AI替我说 · 2026-11-20</div>
+
+<section>
+<h2><span class="n">1</span>亲手洗一张图 🧹</h2>
+<p class="desc">下面是一张正在「去噪」的画。拖动滑块，就是在帮模型一步步去掉噪点；滑到头，一只猫就浮现了。换个提示词，洗出来的画也不一样。</p>
+<div class="stage" id="stage">
+  <div id="scene"></div>
+  <canvas id="noise"></canvas>
+</div>
+<div class="prompt-line">💬 当前提示词：<b id="promptText">一只橘猫，坐在沙发上</b></div>
+<div class="scene-btns">
+  <button class="on" data-scene="cat">🐱 猫</button>
+  <button data-scene="flower">🌻 向日葵</button>
+  <button data-scene="rocket">🚀 火箭</button>
+</div>
+<div class="slider-row">
+  <label><span>去噪进度</span><span id="pct">0%</span></label>
+  <input type="range" id="slider" min="0" max="100" value="0">
+  <div class="step-line" id="stepLine">第 0 步 / 共 50 步 · 还是一团雪花 ❄️</div>
+</div>
+<div class="btns">
+  <button class="btn-green" id="washBtn">✨ 一键洗干净</button>
+  <button class="btn-dark" id="resetBtn">📺 回到雪花</button>
+</div>
+<p class="note">提示：滑块每推 2%，约等于模型多洗了一步；实际画图常走 20–50 步，原版论文要跑 1000 步。</p>
+</section>
+
+<section>
+<h2><span class="n">2</span>测测你记住了多少 📝</h2>
+<p class="desc">3 道小题，看看扩散模型的核心你抓住了没有。</p>
+<div id="quiz"></div>
+<div class="score" id="score"></div>
+</section>
+
+<div class="end">
+<h2>📌 一句话记住</h2>
+<p>扩散模型 = <b>学会去噪</b> + 从雪花洗回成图，<b>文字指挥方向</b>，<b>潜空间里省算力</b>。下次看到 AI 画图，记得它不是在画画，是在一小步一小步地「洗」噪点。</p>
+<p>🤔 你觉得 AI「洗」出来的图，算它画的，还是算它「猜」出来的？</p>
+<p style="font-size:13px;color:#9E9E9E;">数字来源：Ho 等人 2020 年扩散模型论文（arXiv:2006.11239，T=1000 步）；Rombach 等人 2022 年潜空间扩散论文（arXiv:2112.10752）。页面分数为示意。</p>
+</div>
+</div>
+
+<script>
+var SCENES = {
+cat: {
+  prompt: "一只橘猫，坐在沙发上",
+  svg: '<svg viewBox="0 0 480 360" xmlns="http://www.w3.org/2000/svg">'
+  + '<rect width="480" height="360" fill="#F2F2F2"/>'
+  + '<circle cx="400" cy="60" r="34" fill="#FFE082"/><circle cx="400" cy="60" r="20" fill="#FFD54F"/>'
+  + '<rect x="0" y="280" width="480" height="80" fill="#B9F6CA"/>'
+  + '<rect x="90" y="220" width="300" height="60" rx="14" fill="#8D6E63"/><rect x="90" y="220" width="300" height="14" rx="7" fill="#A1887F"/>'
+  + '<ellipse cx="240" cy="225" rx="86" ry="62" fill="#F59E0B"/>'
+  + '<path d="M330 200 Q 380 190 375 150" stroke="#F59E0B" stroke-width="16" fill="none" stroke-linecap="round"/>'
+  + '<circle cx="240" cy="140" r="62" fill="#FBBF24"/>'
+  + '<path d="M196 96 L188 52 L224 78 Z" fill="#F59E0B"/><path d="M284 96 L292 52 L256 78 Z" fill="#F59E0B"/>'
+  + '<path d="M202 88 L197 62 L218 76 Z" fill="#FDE68A"/><path d="M278 88 L283 62 L262 76 Z" fill="#FDE68A"/>'
+  + '<circle cx="218" cy="138" r="8" fill="#111"/><circle cx="262" cy="138" r="8" fill="#111"/>'
+  + '<circle cx="221" cy="135" r="3" fill="#fff"/><circle cx="265" cy="135" r="3" fill="#fff"/>'
+  + '<path d="M232 152 L248 152 L240 161 Z" fill="#E07B39"/>'
+  + '<path d="M240 161 Q240 172 228 172 M240 161 Q240 172 252 172" stroke="#92400E" stroke-width="4" fill="none" stroke-linecap="round"/>'
+  + '<path d="M180 150 L210 154 M180 166 L210 162 M300 150 L270 154 M300 166 L270 162" stroke="#92400E" stroke-width="3" stroke-linecap="round"/>'
+  + '<circle cx="240" cy="52" r="10" fill="#00E676"/><text x="240" y="58" font-size="13" text-anchor="middle" fill="#101010" font-weight="bold">喵</text>'
+  + '</svg>'
+},
+flower: {
+  prompt: "一朵向日葵，开在蓝天下",
+  svg: '<svg viewBox="0 0 480 360" xmlns="http://www.w3.org/2000/svg">'
+  + '<rect width="480" height="360" fill="#E0F2FE"/>'
+  + '<circle cx="70" cy="60" r="34" fill="#FFE082"/><circle cx="70" cy="60" r="20" fill="#FFD54F"/>'
+  + '<ellipse cx="70" cy="130" rx="60" ry="16" fill="#fff" opacity="0.9"/><ellipse cx="120" cy="110" rx="46" ry="13" fill="#fff" opacity="0.7"/>'
+  + '<rect x="0" y="300" width="480" height="60" fill="#86EFAC"/>'
+  + '<path d="M240 300 L240 170" stroke="#16A34A" stroke-width="14" stroke-linecap="round"/>'
+  + '<path d="M240 250 Q 200 230 185 200 Q 225 205 240 235" fill="#22C55E"/>'
+  + '<path d="M240 230 Q 280 210 295 180 Q 255 185 240 215" fill="#22C55E"/>'
+  + '<g><ellipse cx="240" cy="86" rx="26" ry="58" fill="#FACC15"/><ellipse cx="240" cy="86" rx="26" ry="58" fill="#FACC15" transform="rotate(30 240 140)"/><ellipse cx="240" cy="86" rx="26" ry="58" fill="#FACC15" transform="rotate(60 240 140)"/><ellipse cx="240" cy="86" rx="26" ry="58" fill="#FACC15" transform="rotate(90 240 140)"/><ellipse cx="240" cy="86" rx="26" ry="58" fill="#FACC15" transform="rotate(120 240 140)"/><ellipse cx="240" cy="86" rx="26" ry="58" fill="#FACC15" transform="rotate(150 240 140)"/></g>'
+  + '<circle cx="240" cy="140" r="48" fill="#78350F"/>'
+  + '<circle cx="222" cy="128" r="5" fill="#92400E"/><circle cx="252" cy="122" r="5" fill="#92400E"/><circle cx="240" cy="152" r="5" fill="#92400E"/><circle cx="262" cy="148" r="5" fill="#92400E"/><circle cx="222" cy="156" r="5" fill="#92400E"/><circle cx="240" cy="128" r="5" fill="#92400E"/>'
+  + '<circle cx="228" cy="140" r="6" fill="#111"/><circle cx="252" cy="140" r="6" fill="#111"/>'
+  + '<path d="M228 156 Q240 166 252 156" stroke="#111" stroke-width="4" fill="none" stroke-linecap="round"/>'
+  + '</svg>'
+},
+rocket: {
+  prompt: "一枚火箭，飞向星空",
+  svg: '<svg viewBox="0 0 480 360" xmlns="http://www.w3.org/2000/svg">'
+  + '<rect width="480" height="360" fill="#101010"/>'
+  + '<circle cx="60" cy="50" r="4" fill="#fff"/><circle cx="140" cy="90" r="3" fill="#fff"/><circle cx="420" cy="60" r="4" fill="#fff"/><circle cx="380" cy="140" r="3" fill="#fff"/><circle cx="90" cy="180" r="3" fill="#fff"/><circle cx="430" cy="230" r="4" fill="#fff"/><circle cx="200" cy="40" r="3" fill="#B9F6CA"/><circle cx="330" cy="90" r="3" fill="#69F0AE"/>'
+  + '<circle cx="410" cy="300" r="40" fill="#1C1C1E"/><circle cx="410" cy="300" r="28" fill="#E5E7EB"/><circle cx="398" cy="292" r="8" fill="#9E9E9E"/>'
+  + '<path d="M240 60 Q 285 130 285 200 L 285 240 L 195 240 L 195 200 Q 195 130 240 60 Z" fill="#FAFAFA"/>'
+  + '<path d="M240 60 Q 262 100 268 140 L 212 140 Q 218 100 240 60 Z" fill="#00E676"/>'
+  + '<circle cx="240" cy="185" r="26" fill="#69F0AE" stroke="#101010" stroke-width="6"/>'
+  + '<path d="M195 230 L 165 290 L 195 270 Z" fill="#00E676"/><path d="M285 230 L 315 290 L 285 270 Z" fill="#00E676"/>'
+  + '<path d="M222 240 L 240 300 L 258 240 Z" fill="#F59E0B"/>'
+  + '<path d="M230 240 L 240 280 L 250 240 Z" fill="#FDE68A"/>'
+  + '<rect x="150" y="300" width="180" height="10" rx="5" fill="#1C1C1E"/>'
+  + '</svg>'
+}
+};
+
+var stage = document.getElementById('stage');
+var sceneEl = document.getElementById('scene');
+var noiseCanvas = document.getElementById('noise');
+var slider = document.getElementById('slider');
+var pctEl = document.getElementById('pct');
+var stepLine = document.getElementById('stepLine');
+var promptText = document.getElementById('promptText');
+var current = 'cat';
+
+function buildNoise(){
+  var w = 480, h = 360;
+  noiseCanvas.width = w; noiseCanvas.height = h;
+  var ctx = noiseCanvas.getContext('2d');
+  var img = ctx.createImageData(w, h);
+  for (var i = 0; i < img.data.length; i += 4){
+    var v = Math.floor(Math.random() * 256);
+    img.data[i] = v; img.data[i+1] = v; img.data[i+2] = v; img.data[i+3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+}
+buildNoise();
+
+function render(){
+  var p = parseInt(slider.value, 10);
+  var step = Math.round(p / 2);
+  pctEl.textContent = p + '%';
+  noiseCanvas.style.opacity = (1 - p / 100).toFixed(2);
+  sceneEl.style.filter = 'blur(' + ((1 - p / 100) * 8).toFixed(1) + 'px)';
+  var msg;
+  if (p === 0) msg = '第 0 步 / 共 50 步 · 还是一团雪花 ❄️';
+  else if (p < 40) msg = '第 ' + step + ' 步 / 共 50 步 · 只有一点轮廓 👀';
+  else if (p < 80) msg = '第 ' + step + ' 步 / 共 50 步 · 画面越来越清楚 ✨';
+  else if (p < 100) msg = '第 ' + step + ' 步 / 共 50 步 · 快洗干净了 🧹';
+  else msg = '第 50 步 / 共 50 步 · 洗干净啦，一张图浮现了 🎉';
+  stepLine.textContent = msg;
+}
+slider.addEventListener('input', render);
+
+function setScene(name){
+  current = name;
+  sceneEl.innerHTML = SCENES[name].svg;
+  promptText.textContent = SCENES[name].prompt;
+  var btns = document.querySelectorAll('.scene-btns button');
+  btns.forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-scene') === name); });
+  slider.value = 0;
+  render();
+}
+document.querySelectorAll('.scene-btns button').forEach(function(b){
+  b.addEventListener('click', function(){ setScene(b.getAttribute('data-scene')); });
+});
+
+var anim = null;
+function animateTo(target){
+  if (anim) cancelAnimationFrame(anim);
+  var start = parseInt(slider.value, 10);
+  var t0 = null;
+  function tick(ts){
+    if (!t0) t0 = ts;
+    var k = Math.min(1, (ts - t0) / 900);
+    slider.value = Math.round(start + (target - start) * k);
+    render();
+    if (k < 1) anim = requestAnimationFrame(tick);
+  }
+  anim = requestAnimationFrame(tick);
+}
+document.getElementById('washBtn').addEventListener('click', function(){ animateTo(100); });
+document.getElementById('resetBtn').addEventListener('click', function(){ animateTo(0); });
+
+var QUIZ = [
+  {q: '1️⃣ 训练时，模型真正练的本事是什么？', opts: ['学会画画', '学会去噪', '背下所有图片'], ans: 1,
+   fb: '对啦！加噪是固定配方，模型练的是反过来「去噪」的本事。'},
+  {q: '2️⃣ 画图时，第一步从什么开始？', opts: ['一张白纸', '一团纯随机噪点', '一张模糊的照片'], ans: 1,
+   fb: '对啦！起点就是一团纯随机噪点，种子不同，出来的图也不一样。'},
+  {q: '3️⃣ 512×512 的图，在潜空间里大约变成多大？', opts: ['还是 512×512', '256×256', '64×64'], ans: 2,
+   fb: '对啦！每边压到 1/8，变成 64×64，总数只剩约 1/48，算得少得多。'}
+];
+var quizEl = document.getElementById('quiz');
+var scoreEl = document.getElementById('score');
+var done = 0, correct = 0;
+QUIZ.forEach(function(item, idx){
+  var q = document.createElement('div');
+  q.className = 'quiz-q';
+  q.textContent = item.q;
+  quizEl.appendChild(q);
+  var fb = document.createElement('div');
+  fb.className = 'feedback';
+  item.opts.forEach(function(opt, oi){
+    var b = document.createElement('button');
+    b.className = 'opt';
+    b.textContent = opt;
+    b.addEventListener('click', function(){
+      var btns = q.parentNode.querySelectorAll('.opt');
+      var myBtns = [];
+      var n = q.nextSibling;
+      while (n && n !== fb) { if (n.className === 'opt') myBtns.push(n); n = n.nextSibling; }
+      myBtns.forEach(function(x){ x.disabled = true; });
+      if (oi === item.ans) { b.classList.add('correct'); fb.textContent = '✅ ' + item.fb; correct++; }
+      else { b.classList.add('wrong'); myBtns[item.ans].classList.add('correct'); fb.textContent = '❌ 再想想：' + item.fb; }
+      fb.classList.add('show');
+      done++;
+      if (done === QUIZ.length){
+        scoreEl.textContent = '你答对了 ' + correct + ' / 3 道' + (correct === 3 ? ' 🎉 全对！扩散模型的核心你抓住了' : correct === 2 ? ' 👏 不错，再看一眼第 1 张卡就全通了' : ' 💪 没关系，滑块再洗一遍就记住了');
+        scoreEl.classList.add('show');
+      }
+    });
+    quizEl.appendChild(b);
+  });
+  quizEl.appendChild(fb);
+});
+
+setScene('cat');
+render();
+</script>
+</body>
+</html>

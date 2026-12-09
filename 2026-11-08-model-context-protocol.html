@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MCP 模型上下文协议：AI 应用接工具的统一插头｜AI替我说</title>
+<meta name="description" content="MCP（Model Context Protocol，模型上下文协议）是 Anthropic 于 2024 年 11 月开源的标准，让 AI 应用用同一种格式连接文件、数据库、日历等外部工具和数据。">
+<meta name="author" content="AI替我说">
+<style>
+:root{--bg:#EFF4FF;--card:#fff;--pale:#DBE6FE;--mn:#1D4ED8;--light:#93B4FA;--deep:#171F4A;--sub:#5F688C;--acc:#A16207;--accp:#FEF3C7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--deep);font-family:-apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif;line-height:1.7}
+main{max-width:760px;margin:0 auto;padding:24px 18px 60px}h1{font-size:28px;margin:8px 0}h2{font-size:21px;color:var(--mn);margin:28px 0 10px}
+.lead{background:var(--card);border-left:6px solid var(--mn);padding:14px 16px;border-radius:12px}.meta{color:var(--sub);font-size:14px}
+.panel{background:var(--card);border:2px solid var(--light);border-radius:16px;padding:16px;margin:12px 0}
+label{display:block;margin:10px 0 2px;font-weight:600}input[type=range]{width:100%;accent-color:var(--mn)}
+.nums{display:flex;gap:12px;margin-top:12px}.num{flex:1;border-radius:14px;padding:12px;text-align:center}
+.num b{display:block;font-size:34px}.a{background:var(--pale);color:var(--sub)}.b{background:var(--mn);color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.col div{background:var(--pale);border-radius:8px;padding:4px 8px;margin:4px 0;font-size:14px}
+button{background:var(--mn);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-size:16px;cursor:pointer;margin:4px 4px 4px 0}button.ghost{background:var(--accp);color:var(--acc)}
+.step{padding:8px 12px;border-radius:10px;margin:6px 0;background:#f6f8ff;color:#9aa3c4;transition:.3s}.step.on{background:var(--pale);color:var(--deep)}
+pre{background:var(--deep);color:#DBE6FE;padding:12px;border-radius:10px;overflow:auto;font-size:13px;min-height:60px}
+.tip{background:var(--accp);color:var(--acc);border-radius:12px;padding:12px 14px}
+</style></head><body><main>
+<h1>MCP：AI 应用接工具的「统一插头」</h1>
+<p class="meta">作者：AI替我说 · 2026-11-08</p>
+<p class="lead"><strong>MCP（模型上下文协议）是一套开源标准，让 AI 应用用同一种格式连接文件、数据库、日历等外部工具，像 USB-C 统一充电口。</strong></p>
+
+<h2>小实验 1：对接数怎么变？（示意）</h2>
+<div class="panel">
+<label>AI 应用数量：<span id="mv">3</span></label><input id="m" type="range" min="1" max="10" value="3">
+<label>工具数量：<span id="nv">4</span></label><input id="n" type="range" min="1" max="10" value="4">
+<div class="nums"><div class="num a">各接各的<b id="mul">12</b>套（应用 × 工具）</div><div class="num b">统一用 MCP<b id="add">7</b>个（应用 + 工具）</div></div>
+<p class="meta" id="note"></p>
+</div>
+
+<h2>小实验 2：一次调用怎么走（本地模拟，不连真实服务）</h2>
+<div class="panel">
+<p>你问：「帮我看看笔记里明天有什么安排？」</p>
+<button id="next">下一步</button><button class="ghost" id="reset">重来</button>
+<div id="steps"></div>
+<pre id="json">点「下一步」看示意消息</pre>
+</div>
+
+<h2>文字说明</h2>
+<p>MCP 由 Anthropic 在 2024 年 11 月开源推出，官方把它比作 AI 应用的 USB-C 接口。现在 Claude、ChatGPT、VS Code、Cursor 等都支持它。</p>
+<p><strong>三个角色：</strong>Host（主机）是你用的 AI 应用；Client（连接员）是应用里专门连某个 Server 的小部件，一个 Client 对一个 Server；Server（工具箱）是提供工具和资料的小程序，可以跑在你电脑上（本地），也可以跑在服务商那边（远程）。</p>
+<p><strong>Server 能提供 3 样：</strong>工具 Tools（能做事，比如搜索、查数据库）、资源 Resources（能读的资料，比如文件内容）、提示模板 Prompts（现成的说话模板）。</p>
+<p><strong>和「工具调用」的关系：</strong>模型还是「点菜」——说要用哪个工具、填什么参数；MCP 规定的是应用怎么去问 Server 有哪些工具（tools/list）、怎么把请求转过去（tools/call）、结果怎么拿回来。MCP 只管信息怎么交换，不管模型怎么思考。</p>
+<p><strong>为什么省事：</strong>没有统一标准时，每个应用和每个工具都要单独对接，数量是「应用数 × 工具数」；有了统一标准，各方只要支持一次，数量接近「应用数 + 工具数」。上面的数字是示意算法。</p>
+<p class="tip">插上一个 MCP Server，相当于给 AI 开了一扇门：只装可信来源的，看清它要哪些权限，删改、发送类操作最好让 AI 先问过你。</p>
+<p>一句话总结：MCP 不让 AI 变聪明，它让 AI 更容易「插上」真实世界的工具。你常用的 AI，背后已经插了哪些？</p>
+<p class="meta">参考：modelcontextprotocol.io 官方文档《What is MCP》《Architecture overview》；Anthropic《Introducing the Model Context Protocol》（2024-11-25）。页面数据均为本地示意。</p>
+</main>
+<script>
+const m=document.getElementById('m'),n=document.getElementById('n');
+function upd(){const a=+m.value,b=+n.value;mv.textContent=a;nv.textContent=b;mul.textContent=a*b;add.textContent=a+b;
+note.textContent=`再加 1 个工具：各接各的要多写 ${a} 套，用 MCP 只多 1 个。`}
+m.oninput=n.oninput=upd;upd();
+const S=[["① 连接员问笔记 Server：你有哪些工具？",'{"method":"tools/list"}'],
+["② Server 回清单：search_notes（按日期搜笔记）",'{"tools":[{"name":"search_notes","inputSchema":{"date":"string"}}]}'],
+["③ 模型「点菜」：用 search_notes，日期=明天",'{"tool_call":{"name":"search_notes","arguments":{"date":"明天"}}}'],
+["④ 应用把请求转给笔记 Server 执行",'{"method":"tools/call","params":{"name":"search_notes","arguments":{"date":"明天"}}}'],
+["⑤ 结果回来，模型组织成人话：「明天 10 点有个会，下午要取快递。」（示意）",'{"content":[{"type":"text","text":"10:00 开会；15:00 取快递（示意）"}]}']];
+let k=0;const box=document.getElementById('steps');
+function draw(){box.innerHTML=S.map((s,i)=>`<div class="step ${i<k?'on':''}">${s[0]}</div>`).join('');json.textContent=k?S[k-1][1]:'点「下一步」看示意消息'}
+next.onclick=()=>{if(k<S.length)k++;draw()};reset.onclick=()=>{k=0;draw()};draw();
+</script></body></html>

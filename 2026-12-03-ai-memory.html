@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>给 AI 的记忆做个体检 🧠 | AI替我说</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;background:#FDF4FF;color:#3B0764;line-height:1.6;}
+.wrap{max-width:720px;margin:0 auto;padding:28px 20px 48px;}
+.tag{display:inline-block;background:rgba(162,28,175,.12);border:2px solid rgba(59,7,100,.6);color:#3B0764;font-size:14px;font-weight:700;padding:6px 14px;border-radius:999px;}
+h1{font-size:30px;line-height:1.35;font-weight:900;margin:16px 0 8px;letter-spacing:1px;}
+h1 .hl{background:#A21CAF;color:#fff;padding:0 10px;border-radius:10px;transform:rotate(-1.5deg);display:inline-block;}
+.def{background:#fff;border:2px solid #F5D0FE;border-radius:18px;padding:18px 20px;font-size:17px;font-weight:700;line-height:1.7;margin:18px 0;}
+.meta{color:#6B7280;font-size:14px;}
+.card{background:#fff;border:2px solid #F5D0FE;border-radius:18px;padding:20px;margin-top:20px;}
+.card h2{font-size:20px;margin-bottom:6px;}
+.card p{font-size:15px;color:#6B7280;}
+.qbtns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;}
+button{border:2px solid #701A75;background:#fff;color:#3B0764;font-size:15px;font-weight:800;padding:10px 14px;border-radius:14px;cursor:pointer;font-family:inherit;}
+button.on{background:#701A75;color:#F5D0FE;}
+button.big{flex:1;background:#A21CAF;border-color:#701A75;color:#fff;font-size:16px;padding:13px 8px;}
+.result{margin-top:16px;display:none;}
+.result.show{display:block;}
+.verdict{background:#701A75;color:#F5D0FE;border-radius:14px;padding:16px 18px;font-size:17px;font-weight:700;line-height:1.7;}
+.verdict b{color:#D946EF;}
+.verdict .why{color:#FDF4FF;font-weight:500;font-size:15px;margin-top:6px;}
+.meter{margin-top:16px;}
+.meter .mrow{display:flex;justify-content:space-between;font-size:15px;font-weight:700;}
+.meter .mrow .v{font-size:20px;color:#3B0764;font-weight:900;}
+.mbar{height:16px;background:#FDF4FF;border-radius:999px;margin-top:6px;overflow:hidden;border:1px solid #F5D0FE;}
+.mbar i{display:block;height:100%;background:#A21CAF;border-radius:999px;}
+.mbar i.mid{background:#D946EF;}
+.mbar i.low{background:#D8B4FE;}
+.meter .note{font-size:13px;color:#9CA3AF;font-weight:500;margin-top:4px;}
+.job{border:2px solid #F5D0FE;border-radius:14px;padding:16px;margin-top:14px;}
+.job .q{font-size:16px;font-weight:800;line-height:1.6;}
+.job .old{font-size:14px;color:#6B7280;margin-top:4px;}
+.job .ops{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+.job .ops button{font-size:14px;padding:8px 12px;}
+.job .fb{margin-top:12px;font-size:15px;font-weight:700;line-height:1.6;display:none;border-radius:12px;padding:12px 14px;}
+.job .fb.show{display:block;}
+.job .fb.good{background:#FDF4FF;border:2px solid #A21CAF;}
+.job .fb.bad{background:#FEF2F2;border:2px solid #FCA5A5;}
+.end{margin-top:24px;background:#701A75;color:#F5D0FE;border-radius:18px;padding:20px;font-size:17px;font-weight:700;line-height:1.8;}
+.end b{color:#D946EF;}
+.end .q{color:#FDF4FF;font-weight:500;margin-top:8px;}
+.src{margin-top:18px;font-size:13px;color:#9CA3AF;line-height:1.7;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="tag">AI替我说 · AI 的记忆 🧠</div>
+<h1>给 AI 的记忆<br>做个<span class="hl">体检</span></h1>
+<div class="def">AI 的记忆：模型本身记不住跨会话的事；记忆是模型外面的一份文字记录，用时再喂给模型，做法有记条目、写摘要、画关系图。</div>
+<div class="meta">作者：AI替我说 · 2026-12-03 · 数字来自公开资料，演示条为示意</div>
+
+<div class="card">
+<h2>🧪 实验一：选一个场景，看看哪种记忆最合适</h2>
+<p>三个真实场景，点一个，看看记小纸条、写摘要、画关系图谁最合适。</p>
+<div class="qbtns">
+<button data-s="0">🎨 你的偏好<br>喜欢简洁风回答</button>
+<button data-s="1">📅 上周的决定<br>项目改期到周五</button>
+<button data-s="2">💬 三个月的聊天<br>你做过什么项目</button>
+</div>
+<div class="result" id="r1">
+<div class="verdict" id="v1"></div>
+<div class="meter">
+<div class="mrow"><span>📝 记小纸条 · 适合度</span><span class="v" id="accA"></span></div>
+<div class="mbar"><i id="barA"></i></div>
+<div class="mrow" style="margin-top:10px;"><span>🗜️ 写摘要 · 适合度</span><span class="v" id="accB"></span></div>
+<div class="mbar"><i class="mid" id="barB"></i></div>
+<div class="mrow" style="margin-top:10px;"><span>🕸️ 画关系图 · 适合度</span><span class="v" id="accC"></span></div>
+<div class="mbar"><i class="low" id="barC"></i></div>
+<div class="note">适合度为示意：按「稳定不稳定、要不要时间、细节重不重要」估算。</div>
+</div>
+</div>
+</div>
+
+<div class="card">
+<h2>🧪 实验二：当一回记忆整理员</h2>
+<p>新信息来了，旧记忆怎么办？Mem0 的做法是四选一：新增、更新、删除、不管。试试你能不能当好整理员。</p>
+<div class="job">
+<div class="q">① 新信息：「我现在喜欢详细版回答」</div>
+<div class="old">旧记忆：「喜欢简洁风回答」</div>
+<div class="ops">
+<button data-j="0" data-a="add">➕ 新增</button>
+<button data-j="0" data-a="update">🔄 更新</button>
+<button data-j="0" data-a="delete">🗑️ 删除</button>
+<button data-j="0" data-a="noop">🙈 不管</button>
+</div>
+<div class="fb" id="fb0"></div>
+</div>
+<div class="job">
+<div class="q">② 新信息：「我养了一只猫，叫汤圆」</div>
+<div class="old">旧记忆：没有相关记录</div>
+<div class="ops">
+<button data-j="1" data-a="add">➕ 新增</button>
+<button data-j="1" data-a="update">🔄 更新</button>
+<button data-j="1" data-a="delete">🗑️ 删除</button>
+<button data-j="1" data-a="noop">🙈 不管</button>
+</div>
+<div class="fb" id="fb1"></div>
+</div>
+<div class="job">
+<div class="q">③ 新信息：「今天天气不错」</div>
+<div class="old">旧记忆：没有相关记录</div>
+<div class="ops">
+<button data-j="2" data-a="add">➕ 新增</button>
+<button data-j="2" data-a="update">🔄 更新</button>
+<button data-j="2" data-a="delete">🗑️ 删除</button>
+<button data-j="2" data-a="noop">🙈 不管</button>
+</div>
+<div class="fb" id="fb2"></div>
+</div>
+</div>
+
+<div class="end"><b>小结：</b>AI 的记性不在脑子里，在脑子外面——短期靠窗口里的黑板，长期靠外面的一本账：记条目、写摘要、画关系图，旧的要及时更新、删掉。
+<div class="q">🤔 你最希望 AI 记住你什么？又最不希望它记住什么？</div></div>
+<div class="src">来源：OpenAI 官方博客《Dreaming: Better memory for a more helpful ChatGPT》；Mem0 论文 arXiv:2504.19413（2025-04-28，论文自称 LoCoMo 评测优于 OpenAI 记忆、延迟与成本大幅降低）；Zep / Graphiti 知识图谱记忆。适合度与演示均为示意。</div>
+</div>
+<script>
+var SCEN=[
+ {v:'<b>📝 记小纸条最合适。</b><div class="why">偏好稳定、很少变，写成一条「喜欢简洁风回答」存起来，每次对话按意思找出来就行。</div>',a:95,b:55,c:40},
+ {v:'<b>🕸️ 画关系图最合适。</b><div class="why">决定带时间：「项目改期到周五」过期就失效，关系图能记「什么时候、谁决定的」，过期自动作废，不会一直错下去。</div>',a:60,b:45,c:92},
+ {v:'<b>🗜️ 写摘要最合适。</b><div class="why">三个月聊天太长了，逐条记太占地方，压成一段「做过 A、B 两个项目」就够了；细节丢了也没关系。</div>',a:35,b:90,c:55}
+];
+document.querySelectorAll('[data-s]').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    document.querySelectorAll('[data-s]').forEach(function(b){b.classList.remove('on');});
+    btn.classList.add('on');
+    var s=SCEN[+btn.dataset.s];
+    document.getElementById('v1').innerHTML=s.v;
+    document.getElementById('accA').textContent=s.a+'%';
+    document.getElementById('barA').style.width=s.a+'%';
+    document.getElementById('accB').textContent=s.b+'%';
+    document.getElementById('barB').style.width=s.b+'%';
+    document.getElementById('accC').textContent=s.c+'%';
+    document.getElementById('barC').style.width=s.c+'%';
+    document.getElementById('r1').classList.add('show');
+  });
+});
+var JOBS=[
+ {ok:'update',good:'✅ 对啦：旧偏好变了，更新这一条就行。',bad:'❌ 再想想：偏好变了不是新开一条——旧的「喜欢简洁风」还在，会和新的打架。'},
+ {ok:'add',good:'✅ 对啦：全新的事，直接新增一条记忆。',bad:'❌ 再想想：以前没有这条，更新和删除都无从下手。'},
+ {ok:'noop',good:'✅ 对啦：随口一提的天气，不值得占一条记忆。',bad:'❌ 再想想：什么都记，笔记本很快就被没用的事塞满了。'}
+];
+document.querySelectorAll('[data-j]').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    var j=+btn.dataset.j, job=JOBS[j], fb=document.getElementById('fb'+j);
+    var group=btn.parentElement.querySelectorAll('button');
+    group.forEach(function(b){b.classList.remove('on');});
+    btn.classList.add('on');
+    var good = btn.dataset.a===job.ok;
+    fb.textContent = good? job.good : job.bad;
+    fb.className = 'fb show ' + (good?'good':'bad');
+  });
+});
+</script>
+</body>
+</html>

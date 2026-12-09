@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>机器翻译为什么不是查词典｜AI替我说</title>
+<meta name="description" content="机器翻译不是逐词查词典：它先读完整句话，再根据上下文挑选词义，所以同一个英文词在不同句子里会翻成不同意思。">
+<style>
+:root{--bg:#F0FDF4;--g:#15803D;--deep:#052E16;--pale:#D1FADE;--light:#86C9A0;--sub:#54705E;--acc:#C2410C;--accp:#FFEDD5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--deep);font-family:-apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif;line-height:1.7}
+main{max-width:720px;margin:0 auto;padding:24px 18px 60px}
+h1{font-size:28px;margin:8px 0}.def{background:#fff;border-left:6px solid var(--g);padding:12px 16px;border-radius:10px}
+.meta{color:var(--sub);font-size:14px}.card{background:#fff;border:2px solid var(--light);border-radius:18px;padding:16px;margin:16px 0}
+button{font:inherit;border:2px solid var(--g);background:#fff;color:var(--g);border-radius:12px;padding:6px 14px;margin:4px;cursor:pointer}
+button.on{background:var(--g);color:#fff}.cue{background:var(--accp);color:var(--acc);font-weight:700;border-radius:6px;padding:0 4px;cursor:pointer}
+.cue.hl{background:var(--acc);color:#fff}.ok{color:var(--g);font-weight:700}.bad{color:var(--acc);font-weight:700}.note{color:var(--sub);font-size:14px}
+</style></head><body><main>
+<h1>🌐 机器翻译为什么不是查词典？</h1>
+<p class="def">机器翻译不是逐词查词典，而是先读完整句话、再根据上下文挑选词义，所以同一个英文词放进不同句子，会被翻成不同的意思。</p>
+<p class="meta">作者：AI替我说 ｜ 日期：2026-11-09 ｜ 例句和译文均为人工写的示意，不连接任何翻译服务</p>
+<div class="card"><b>① 选一个词</b><div id="words"></div>
+<p class="note" id="dict"></p></div>
+<div class="card"><b>② 选一句话</b><div id="sents"></div></div>
+<div class="card"><b>③ 选翻译方式</b><div><button id="m1">只查词典（取第一个释义）</button><button id="m2" class="on">看上下文</button></div>
+<p id="sentence" style="font-size:20px"></p>
+<p id="result" style="font-size:20px"></p>
+<p class="note">点上面句子里的橙色线索词，可以看到它提示了哪种意思。</p><p id="why" class="note"></p></div>
+<div class="card"><b>小结</b><p>词典只给一排候选，上下文才告诉你该选哪个。现代机器翻译会先把整句话读一遍，再逐词写出译文；但它学的是资料里的规律，遇到少见用法、专有名词或字幕里缺少前后文时，仍可能翻错。</p>
+<p class="note">想一想：你下次看双语字幕，哪一句最可能翻偏？</p></div>
+<p class="note">参考：Vaswani 等《Attention Is All You Need》（2017）；ACL 2019《Encoders Help You Disambiguate Word Senses in Neural Machine Translation》。本页由 AI 辅助制作。</p>
+<script>
+const D={
+bank:{dict:["银行","河岸"],s:[{t:"She sat on the river bank.",cue:["river"],z:"她坐在河岸边。",k:1,why:"river（河）提示这里是「河岸」。"},{t:"He deposited cash at the bank.",cue:["deposited","cash"],z:"他把现金存进银行。",k:0,why:"deposited、cash（存、现金）提示这里是「银行」。"}]},
+light:{dict:["灯","轻的"],s:[{t:"Please turn on the light.",cue:["turn","on"],z:"请把灯打开。",k:0,why:"turn on（打开）提示这里指「灯」。"},{t:"This bag is very light.",cue:["bag","very"],z:"这个包很轻。",k:1,why:"bag、very light（包、很）提示这里是「轻」。"}]},
+spring:{dict:["春天","弹簧","泉水"],s:[{t:"Flowers bloom in spring.",cue:["Flowers","bloom"],z:"花在春天开放。",k:0,why:"Flowers bloom（花开）提示这里是「春天」。"},{t:"The spring in the mattress broke.",cue:["mattress","broke"],z:"床垫里的弹簧坏了。",k:1,why:"mattress、broke（床垫、坏了）提示这里是「弹簧」。"},{t:"We drank from a cold spring.",cue:["drank","cold"],z:"我们喝了冷泉里的水。",k:2,why:"drank、cold（喝、冷）提示这里是「泉水」。"}]}};
+let w="bank",i=0,ctx=true;
+const $=id=>document.getElementById(id);
+function render(){
+$("words").innerHTML=Object.keys(D).map(k=>`<button class="${k==w?'on':''}" onclick="w='${k}';i=0;render()">${k}</button>`).join("");
+$("dict").textContent="词典里 "+w+" 的释义（示意）："+D[w].dict.map((x,j)=>(j+1)+"."+x).join("　");
+$("sents").innerHTML=D[w].s.map((s,j)=>`<button class="${j==i?'on':''}" onclick="i=${j};render()">例句${j+1}</button>`).join("");
+const s=D[w].s[i];
+$("sentence").innerHTML=s.t.replace(/[A-Za-z]+/g,m=>s.cue.includes(m)?`<span class="cue" onclick="showWhy(this)">${m}</span>`:m);
+const pick=ctx?s.k:0, right=pick==s.k;
+$("result").innerHTML=(ctx?"看上下文：":"只查词典：")+"「"+D[w].dict[pick]+"」 "+(right?'<span class="ok">✓ 和参考译文一致</span>':'<span class="bad">✗ 和参考译文不一致</span>')+"<br>参考译文："+s.z;
+$("why").textContent="";
+$("m1").className=ctx?"":"on";$("m2").className=ctx?"on":"";
+}
+function showWhy(el){el.classList.toggle("hl");$("why").textContent=D[w].s[i].why}
+$("m1").onclick=()=>{ctx=false;render()};$("m2").onclick=()=>{ctx=true;render()};
+render();
+</script></main></body></html>

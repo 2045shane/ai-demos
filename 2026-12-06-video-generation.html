@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>去噪实验室 · AI 视频生成</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;background:#FFF7ED;color:#431407;line-height:1.6;}
+  .wrap{max-width:720px;margin:0 auto;padding:28px 20px 48px;}
+  .tag{display:inline-block;background:#F97316;color:#fff;font-size:14px;font-weight:700;padding:6px 14px;border-radius:999px;}
+  h1{font-size:30px;line-height:1.3;margin:14px 0 8px;}
+  h1 .hl{background:#F97316;color:#fff;padding:0 8px;border-radius:8px;}
+  .def{background:#fff;border:2px solid #FDBA74;border-radius:16px;padding:16px 18px;font-size:17px;font-weight:700;margin:14px 0 6px;}
+  .meta{font-size:13px;color:#7C5A3A;}
+  .card{background:#fff;border:2px solid #FFEDD5;border-radius:18px;padding:20px;margin-top:22px;}
+  .card h2{font-size:21px;margin-bottom:6px;}
+  .card p{font-size:15px;color:#7C5A3A;}
+  .card p b{color:#431407;}
+  canvas{display:block;width:100%;border-radius:12px;margin:14px 0 8px;background:#222;}
+  .row{display:flex;align-items:center;gap:12px;margin-top:10px;}
+  input[type=range]{flex:1;accent-color:#F97316;}
+  .val{font-size:15px;font-weight:700;color:#C2410C;white-space:nowrap;}
+  .btns{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;}
+  button{border:2px solid #F97316;background:#fff;color:#C2410C;font-size:15px;font-weight:700;padding:9px 18px;border-radius:999px;cursor:pointer;}
+  button.on{background:#F97316;color:#fff;}
+  button.ghost{border-color:#E7D9C8;color:#7C5A3A;}
+  .quiz{margin-top:14px;display:flex;flex-direction:column;gap:12px;}
+  .q{border:2px solid #FFEDD5;border-radius:14px;padding:14px 16px;}
+  .q .t{font-size:16px;font-weight:700;}
+  .q .a{display:none;font-size:15px;margin-top:8px;color:#7C5A3A;}
+  .q .a b{color:#C2410C;}
+  .q.open .a{display:block;}
+  .q .pick{margin-top:10px;display:flex;gap:10px;}
+  .end{background:#431407;color:#FFEDD5;border-radius:18px;padding:20px;margin-top:22px;}
+  .end h2{color:#fff;font-size:21px;margin-bottom:8px;}
+  .end p{font-size:15px;}
+  .foot{margin-top:18px;font-size:13px;color:#B8A99A;text-align:center;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="tag">AI替我说 · 互动小实验 🧪</span>
+  <h1>去噪实验室：<span class="hl">视频是「洗」出来的</span></h1>
+  <div class="def">视频生成：AI 从一团噪点出发，照着文字提示一遍遍去噪，一次洗出整段连贯视频——先压后切，最后边去噪边对齐文字。</div>
+  <div class="meta">作者：AI替我说 · 2026-12-06</div>
+
+  <div class="card">
+    <h2>🔬 实验一 · 拖滑块，给画面「去噪」</h2>
+    <p>扩散模型就是这么工作的：从一团雪花噪点开始，一点点去掉噪点，画面慢慢浮现。拖动滑块，亲自洗一次噪点。</p>
+    <canvas id="denoise" width="640" height="360"></canvas>
+    <div class="row">
+      <span>🌫️ 全是噪点</span>
+      <input type="range" id="slider" min="0" max="100" value="0">
+      <span>✨ 清晰</span>
+      <span class="val" id="noiseVal">噪点 100%</span>
+    </div>
+    <p style="margin-top:8px;">👉 滑到 100% 看看：太阳、山、湖面都「洗」出来了。真实的视频生成也是这样，只不过一次要洗 240 帧。</p>
+  </div>
+
+  <div class="card">
+    <h2>🎞️ 实验二 · 连贯 vs 闪烁</h2>
+    <p>视频最难的不是画一张好图，是让每一帧都记住上一帧。点「播放」，比比两种画法：<b>连贯</b>的小球稳稳弹跳，<b>闪烁</b>的小球每帧都在「变脸」。</p>
+    <canvas id="anim" width="640" height="300"></canvas>
+    <div class="btns">
+      <button id="playBtn">▶ 播放</button>
+      <button id="modeSmooth" class="on">✅ 连贯模式</button>
+      <button id="modeFlicker">⚡ 闪烁模式</button>
+    </div>
+    <p style="margin-top:8px;">👉 闪烁模式里，小球的位置、大小、亮度每帧都在随机抖——早期 AI 视频就是这个样子，看久了眼睛累。</p>
+  </div>
+
+  <div class="card">
+    <h2>🧠 实验三 · 三道判断题</h2>
+    <p>点「对 / 错」，看看你记住没有。</p>
+    <div class="quiz">
+      <div class="q">
+        <div class="t">1. 视频生成就是让 AI 一张一张画好，再拼成视频。</div>
+        <div class="pick"><button data-a="wrong">❌ 错</button><button data-a="right">✅ 对</button></div>
+        <div class="a"><b>错。</b>整段视频是一起去噪的，每一帧都看得见其他帧，帧之间互相照应，才连贯。一张张各画各的，就会闪烁。</div>
+      </div>
+      <div class="q">
+        <div class="t">2. 10 秒 1080p 视频，原始数据大约 1.5GB。</div>
+        <div class="pick"><button data-a="right">✅ 对</button><button data-a="wrong">❌ 错</button></div>
+        <div class="a"><b>对。</b>每秒 24 帧 × 10 秒 = 240 张高清图，算下来约 1.5GB。所以要先「压一压」，在潜空间里算。</div>
+      </div>
+      <div class="q">
+        <div class="t">3. Sora 发布时，一句话最长能生成 60 秒视频。</div>
+        <div class="pick"><button data-a="right">✅ 对</button><button data-a="wrong">❌ 错</button></div>
+        <div class="a"><b>对。</b>2024 年 2 月发布的 Sora 最长 60 秒，还能换分辨率、换比例，是当时的一大步。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="end">
+    <h2>📌 一句话总结</h2>
+    <p>视频不是拍出来的，是 AI 从噪点里「洗」出来的——先压成时空小块，再切成 tokens，最后边去噪边对齐文字。难的从来不是画一张好图，是让 240 张图都记住彼此。</p>
+    <p style="margin-top:10px;">🤔 如果让你写一句话生成视频，你最想看到什么画面？</p>
+  </div>
+  <div class="foot">AI替我说 · 2026-12-06 · 原理参考公开技术资料</div>
+</div>
+
+<script>
+// ---- 实验一：去噪滑块 ----
+(function(){
+  var c = document.getElementById('denoise'), ctx = c.getContext('2d');
+  var W = c.width, H = c.height;
+  // 离屏画布：画好一幅「日落湖面」
+  var scene = document.createElement('canvas'); scene.width = W; scene.height = H;
+  var s = scene.getContext('2d');
+  var sky = s.createLinearGradient(0,0,0,H);
+  sky.addColorStop(0,'#FDBA74'); sky.addColorStop(0.55,'#F97316'); sky.addColorStop(1,'#7C2D12');
+  s.fillStyle = sky; s.fillRect(0,0,W,H);
+  s.fillStyle = '#FDE68A'; s.beginPath(); s.arc(W*0.68, H*0.38, 52, 0, Math.PI*2); s.fill();
+  s.fillStyle = '#FDE68A'; s.globalAlpha = 0.35; s.beginPath(); s.arc(W*0.68, H*0.38, 84, 0, Math.PI*2); s.fill(); s.globalAlpha = 1;
+  s.fillStyle = '#431407';
+  s.beginPath(); s.moveTo(0,H*0.72); s.lineTo(W*0.28,H*0.42); s.lineTo(W*0.55,H*0.72); s.closePath(); s.fill();
+  s.beginPath(); s.moveTo(W*0.4,H*0.72); s.lineTo(W*0.72,H*0.5); s.lineTo(W,H*0.72); s.closePath(); s.fill();
+  s.fillStyle = '#FDBA74'; s.fillRect(0,H*0.72,W,H*0.28);
+  s.fillStyle = 'rgba(255,255,255,0.5)';
+  for(var i=0;i<5;i++){ s.fillRect(W*(0.12+i*0.18), H*(0.76+i*0.03), 90, 3); }
+  s.fillStyle = '#431407'; s.font = 'bold 26px sans-serif';
+  s.fillText('去噪后：一幅日落湖面 🌇', 24, H-18);
+  // 噪点画布
+  var noise = document.createElement('canvas'); noise.width = W; noise.height = H;
+  var n = noise.getContext('2d');
+  var img = n.createImageData(W, H);
+  for(var j=0;j<img.data.length;j+=4){
+    var v = Math.floor(Math.random()*256);
+    img.data[j]=v; img.data[j+1]=v; img.data[j+2]=v; img.data[j+3]=255;
+  }
+  n.putImageData(img, 0, 0);
+  var slider = document.getElementById('slider'), val = document.getElementById('noiseVal');
+  function draw(){
+    var p = +slider.value; // 去噪进度 0-100
+    ctx.drawImage(scene, 0, 0);
+    var a = (100 - p) / 100;
+    if(a > 0){ ctx.globalAlpha = a; ctx.drawImage(noise, 0, 0); ctx.globalAlpha = 1; }
+    val.textContent = '噪点 ' + (100 - p) + '%';
+  }
+  slider.addEventListener('input', draw);
+  draw();
+})();
+
+// ---- 实验二：连贯 vs 闪烁 ----
+(function(){
+  var c = document.getElementById('anim'), ctx = c.getContext('2d');
+  var W = c.width, H = c.height;
+  var mode = 'smooth', playing = false, t = 0, raf = null;
+  function frame(){
+    ctx.clearRect(0,0,W,H);
+    var g = ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,'#FFEDD5'); g.addColorStop(1,'#FDBA74');
+    ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle = '#431407'; ctx.fillRect(0,H-40,W,40);
+    var x = (t % 200) / 200 * (W - 80) + 40;
+    var y = H - 40 - Math.abs(Math.sin((t % 200) / 200 * Math.PI * 2)) * 150 - 30;
+    var r = 30, alpha = 1, col = '#EA580C';
+    if(mode === 'flicker'){
+      x += (Math.random()-0.5) * 36;
+      y += (Math.random()-0.5) * 30;
+      r = 30 + (Math.random()-0.5) * 22;
+      alpha = 0.55 + Math.random() * 0.45;
+      col = ['#EA580C','#F97316','#C2410C','#B45309'][Math.floor(Math.random()*4)];
+    }
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI*2); ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#431407'; ctx.font = 'bold 22px sans-serif';
+    ctx.fillText(mode === 'smooth' ? '连贯：小球稳稳弹跳 ✅' : '闪烁：小球每帧都在变脸 ⚡', 24, 34);
+    t += 2;
+    if(playing){ raf = requestAnimationFrame(frame); }
+  }
+  var playBtn = document.getElementById('playBtn');
+  playBtn.addEventListener('click', function(){
+    playing = !playing;
+    playBtn.textContent = playing ? '⏸ 暂停' : '▶ 播放';
+    if(playing){ raf = requestAnimationFrame(frame); } else if(raf){ cancelAnimationFrame(raf); }
+  });
+  function setMode(m, btn){
+    mode = m;
+    document.getElementById('modeSmooth').classList.toggle('on', m==='smooth');
+    document.getElementById('modeFlicker').classList.toggle('on', m==='flicker');
+    if(!playing){ t = 0; frame(); }
+  }
+  document.getElementById('modeSmooth').addEventListener('click', function(){ setMode('smooth'); });
+  document.getElementById('modeFlicker').addEventListener('click', function(){ setMode('flicker'); });
+  frame(); // 画一帧静态画面
+})();
+
+// ---- 实验三：判断题 ----
+document.querySelectorAll('.q').forEach(function(q){
+  q.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click', function(){
+      var correct = (b.getAttribute('data-a') === 'right');
+      q.classList.add('open');
+      q.querySelectorAll('button').forEach(function(x){
+        x.classList.remove('on');
+        if(x === b){ x.classList.add('on'); }
+      });
+      b.textContent = correct ? '✅ 答对了' : '❌ 再想想';
+    });
+  });
+});
+</script>
+</body>
+</html>

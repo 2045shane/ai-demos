@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 图生图「重绘强度」是什么？为什么改完图不像了 | 互动小实验 | AI替我说</title>
+<meta name="description" content="重绘强度是 AI 图生图里决定改动多少的参数：先给原图加噪点，再按文字描述去噪重画，强度越高原图线索越少、越不像原图。拖动滑块看效果，对比整张重画和局部重绘。">
+<meta name="author" content="AI替我说">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"AI 图生图「重绘强度」是什么？为什么改完图不像了","author":{"@type":"Person","name":"AI替我说"},"datePublished":"2026-10-31","inLanguage":"zh-CN","about":"Image-to-image diffusion: denoising strength, adding noise then denoising with a prompt, inpainting, why identity details drift"}
+</script>
+<style>
+:root{--bg:#F0FAF5;--card:#FFFFFF;--pale:#DDF4EA;--em:#12946B;--light:#8ED9BC;--deep:#0A3D2E;--sub:#5E7D72;--ber:#D63A5A;--berp:#FCE4E9;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--deep);font-family:-apple-system,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;line-height:1.7}
+.wrap{max-width:880px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:28px;margin:6px 0 4px;line-height:1.35}
+h2{font-size:21px;margin:30px 0 10px;color:var(--em)}
+.meta{color:var(--sub);font-size:14px}
+.def{background:var(--em);color:#fff;border-radius:16px;padding:16px 18px;font-size:17px;font-weight:700;margin:16px 0}
+.card{background:var(--card);border-radius:16px;padding:16px 18px;margin:12px 0;border:1px solid var(--pale)}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+button{background:var(--em);color:#fff;border:0;border-radius:999px;padding:8px 15px;font-size:15px;font-weight:700;cursor:pointer}
+button.alt{background:var(--pale);color:var(--deep)}
+button.on{outline:3px solid var(--light)}
+.canv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:center;font-size:14px;font-weight:700}
+canvas{width:100%;height:auto;border-radius:12px;border:2px solid var(--pale);background:#fff}
+input[type=range]{width:100%;accent-color:var(--em)}
+.big{font-size:22px;font-weight:800;color:var(--em)}
+.note{background:var(--pale);border-radius:12px;padding:10px 14px;margin-top:8px;min-height:48px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:620px){.grid{grid-template-columns:1fr}}
+.task{background:#fff;border:2px solid var(--pale);border-radius:12px;padding:10px 12px}
+.task .ctrl{margin:6px 0 0}.task button{padding:4px 12px;font-size:14px}
+.fb{font-size:14px;min-height:22px;margin-top:4px}
+.ok{color:var(--em);font-weight:700}.no{color:var(--ber);font-weight:700}
+.small{font-size:13px;color:var(--sub)}
+ul{padding-left:20px}
+.end{background:var(--berp);border-radius:16px;padding:16px 18px;font-weight:700;color:var(--ber);margin-top:26px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>AI 改完图不像了？<br>图生图「重绘强度」互动小实验</h1>
+<div class="meta">作者：AI替我说 · 2026-10-31</div>
+<p class="def">重绘强度是 AI「图生图」里决定改动多少的参数：AI 先给原图加噪点，再按文字描述去噪重画，强度越高，原图留下的线索越少，结果越不像原图。</p>
+
+<div class="card">
+<h2 style="margin-top:4px">原理三句话</h2>
+<ul>
+<li><b>图生图</b>：给 AI 一张原图和一句文字描述，让它在原图基础上画新图。</li>
+<li><b>两步走</b>：先往原图上撒噪点把它「弄花」，再一步步把噪点擦掉，擦的时候照着文字猜每一处该画成什么（这就是扩散模型的去噪过程）。</li>
+<li><b>强度 = 撒多少噪点</b>：开源工具 Diffusers 的文档举例，共 50 步、强度 0.8，就先加 40 步噪点，再去噪 40 步；强度 1.0 时原图基本被忽略。</li>
+</ul>
+</div>
+
+<h2>实验 1：拖动重绘强度</h2>
+<div class="card">
+<div class="ctrl"><span>文字描述：</span><b>「一只猫坐在草地上，阳光」</b></div>
+<div class="ctrl">
+<button id="mWhole" class="on">整张重画</button>
+<button id="mMask" class="alt">只改背景（局部重绘）</button>
+</div>
+<input type="range" id="st" min="0" max="100" value="30">
+<div>重绘强度：<span class="big" id="stv">0.30</span></div>
+<div class="canv">
+<div><canvas id="c0" width="300" height="300"></canvas>原图</div>
+<div><canvas id="c1" width="300" height="300"></canvas>① 加噪后</div>
+<div><canvas id="c2" width="300" height="300"></canvas>② 重画结果（示意）</div>
+</div>
+<div class="note" id="note"></div>
+<p class="small">这是用简笔画做的简化模拟，只演示「强度越高、原图线索越少」的趋势；真实 AI 的结果每次都可能不同，各工具的强度刻度也不一样。</p>
+</div>
+
+<h2>实验 2：这个需求，强度该高还是低？</h2>
+<div class="grid" id="quiz"></div>
+
+<h2>想改图又想像本尊</h2>
+<div class="card">
+<ul>
+<li><b>只想换背景</b>：用局部重绘，把要改的地方涂出来，没涂的地方保持原样。</li>
+<li><b>想保留长相</b>：强度往低调，宁可低强度多改几次，也别一次拉满。</li>
+<li><b>把特征写进描述</b>：比如「左眼有黑斑、右耳有缺口」。</li>
+<li><b>给清楚的原图</b>：正脸、光线好、不糊，AI 能抓住的线索更多。</li>
+<li><b>发布要声明</b>：AI 改过的图属于 AI 合成内容，发到平台时按要求标注。</li>
+</ul>
+</div>
+
+<div class="end">一句话总结：想像原图，强度调低；想大变样，才往高调。你最舍不得被 AI 改掉的，是照片里的哪个细节？</div>
+<p class="small">参考：Hugging Face Diffusers 文档《Image-to-image》中关于 strength 参数的说明。本页由 AI 辅助制作，图像为示意模拟。</p>
+</div>
+
+<script>
+const C={deep:"#0A3D2E",em:"#12946B",light:"#8ED9BC",sub:"#5E7D72",ber:"#D63A5A",pale:"#DDF4EA"};
+let mode="whole";
+function lerp(a,b,t){return a+(b-a)*t}
+function mix(c1,c2,t){const p=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));const a=p(c1),b=p(c2);return"rgb("+a.map((v,i)=>Math.round(lerp(v,b[i],t))).join(",")+")"}
+function rnd(seed){let s=seed;return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646}}
+// t: 0=原图那只，1=AI 想象的「一般的猫」；bg: 0=白墙，1=草地阳光
+function draw(ctx,t,bg){
+  const W=300;ctx.clearRect(0,0,W,W);
+  ctx.fillStyle=mix("#F4F4F0","#BFE8C9",bg);ctx.fillRect(0,0,W,W);
+  if(bg>0.05){ctx.fillStyle=mix("#F4F4F0","#5DBB63",bg);ctx.fillRect(0,210,W,90);
+    ctx.globalAlpha=bg;ctx.fillStyle="#FFE27A";ctx.beginPath();ctx.arc(250,50,26,0,7);ctx.fill();ctx.globalAlpha=1;}
+  const cx=150,cy=160,s=90,head=mix("#FFFFFF","#AAAAA5",t);
+  ctx.lineWidth=4;ctx.strokeStyle=C.deep;ctx.fillStyle=head;
+  const ear=(sx)=>{ctx.beginPath();ctx.moveTo(cx+sx*0.85*s,cy-0.35*s);ctx.lineTo(cx+sx*0.65*s,cy-1.05*s);ctx.lineTo(cx+sx*0.2*s,cy-0.7*s);ctx.closePath();ctx.fill();ctx.stroke();};
+  ear(-1);ear(1);
+  if(t<0.6){ctx.globalAlpha=1-t/0.6;ctx.fillStyle=mix("#F4F4F0","#BFE8C9",bg);ctx.beginPath();ctx.moveTo(cx+0.62*s,cy-1.08*s);ctx.lineTo(cx+0.8*s,cy-0.95*s);ctx.lineTo(cx+0.55*s,cy-0.85*s);ctx.closePath();ctx.fill();ctx.globalAlpha=1;}
+  ctx.fillStyle=head;ctx.beginPath();ctx.ellipse(cx,cy+0.025*s,s,0.825*s,0,0,7);ctx.fill();ctx.stroke();
+  const patch=Math.max(0,1-t/0.7);
+  if(patch>0){ctx.globalAlpha=patch;ctx.fillStyle=C.deep;ctx.beginPath();ctx.ellipse(cx-0.415*s,cy-0.2*s,0.365*s,0.35*s,0,0,7);ctx.fill();ctx.globalAlpha=1;}
+  const stripes=Math.max(0,(t-0.4)/0.6);
+  if(stripes>0){ctx.globalAlpha=stripes;ctx.strokeStyle="#6E6E69";ctx.lineWidth=7;[-0.35,-0.1,0.15].forEach(k=>{ctx.beginPath();ctx.moveTo(cx+k*s*1.2,cy-0.78*s);ctx.lineTo(cx+k*s*1.2+0.08*s,cy-0.45*s);ctx.stroke();});ctx.globalAlpha=1;ctx.strokeStyle=C.deep;ctx.lineWidth=4;}
+  const eye=mix("#3CC88C","#F0C828",Math.min(1,t*1.3));
+  [-0.4,0.4].forEach(ex=>{ctx.fillStyle=eye;ctx.beginPath();ctx.ellipse(cx+ex*s,cy-0.15*s,0.16*s,0.15*s,0,0,7);ctx.fill();ctx.lineWidth=3;ctx.stroke();ctx.fillStyle=C.deep;ctx.beginPath();ctx.ellipse(cx+ex*s,cy-0.15*s,0.05*s,0.12*s,0,0,7);ctx.fill();});
+  ctx.fillStyle=C.ber;ctx.beginPath();ctx.moveTo(cx-0.1*s,cy+0.18*s);ctx.lineTo(cx+0.1*s,cy+0.18*s);ctx.lineTo(cx,cy+0.3*s);ctx.closePath();ctx.fill();
+  ctx.lineWidth=2;[0.25,0.4].forEach(sy=>{ctx.beginPath();ctx.moveTo(cx-0.35*s,cy+sy*s);ctx.lineTo(cx-0.95*s,cy+(sy-0.05)*s);ctx.moveTo(cx+0.35*s,cy+sy*s);ctx.lineTo(cx+0.95*s,cy+(sy-0.05)*s);ctx.stroke();});
+}
+function noise(ctx,amt,maskOnly){
+  const r=rnd(7);const n=Math.round(amt*2600);const cols=[C.deep,C.light,C.sub,"#FFFFFF",C.em,C.ber];
+  for(let i=0;i<n;i++){const x=r()*300,y=r()*300;
+    if(maskOnly){const dx=(x-150)/100,dy=(y-165)/110;if(dx*dx+dy*dy<1)continue;}
+    ctx.globalAlpha=0.75;ctx.fillStyle=cols[Math.floor(r()*cols.length)];ctx.beginPath();ctx.arc(x,y,2+r()*3,0,7);ctx.fill();}
+  ctx.globalAlpha=1;
+}
+const ctxs=[0,1,2].map(i=>document.getElementById("c"+i).getContext("2d"));
+function update(){
+  const v=document.getElementById("st").value/100;document.getElementById("stv").textContent=v.toFixed(2);
+  draw(ctxs[0],0,0);
+  draw(ctxs[1],0,0);noise(ctxs[1],v,mode==="mask");
+  if(mode==="whole"){draw(ctxs[2],Math.pow(v,1.3),Math.min(1,v*1.4));}
+  else{draw(ctxs[2],0,Math.min(1,0.3+v));}
+  let msg;
+  if(mode==="mask") msg="局部重绘：只有涂出来的背景会被加噪重画，猫本身一个像素都不动，所以黑斑、缺口耳朵、绿眼睛都保住了。";
+  else if(v<0.15) msg="强度很低：几乎没加噪点，AI 能改的地方很少，结果和原图差不多。";
+  else if(v<0.45) msg="低强度：轮廓、颜色、花纹基本都在，背景和光线开始往描述的方向变。";
+  else if(v<0.75) msg="中强度：构图还在，但独特细节开始被 AI 按「一般的猫」重新猜，黑斑变淡、耳朵缺口没了。";
+  else msg="高强度：原图线索被噪点盖掉大半，AI 几乎照着文字重画，可能直接换成一只「标准猫」。";
+  document.getElementById("note").textContent=msg;
+}
+document.getElementById("st").oninput=update;
+function setMode(m){mode=m;document.getElementById("mWhole").className=m==="whole"?"on":"alt";document.getElementById("mMask").className=m==="mask"?"on":"alt";update();}
+document.getElementById("mWhole").onclick=()=>setMode("whole");document.getElementById("mMask").onclick=()=>setMode("mask");
+update();
+const Q=[
+ ["给自家猫照片换个草地背景，猫要保持原样","mask","用局部重绘只涂背景最稳，猫本身不会被改。"],
+ ["照片有点暗，想让光线更暖一点","low","只调光线和色调，低强度就够了，长相不会跑。"],
+ ["把一张随手拍变成完全不同的油画风作品","high","要大变样、换画风，强度往高调，原图只当个构图参考。"],
+ ["给证件照修一下皮肤质感，人要像本人","low","想保留本人长相，强度往低调，必要时多改几次。"],
+ ["只想去掉照片角落里的一个路人","mask","涂掉那一小块让 AI 补画，其他地方不动。"],
+ ["拿一张草稿线稿，让 AI 自由发挥画成场景图","high","线稿只提供大概构图，强度高一些才会画出丰富细节。"]];
+const labels={low:"低强度",high:"高强度",mask:"局部重绘"};
+const qz=document.getElementById("quiz");
+Q.forEach((q,i)=>{const d=document.createElement("div");d.className="task";
+ d.innerHTML=`<div>${i+1}. ${q[0]}</div><div class="ctrl">${Object.keys(labels).map(k=>`<button class="alt" data-k="${k}">${labels[k]}</button>`).join("")}</div><div class="fb"></div>`;
+ d.querySelectorAll("button").forEach(b=>b.onclick=()=>{const ok=b.dataset.k===q[1];d.querySelector(".fb").innerHTML=(ok?'<span class="ok">对！</span>':'<span class="no">再想想：</span>')+(ok?q[2]:"更合适的是「"+labels[q[1]]+"」。"+q[2]);});
+ qz.appendChild(d);});
+</script>
+</body>
+</html>

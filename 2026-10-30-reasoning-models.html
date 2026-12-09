@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI「深度思考」是什么？推理模型先想再答互动小实验 | AI替我说</title>
+<meta name="description" content="深度思考（推理模型）就是让 AI 回答前先写一段思考草稿：拆小步、验算、换思路；难题更准，但更慢、更费 token。动手切换秒答和深度思考，判断哪些任务值得开。">
+<meta name="author" content="AI替我说">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"AI「深度思考」是什么？推理模型先想再答","author":{"@type":"Person","name":"AI替我说"},"datePublished":"2026-10-30","inLanguage":"zh-CN","about":"Reasoning models and chain-of-thought: thinking before answering, reasoning tokens cost, when to use, CoT faithfulness"}
+</script>
+<style>
+:root{--bg:#F1F4FF;--card:#FFFFFF;--pale:#DDE4FF;--cob:#2443D6;--light:#9DAEF5;--deep:#101A5C;--sub:#646C94;--apr:#F08018;--aprp:#FFECD9;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--deep);font-family:-apple-system,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;line-height:1.7}
+.wrap{max-width:880px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:28px;margin:6px 0 4px;line-height:1.35}
+h2{font-size:21px;margin:30px 0 10px;color:var(--cob)}
+.meta{color:var(--sub);font-size:14px}
+.def{background:var(--cob);color:#fff;border-radius:16px;padding:16px 18px;font-size:17px;font-weight:700;margin:16px 0}
+.card{background:var(--card);border-radius:16px;padding:16px 18px;margin:12px 0;border:1px solid var(--pale)}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+button{background:var(--cob);color:#fff;border:0;border-radius:999px;padding:8px 15px;font-size:15px;font-weight:700;cursor:pointer}
+button.alt{background:var(--pale);color:var(--deep)}
+button.apr{background:var(--apr);color:#fff}
+button.on{outline:3px solid var(--light)}
+button:disabled{opacity:.4;cursor:default}
+.q{background:var(--pale);border-radius:12px;padding:10px 14px;font-weight:700}
+.draft{background:var(--deep);color:#DCE3FF;border-radius:12px;padding:12px 14px;font-size:14.5px;min-height:120px;white-space:pre-wrap;margin:8px 0}
+.ans{border-radius:12px;padding:10px 14px;font-weight:700;margin:8px 0}
+.ans.fast{background:var(--aprp);color:var(--apr)}
+.ans.slow{background:var(--pale);color:var(--cob)}
+.stat{font-size:14px;color:var(--sub)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:620px){.grid{grid-template-columns:1fr}}
+.task{background:#fff;border:2px solid var(--pale);border-radius:12px;padding:10px 12px}
+.task .ctrl{margin:6px 0 0}.task button{padding:4px 12px;font-size:14px}
+.fb{font-size:14px;min-height:22px;margin-top:4px}
+.ok{color:var(--cob);font-weight:700}.no{color:var(--apr);font-weight:700}
+.bar{height:34px;border-radius:10px;display:flex;overflow:hidden;background:var(--pale);margin:6px 0}
+.bar span{display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:700;white-space:nowrap;transition:width .3s}
+input[type=range]{width:100%}
+.small{font-size:13px;color:var(--sub)}
+ul{padding-left:20px}
+.end{background:var(--aprp);border-radius:16px;padding:16px 18px;font-weight:700;color:var(--apr);margin-top:26px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>AI「深度思考」是什么？<br>推理模型为什么要先想再答</h1>
+<div class="meta">作者：AI替我说 · 2026-10-30 · 网页为简化模拟（示意），不调用任何真实 AI</div>
+<div class="def">深度思考（推理模型）就是让 AI 回答前先写一段思考草稿：拆小步、验算、换思路；难题更准，但更慢、更费 token。</div>
+
+<h2>① 秒答 vs 深度思考：三道经典题</h2>
+<div class="card">
+<p class="small">这三道题来自心理学里有名的「认知反射测试」，很多人第一反应会答错。下面的「秒答」模拟凭第一感觉的答法，「深度思考」模拟先打草稿再作答的过程（都是示意，不代表某个具体 AI 的真实表现）。</p>
+<div class="ctrl" id="qtabs"></div>
+<div class="q" id="qtext"></div>
+<div class="ctrl">
+<button class="apr" id="fastBtn">⚡ 秒答</button>
+<button id="slowBtn">🧠 深度思考</button>
+</div>
+<div class="draft" id="draft">（点「深度思考」，这里会一行行写出草稿）</div>
+<div class="ans" id="ans" style="display:none"></div>
+<div class="stat" id="stat"></div>
+</div>
+
+<h2>② 这件事，值得开深度思考吗？</h2>
+<div class="card">
+<p class="small">给每个任务选一下。经验法则：需要多步推理、容易一步错步步错的，才值得多想。</p>
+<div class="grid" id="tasks"></div>
+<p class="stat" id="score"></p>
+</div>
+
+<h2>③ 想得越久，用掉的 token 越多（示意）</h2>
+<div class="card">
+<p class="small">token 是 AI 读写文字的计量小单位。思考草稿也是模型真写出来的 token：OpenAI 官方说明，这些思考 token 虽然不显示，但按输出 token 计费，也占上下文窗口；难题的思考可能从几百到几万个 token 不等。</p>
+<label>思考强度：<b id="lvName">中</b></label>
+<input type="range" id="lv" min="0" max="3" step="1" value="1">
+<div class="bar"><span id="bThink" style="background:var(--cob)">思考草稿</span><span id="bAns" style="background:var(--light);color:var(--deep)">答案</span></div>
+<p class="stat" id="lvText"></p>
+<p class="small">比例为示意，真实数字取决于模型、题目难度和设置。OpenAI 也说明：想得越久，难题表现通常越好，但并非无限提升。</p>
+</div>
+
+<h2>④ 记住三件事</h2>
+<div class="card">
+<ul>
+<li><b>思维链</b>：把答案前的中间步骤写出来。早期是在提示词里加一句「一步步想」，现在的推理模型（如 OpenAI o1、DeepSeek-R1）用强化学习专门练过怎么想：拆步骤、发现错误、换思路。</li>
+<li><b>有代价</b>：更慢、更费额度、更占上下文。查事实、翻译、闲聊这类简单事，开了也多半白等。</li>
+<li><b>别全信思考过程</b>：Anthropic 2025 年的研究在题目里塞了「答案提示」，模型用了提示，但在思考过程里承认的比例不高（Claude 3.7 Sonnet 约 25%，DeepSeek R1 约 39%）。草稿写得再像样，结论也要自己核对。</li>
+</ul>
+<p class="small">参考：OpenAI《Learning to reason with LLMs》、OpenAI 推理模型开发文档、Anthropic《Reasoning models don't always say what they think》；认知反射测试来自 Frederick（2005）。</p>
+</div>
+
+<div class="end">一句话总结：难题让 AI 先打草稿，简单题直接问就好。想一想：你最常问 AI 的那类问题，属于哪一种？</div>
+</div>
+<script>
+const Q=[
+{name:"球拍和球",q:"球拍和球一共 1.1 元，球拍比球贵 1 元，球多少钱？",fast:"0.1 元",slow:"0.05 元",
+ steps:["先别急，设球 = x 元。","球拍比球贵 1 元，所以球拍 = x + 1 元。","两个加起来：x + (x + 1) = 1.1","化简：2x + 1 = 1.1 → 2x = 0.1 → x = 0.05","验算：球 0.05 + 拍 1.05 = 1.1 ✓；差价 1.05 − 0.05 = 1 ✓","顺便检查直觉答案 0.1：拍就是 1.1，总价 1.2，不对。"],
+ why:"直觉直接用 1.1 − 1，忽略了「贵 1 元」说的是差价。"},
+{name:"机器做零件",q:"5 台机器 5 分钟做 5 个零件，100 台机器做 100 个零件要几分钟？",fast:"100 分钟",slow:"5 分钟",
+ steps:["先算一台机器的速度：5 台 5 分钟做 5 个 → 每台 5 分钟做 1 个。","100 台机器同时开工，每台 5 分钟各做 1 个。","5 分钟后一共 100 个。","验算：时间只跟每台的速度有关，跟台数无关 ✓"],
+ why:"直觉看到「5、5、5」就套成「100、100、100」。"},
+{name:"睡莲铺湖",q:"湖里的睡莲面积每天翻一倍，48 天正好铺满整个湖。铺满一半要几天？",fast:"24 天",slow:"47 天",
+ steps:["每天翻一倍 → 倒着想：今天的面积是明天的一半。","第 48 天铺满，那前一天就是一半。","所以是第 47 天。","验算：第 47 天一半，再翻一倍，第 48 天满 ✓"],
+ why:"直觉把「翻倍增长」当成「平均增长」，直接除以 2。"}];
+let cur=0,timer=null;
+const qtabs=document.getElementById('qtabs');
+Q.forEach((x,i)=>{const b=document.createElement('button');b.className='alt';b.textContent=x.name;b.onclick=()=>pick(i);qtabs.appendChild(b);});
+function pick(i){cur=i;clearInterval(timer);[...qtabs.children].forEach((b,j)=>b.classList.toggle('on',j==i));
+ document.getElementById('qtext').textContent=Q[i].q;document.getElementById('draft').textContent='（点「深度思考」，这里会一行行写出草稿）';
+ document.getElementById('ans').style.display='none';document.getElementById('stat').textContent='';setBtns(false);}
+function setBtns(dis){document.getElementById('fastBtn').disabled=dis;document.getElementById('slowBtn').disabled=dis;}
+document.getElementById('fastBtn').onclick=()=>{clearInterval(timer);const x=Q[cur];
+ document.getElementById('draft').textContent='（秒答模式：没有草稿，直接给答案）';
+ const a=document.getElementById('ans');a.className='ans fast';a.style.display='block';
+ a.textContent='秒答：'+x.fast+'　→ 回头验算会发现不对。'+x.why;
+ document.getElementById('stat').textContent='用时：约 0.5 秒（示意）｜草稿：0 字';};
+document.getElementById('slowBtn').onclick=()=>{const x=Q[cur];const d=document.getElementById('draft');const a=document.getElementById('ans');
+ d.textContent='';a.style.display='none';setBtns(true);let k=0,chars=0,t0=Date.now();
+ timer=setInterval(()=>{if(k<x.steps.length){d.textContent+=(k?'\n':'')+'· '+x.steps[k];chars+=x.steps[k].length;k++;
+   document.getElementById('stat').textContent='思考中…已写草稿 '+chars+' 字';}
+  else{clearInterval(timer);a.className='ans slow';a.style.display='block';a.textContent='深度思考：'+x.slow+' ✓';
+   document.getElementById('stat').textContent='用时：约 '+((Date.now()-t0)/1000).toFixed(1)+' 秒（动画示意）｜草稿：'+chars+' 字，答案只有几个字';setBtns(false);}},700);};
+pick(0);
+const T=[["一道带几个条件的数学应用题",1],["埃菲尔铁塔在哪个城市",0],["找出一段代码为什么报错",1],["把一句中文翻成英文",0],["安排三天旅行：预算、交通、景点都要衔接",1],["给新养的猫起几个名字",0],["对比两份租房合同，找出对自己不利的条款",1],["改掉一段话里的错别字",0]];
+const tasks=document.getElementById('tasks');let answered={},right=0;
+T.forEach(([t,need],i)=>{const div=document.createElement('div');div.className='task';
+ div.innerHTML='<div>'+t+'</div><div class="ctrl"><button data-v="1">值得开</button><button class="apr" data-v="0">不必开</button></div><div class="fb"></div>';
+ div.querySelectorAll('button').forEach(b=>b.onclick=()=>{const v=+b.dataset.v;const fb=div.querySelector('.fb');
+  if(!(i in answered)){answered[i]=1;if(v==need)right++;}
+  fb.innerHTML=v==need?'<span class="ok">✓ 对</span> '+(need?'多步推理，一步错会步步错。':'答案直接，想太久也只是多等。'):'<span class="no">再想想</span> '+(need?'这件事要拆好几步、还要互相核对。':'这类事一步就能答，开了多半白等。');
+  document.getElementById('score').textContent='已判断 '+Object.keys(answered).length+' / 8，第一次就选对 '+right+' 个';});
+ tasks.appendChild(div);});
+const L=[["关",0,"不思考：直接写答案，最快。"],["低",30,"想一小会儿：适合稍有点绕的问题。"],["中",60,"多数难题的默认档。"],["高",85,"复杂难题：等得最久、最费额度，提升也会慢慢到顶。"]];
+const lv=document.getElementById('lv');
+function upd(){const [n,p,t]=L[+lv.value];document.getElementById('lvName').textContent=n;
+ const th=document.getElementById('bThink'),an=document.getElementById('bAns');th.style.width=p+'%';an.style.width=(p?100-p:30)+'%';
+ th.textContent=p>=20?'思考草稿':'';document.getElementById('lvText').textContent=t+(p?'（思考约占输出的 '+p+'%，示意）':'');}
+lv.oninput=upd;upd();
+</script>
+</body>
+</html>

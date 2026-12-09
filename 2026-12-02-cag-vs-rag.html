@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAG 还是 RAG？给 AI 喂知识的两种办法 🧠 | AI替我说</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;background:#F7FEE7;color:#1C1917;line-height:1.6;}
+.wrap{max-width:720px;margin:0 auto;padding:28px 20px 48px;}
+.tag{display:inline-block;background:rgba(132,204,22,.16);border:2px solid rgba(28,25,23,.6);color:#1C1917;font-size:14px;font-weight:700;padding:6px 14px;border-radius:999px;}
+h1{font-size:30px;line-height:1.35;font-weight:900;margin:16px 0 8px;letter-spacing:1px;}
+h1 .hl{background:#84CC16;color:#1C1917;padding:0 10px;border-radius:10px;transform:rotate(-1.5deg);display:inline-block;}
+.def{background:#fff;border:2px solid #D9F99D;border-radius:18px;padding:18px 20px;font-size:17px;font-weight:700;line-height:1.7;margin:18px 0;}
+.meta{color:#57534E;font-size:14px;}
+.card{background:#fff;border:2px solid #D9F99D;border-radius:18px;padding:20px;margin-top:20px;}
+.card h2{font-size:20px;margin-bottom:6px;}
+.card p{font-size:15px;color:#57534E;}
+.qbtns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;}
+button{border:2px solid #1C1917;background:#fff;color:#1C1917;font-size:15px;font-weight:800;padding:10px 14px;border-radius:14px;cursor:pointer;font-family:inherit;}
+button.on{background:#1C1917;color:#A3E635;}
+button.big{flex:1;background:#84CC16;border-color:#1C1917;font-size:16px;padding:13px 8px;}
+.result{margin-top:16px;display:none;}
+.result.show{display:block;}
+.verdict{background:#1C1917;color:#D9F99D;border-radius:14px;padding:16px 18px;font-size:17px;font-weight:700;line-height:1.7;}
+.verdict b{color:#A3E635;}
+.verdict .why{color:#F7FEE7;font-weight:500;font-size:15px;margin-top:6px;}
+.meter{margin-top:16px;}
+.meter .mrow{display:flex;justify-content:space-between;font-size:15px;font-weight:700;}
+.meter .mrow .v{font-size:20px;color:#1C1917;font-weight:900;}
+.mbar{height:16px;background:#F7FEE7;border-radius:999px;margin-top:6px;overflow:hidden;border:1px solid #D9F99D;}
+.mbar i{display:block;height:100%;background:#84CC16;border-radius:999px;}
+.mbar i.rag{background:#D6D3D1;}
+.meter .note{font-size:13px;color:#A8A29E;font-weight:500;margin-top:4px;}
+.costline{margin-top:16px;background:#F7FEE7;border-radius:14px;padding:16px 18px;font-size:16px;font-weight:700;line-height:1.7;}
+.costline .big{font-size:26px;font-weight:900;}
+.end{margin-top:24px;background:#1C1917;color:#D9F99D;border-radius:18px;padding:20px;font-size:17px;font-weight:700;line-height:1.8;}
+.end b{color:#A3E635;}
+.end .q{color:#F7FEE7;font-weight:500;margin-top:8px;}
+.src{margin-top:18px;font-size:13px;color:#A8A29E;line-height:1.7;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="tag">AI替我说 · CAG 缓存增强生成 🧠</div>
+<h1>CAG 还是 RAG？<br>给 AI 喂知识的<span class="hl">两种办法</span></h1>
+<div class="def">CAG 缓存增强生成：把整套资料一次喂给大模型、存成记忆缓存，之后每次提问直接接着答，不用再检索。</div>
+<div class="meta">作者：AI替我说 · 2026-12-02 · 数字来自论文与 OpenRouter 实测，演示条为示意</div>
+
+<div class="card">
+<h2>🧪 实验一：选一个场景，看看该用谁</h2>
+<p>三个真实场景，点一个，看看背全本（CAG）还是现翻书（RAG）更合适。</p>
+<div class="qbtns">
+<button data-s="0">📋 产品手册<br>3000 条，很少改</button>
+<button data-s="1">📰 新闻库<br>每天都在更新</button>
+<button data-s="2">📖 内部制度<br>100 页，一季度改一次</button>
+</div>
+<div class="result" id="r1">
+<div class="verdict" id="v1"></div>
+<div class="meter">
+<div class="mrow"><span>🧠 CAG 背全本 · 答对率</span><span class="v" id="accC"></span></div>
+<div class="mbar"><i id="barC"></i></div>
+<div class="mrow" style="margin-top:10px;"><span>📖 RAG 现翻书 · 答对率</span><span class="v" id="accR"></span></div>
+<div class="mbar"><i class="rag" id="barR"></i></div>
+<div class="note" id="accNote"></div>
+</div>
+</div>
+</div>
+
+<div class="card">
+<h2>💰 实验二：资料越大，背书越贵</h2>
+<p>OpenRouter 实测：同一 40 道题，目录从小变大，看看每千次提问的成本怎么变。</p>
+<div class="qbtns">
+<button data-c="0">小目录 · 9K token</button>
+<button data-c="1">中目录 · 66K token</button>
+<button data-c="2">大目录 · 330K token</button>
+</div>
+<div class="result" id="r2">
+<div class="costline" id="cost"></div>
+<div class="meter">
+<div class="mrow"><span>🧠 CAG 背全本 · 每千问成本</span><span class="v" id="costC"></span></div>
+<div class="mbar"><i id="barCostC"></i></div>
+<div class="mrow" style="margin-top:10px;"><span>📖 RAG 现翻书 · 每千问成本</span><span class="v" id="costR"></span></div>
+<div class="mbar"><i class="rag" id="barCostR"></i></div>
+<div class="note">成本条按数值比例画，RAG 各档都在 $0.13–$0.22 之间，变化很小。</div>
+</div>
+</div>
+</div>
+
+<div class="end">
+<b>记住一句话：</b>资料小而稳，背全本；资料大而变，现翻书。没有永远赢的办法，只有适合资料的办法。
+<div class="q">🤔 你的工作里，哪类资料最适合「背全本」？</div>
+</div>
+
+<div class="src">来源：论文《Don't Do RAG: When Cache-Augmented Generation is All You Need for Knowledge Tasks》（arXiv:2412.15605，2024-12）；OpenRouter RAG 与 CAG 实测（3000 产品目录、40 道题）。准确率条为实测值，场景二、三的条为示意；成本中间档未单独公布具体值。</div>
+</div>
+<script>
+var scenes = [
+ {v:"<b>推荐：🧠 CAG 背全本</b><div class='why'>资料只有 3000 条、很少改，整本背下来最划算。OpenRouter 实测：40 道题 CAG 答对 31 道，纯向量 RAG 只答对 9 道——翻书翻漏了，答案就跟着错。</div>",
+  ac:"31 / 40", ar:"9 / 40", bc:78, br:23, note:"实测值：OpenRouter 3000 产品大目录，40 道题。"},
+ {v:"<b>推荐：📖 RAG 现翻书</b><div class='why'>资料天天变，背下来第二天就过时了，重建缓存比翻书还贵。天天改的资料，现翻书才是对的。</div>",
+  ac:"看当天资料", ar:"看当天资料", bc:60, br:60, note:"示意：这类场景没有公开实测数字，条的长度只表示「两者都依赖当天资料的新鲜度」。"},
+ {v:"<b>推荐：🧠 CAG 背全本</b><div class='why'>100 页、一季度才改一次：资料不大、改得少，背下来又准又便宜。改版那天重背一次就好，平时都直接答。</div>",
+  ac:"又准又便宜", ar:"够用但易翻漏", bc:80, br:45, note:"示意：按「资料小而稳」的规律推断，未单独实测。"}
+];
+document.querySelectorAll('[data-s]').forEach(function(b){
+ b.addEventListener('click', function(){
+  document.querySelectorAll('[data-s]').forEach(function(x){x.classList.remove('on');});
+  b.classList.add('on');
+  var s = scenes[+b.dataset.s];
+  document.getElementById('v1').innerHTML = s.v;
+  document.getElementById('accC').textContent = s.ac;
+  document.getElementById('accR').textContent = s.ar;
+  document.getElementById('barC').style.width = s.bc + '%';
+  document.getElementById('barR').style.width = s.br + '%';
+  document.getElementById('accNote').textContent = s.note;
+  document.getElementById('r1').classList.add('show');
+ });
+});
+var costs = [
+ {c:"小目录 9K token：CAG 每千问 <span class='big'>$0.13</span>，和 RAG 差不多 —— 资料少时，背全本又准又便宜。",
+  cc:"$0.13", cr:"$0.13–$0.22", bc:2, br:3},
+ {c:"中目录 66K token：实测只公布了从 $0.13 涨到 $8.70 的区间，没有单独列出这一档的具体成本 —— 只知道它在两者之间。",
+  cc:"区间内", cr:"$0.13–$0.22", bc:40, br:3},
+ {c:"大目录 330K token：CAG 每千问 <span class='big'>$8.70</span>，是小目录的约 67 倍；RAG 还是 $0.13–$0.22 —— 资料大了，背书贵得多。",
+  cc:"$8.70", cr:"$0.13–$0.22", bc:100, br:3}
+];
+document.querySelectorAll('[data-c]').forEach(function(b){
+ b.addEventListener('click', function(){
+  document.querySelectorAll('[data-c]').forEach(function(x){x.classList.remove('on');});
+  b.classList.add('on');
+  var s = costs[+b.dataset.c];
+  document.getElementById('cost').innerHTML = s.c;
+  document.getElementById('costC').textContent = s.cc;
+  document.getElementById('costR').textContent = s.cr;
+  document.getElementById('barCostC').style.width = s.bc + '%';
+  document.getElementById('barCostR').style.width = s.br + '%';
+  document.getElementById('r2').classList.add('show');
+ });
+});
+</script>
+</body>
+</html>

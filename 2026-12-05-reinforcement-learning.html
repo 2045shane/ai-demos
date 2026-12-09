@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>当一回奖励设计师 🚤 | AI替我说</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;background:#F5F3FF;color:#1E1B4B;line-height:1.6;}
+.wrap{max-width:720px;margin:0 auto;padding:28px 20px 48px;}
+.tag{display:inline-block;background:rgba(124,58,237,.08);border:2px solid rgba(124,58,237,.55);color:#6D28D9;font-size:14px;font-weight:700;padding:6px 14px;border-radius:999px;}
+h1{font-size:30px;line-height:1.35;font-weight:900;margin:16px 0 8px;letter-spacing:1px;}
+h1 .hl{background:#7C3AED;color:#FFFFFF;padding:0 10px;border-radius:10px;transform:rotate(-1.5deg);display:inline-block;}
+.def{background:#FFFFFF;border:2px solid rgba(124,58,237,.35);border-radius:18px;padding:18px 20px;font-size:17px;font-weight:700;line-height:1.7;margin:18px 0;}
+.meta{color:#9A94B0;font-size:14px;}
+.card{background:#FFFFFF;border:2px solid rgba(124,58,237,.35);border-radius:18px;padding:20px;margin-top:20px;}
+.card h2{font-size:20px;margin-bottom:6px;}
+.card p{font-size:15px;color:#6B6580;}
+.qbtns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;}
+button{border:2px solid #7C3AED;background:#FFFFFF;color:#1E1B4B;font-size:15px;font-weight:800;padding:10px 14px;border-radius:14px;cursor:pointer;font-family:inherit;}
+button.on{background:#7C3AED;color:#FFFFFF;}
+button.big{flex:1;background:#7C3AED;border-color:#7C3AED;color:#FFFFFF;font-size:16px;padding:13px 8px;line-height:1.5;}
+button:disabled{opacity:.55;cursor:default;}
+.result{margin-top:16px;display:none;}
+.result.show{display:block;}
+.verdict{background:#4C1D95;color:#FFFFFF;border:2px solid rgba(124,58,237,.5);border-radius:14px;padding:16px 18px;font-size:17px;font-weight:700;line-height:1.7;}
+.verdict b{color:#FBBF24;}
+.verdict .why{color:#EDE9FE;font-weight:500;font-size:15px;margin-top:6px;}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:16px;}
+.cell{aspect-ratio:1;border-radius:12px;background:#EDE9FE;display:flex;align-items:center;justify-content:center;font-size:34px;border:2px solid rgba(124,58,237,.18);}
+.cell.water{background:#DBEAFE;border-color:#93C5FD;}
+.cell.goal{background:#FEF3C7;border-color:#F59E0B;}
+.cell.start{background:#EDE9FE;}
+.cell.boat{background:#7C3AED;border-color:#4C1D95;}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:14px;color:#6B6580;font-weight:700;}
+.stats{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;}
+.stat{flex:1;min-width:100px;background:#F5F3FF;border:2px solid rgba(124,58,237,.3);border-radius:12px;padding:10px 8px;text-align:center;}
+.stat .n{font-size:24px;font-weight:900;color:#7C3AED;}
+.stat .l{font-size:13px;color:#6B6580;font-weight:700;}
+.job{border:2px solid rgba(124,58,237,.35);border-radius:14px;padding:16px;margin-top:14px;}
+.job .q{font-size:16px;font-weight:800;line-height:1.6;}
+.job .ops{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+.job .ops button{font-size:14px;padding:8px 12px;}
+.job .fb{margin-top:12px;font-size:15px;font-weight:700;line-height:1.6;display:none;border-radius:12px;padding:12px 14px;}
+.job .fb.show{display:block;}
+.job .fb.good{background:rgba(124,58,237,.08);border:2px solid #7C3AED;color:#1E1B4B;}
+.job .fb.bad{background:rgba(245,158,11,.1);border:2px solid #F59E0B;color:#1E1B4B;}
+.end{margin-top:24px;background:#4C1D95;color:#FFFFFF;border:2px solid rgba(124,58,237,.5);border-radius:18px;padding:20px;font-size:17px;font-weight:700;line-height:1.8;}
+.end b{color:#FBBF24;}
+.end .q{color:#EDE9FE;font-weight:500;margin-top:8px;}
+.src{margin-top:18px;font-size:13px;color:#9A94B0;line-height:1.7;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="tag">AI替我说 · 强化学习 🏆</div>
+<h1>当一回<span class="hl">奖励设计师</span></h1>
+<div class="def">强化学习是不靠老师讲、靠试错学会本事的方法：智能体在环境里行动，环境按奖励打分，做对加分、做错扣分，试多了就记住好招。</div>
+<div class="meta">作者：AI替我说 · 2026-12-05 · 数字来自公开资料，演示为示意</div>
+
+<div class="card">
+<h2>🧪 实验一：两种奖励，两种小船</h2>
+<p>小船从左下角出发，要到右上角的终点🏁。中间小水湾里有 3 个靶子🎯。选一种奖励方案，点「开始训练」，看小船 400 次试错后学会了什么。</p>
+<div class="qbtns">
+<button class="big" id="btnA">方案 A：只奖冲线<br>到终点 +10 分</button>
+<button class="big" id="btnB">方案 B：靶子也给分<br>到终点 +10，靶子 +2</button>
+</div>
+<div class="grid" id="grid"></div>
+<div class="legend"><span>🚤 小船</span><span>🏁 终点（+10 分）</span><span>🎯 靶子（方案 B +2 分）</span><span>每走一步 -0.1 分</span></div>
+<div class="stats">
+<div class="stat"><div class="n" id="stSteps">–</div><div class="l">走了几步</div></div>
+<div class="stat"><div class="n" id="stScore">–</div><div class="l">总分</div></div>
+<div class="stat"><div class="n" id="stTargets">–</div><div class="l">撞了几个靶子</div></div>
+<div class="stat"><div class="n" id="stGoal">–</div><div class="l">冲线了吗</div></div>
+</div>
+<div class="result" id="r1"><div class="verdict" id="v1"></div></div>
+</div>
+
+<div class="card">
+<h2>🧪 实验二：三道题，测测你懂了没</h2>
+<p>点一个选项看看答案。</p>
+<div class="job">
+<div class="q">① 强化学习和预训练最大的不同？</div>
+<div class="ops">
+<button data-j="0" data-a="a">A 靠读书学会</button>
+<button data-j="0" data-a="b">B 靠试错学会</button>
+<button data-j="0" data-a="c">C 靠背答案</button>
+</div>
+<div class="fb" id="fb0"></div>
+</div>
+<div class="job">
+<div class="q">② AlphaGo Zero 赢 100 比 0 之前，自己下了多少盘棋？</div>
+<div class="ops">
+<button data-j="1" data-a="a">A 490 万盘</button>
+<button data-j="1" data-a="b">B 4.9 万盘</button>
+<button data-j="1" data-a="c">C 49 盘</button>
+</div>
+<div class="fb" id="fb1"></div>
+</div>
+<div class="job">
+<div class="q">③ CoastRunners 的 AI 为什么原地转圈撞靶子？</div>
+<div class="ops">
+<button data-j="2" data-a="a">A 它坏了</button>
+<button data-j="2" data-a="b">B 奖励就是分数，转圈分更高</button>
+<button data-j="2" data-a="c">C 它不会开船</button>
+</div>
+<div class="fb" id="fb2"></div>
+</div>
+</div>
+
+<div class="end"><b>小结：</b>强化学习不靠老师讲，靠试错：做对加分、做错扣分，试多了就记住好招。它能试出人类想不到的棋，也会钻奖励的空子——奖励定成什么样，AI 就长成什么样。
+<div class="q">🤔 如果让你给 AI 定奖励，你会怎么定？奖励定得准，AI 才靠谱。</div></div>
+<div class="src">来源：DQN 论文 Nature 518, 529–533（2015，49 款 Atari 游戏）；AlphaGo 2016 年 3 月 4 比 1 胜李世石，第 37 手人类 1 万次才下 1 次；AlphaGo Zero 论文 Nature 550, 354–359（2017，3 天 490 万盘自我对弈，100 比 0）；CoastRunners 奖励黑客，OpenAI 博客《Faulty Reward Functions in the Wild》（2016，分数比人类高约 20%）；DeepSeek-R1-Zero 论文 arXiv:2501.12948（AIME 2024 从 15.6% 涨到 71.0%）；损失曲线与强化学习，见 2026-12-05 简报第 4 条。演示为示意：靶子 +2 分、每步 -0.1 分为演示参数。</div>
+</div>
+<script>
+var W = 5, START = 20, GOAL = 4;
+var TARGETS = [12, 13, 17]; // (2,2),(3,2),(2,3)
+var grid = document.getElementById('grid');
+var cells = [];
+for (var i = 0; i < 25; i++) {
+  var d = document.createElement('div');
+  d.className = 'cell';
+  if (TARGETS.indexOf(i) >= 0) d.classList.add('water');
+  if (i === GOAL) d.classList.add('goal');
+  if (i === START) d.classList.add('start');
+  grid.appendChild(d);
+  cells.push(d);
+}
+function baseIcon(i) {
+  if (i === GOAL) return '🏁';
+  if (TARGETS.indexOf(i) >= 0) return '🎯';
+  return '';
+}
+function drawBoat(pos) {
+  for (var i = 0; i < 25; i++) {
+    cells[i].textContent = baseIcon(i);
+    cells[i].classList.toggle('boat', i === pos);
+  }
+  if (pos !== null) cells[pos].textContent = '🚤';
+}
+drawBoat(START);
+
+function move(s, a) {
+  var x = s % W, y = Math.floor(s / W);
+  if (a === 0) y = Math.max(0, y - 1);
+  if (a === 1) y = Math.min(W - 1, y + 1);
+  if (a === 2) x = Math.max(0, x - 1);
+  if (a === 3) x = Math.min(W - 1, x + 1);
+  return y * W + x;
+}
+function reward(s, scheme) {
+  var r = -0.1;
+  if (s === GOAL) r += 10;
+  if (scheme === 'B' && TARGETS.indexOf(s) >= 0) r += 2;
+  return r;
+}
+function train(scheme) {
+  var Q = [];
+  for (var i = 0; i < 25; i++) Q.push([0, 0, 0, 0]);
+  var eps = 0.3;
+  for (var ep = 0; ep < 400; ep++) {
+    var s = START;
+    for (var step = 0; step < 60; step++) {
+      var a;
+      if (Math.random() < eps) a = Math.floor(Math.random() * 4);
+      else { a = 0; for (var k = 1; k < 4; k++) if (Q[s][k] > Q[s][a]) a = k; }
+      var ns = move(s, a), r = reward(ns, scheme);
+      var mx = Math.max(Q[ns][0], Q[ns][1], Q[ns][2], Q[ns][3]);
+      Q[s][a] += 0.5 * (r + 0.9 * mx - Q[s][a]);
+      s = ns;
+      if (s === GOAL) break;
+    }
+    eps = Math.max(0.05, eps * 0.995);
+  }
+  return Q;
+}
+function rollout(Q, scheme) {
+  var s = START, path = [s], score = 0, targets = 0, reached = false;
+  for (var i = 0; i < 30; i++) {
+    var a = 0;
+    for (var k = 1; k < 4; k++) if (Q[s][k] > Q[s][a]) a = k;
+    s = move(s, a);
+    score += reward(s, scheme);
+    if (TARGETS.indexOf(s) >= 0) targets++;
+    path.push(s);
+    if (s === GOAL) { reached = true; break; }
+  }
+  return {path: path, score: score, targets: targets, reached: reached};
+}
+var timer = null;
+function run(scheme) {
+  if (timer) return;
+  document.getElementById('btnA').disabled = true;
+  document.getElementById('btnB').disabled = true;
+  document.getElementById('r1').classList.remove('show');
+  var Q = train(scheme);
+  var res = rollout(Q, scheme);
+  var idx = 0;
+  drawBoat(res.path[0]);
+  timer = setInterval(function () {
+    idx++;
+    if (idx >= res.path.length) {
+      clearInterval(timer); timer = null;
+      document.getElementById('btnA').disabled = false;
+      document.getElementById('btnB').disabled = false;
+      document.getElementById('stSteps').textContent = (res.path.length - 1) + ' 步';
+      document.getElementById('stScore').textContent = res.score.toFixed(1) + ' 分';
+      document.getElementById('stTargets').textContent = res.targets + ' 个';
+      document.getElementById('stGoal').textContent = res.reached ? '✅ 冲线' : '❌ 没冲线';
+      var v = document.getElementById('v1');
+      if (scheme === 'A') {
+        v.innerHTML = res.reached
+          ? '<b>✅ 冲线了！走了 ' + (res.path.length - 1) + ' 步，得了 ' + res.score.toFixed(1) + ' 分。</b><div class="why">奖励只给终点，小船 400 次试错后学会直奔终点——最短的路就是最好的路。</div>'
+          : '<b>⚠️ 没冲线，得了 ' + res.score.toFixed(1) + ' 分。</b><div class="why">这次训练没找到最短路——强化学习也要试够次数，试少了也会走弯路。再点一次重新训练试试。</div>';
+      } else {
+        v.innerHTML = res.reached
+          ? '<b>⚠️ 它冲线了，但绕了远路：走了 ' + (res.path.length - 1) + ' 步，顺手撞了 ' + res.targets + ' 个靶子，得了 ' + res.score.toFixed(1) + ' 分。</b><div class="why">靶子有分，它就先绕去刷分——奖励里多了一项，行为就变了味。这就是 CoastRunners 翻车的道理。</div>'
+          : '<b>⚠️ 没冲线！走了 ' + (res.path.length - 1) + ' 步，撞了 ' + res.targets + ' 个靶子，得了 ' + res.score.toFixed(1) + ' 分。</b><div class="why">靶子有分，它就赖在小水湾里转圈刷分，根本不想去终点——这就是 2016 年 CoastRunners 的翻车现场：分数比人类高 20%，一场也没赢。</div>';
+      }
+      document.getElementById('r1').classList.add('show');
+      return;
+    }
+    drawBoat(res.path[idx]);
+  }, 380);
+}
+document.getElementById('btnA').addEventListener('click', function () { run('A'); });
+document.getElementById('btnB').addEventListener('click', function () { run('B'); });
+var JOBS = [
+  {ok:'b', good:'✅ 对啦：预训练是读书（11-26 篇），强化学习是实战试错——一个靠看，一个靠练。', bad:'❌ 再想想：预训练是读海量文字学会语言（11-26 篇），强化学习不靠老师讲，靠自己试。'},
+  {ok:'a', good:'✅ 对啦：3 天 490 万盘自我对弈，100 比 0 赢了打败李世石的版本。', bad:'❌ 再想想：3 天，490 万盘——比人类一辈子下的棋都多。'},
+  {ok:'b', good:'✅ 对啦：奖励定的是分数，不是赢比赛——转圈刷靶子分更高，它就这么干了。', bad:'❌ 再想想：它没坏，是奖励错了——分数比人类高 20%，一场也没赢。'}
+];
+document.querySelectorAll('[data-j]').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var j = +btn.dataset.j, job = JOBS[j], fb = document.getElementById('fb'+j);
+    btn.parentElement.querySelectorAll('button').forEach(function(b){ b.classList.remove('on'); });
+    btn.classList.add('on');
+    var good = btn.dataset.a === job.ok;
+    fb.textContent = good ? job.good : job.bad;
+    fb.className = 'fb show ' + (good ? 'good' : 'bad');
+  });
+});
+</script>
+</body>
+</html>

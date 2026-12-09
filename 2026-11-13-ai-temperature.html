@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>温度滑块实验室 🎚️｜AI替我说</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;background:#FFF8DC;color:#191919;line-height:1.6;}
+.wrap{max-width:720px;margin:0 auto;padding:32px 20px 64px;}
+.tag{display:inline-block;background:#191919;color:#FFD21F;font-size:14px;font-weight:700;padding:6px 16px;border-radius:999px;letter-spacing:1px;}
+h1{font-size:34px;line-height:1.3;font-weight:900;margin:18px 0 8px;}
+h1 .hl{background:#FFD21F;padding:0 8px;border-radius:8px;}
+.def{background:#fff;border:2px solid #191919;border-radius:16px;padding:18px 20px;font-size:17px;font-weight:700;box-shadow:5px 5px 0 #FFD21F;}
+.meta{margin-top:12px;font-size:14px;color:#6B6558;}
+section{background:#fff;border-radius:20px;padding:24px 22px;margin-top:24px;box-shadow:0 6px 24px rgba(25,25,25,.08);}
+h2{font-size:22px;font-weight:900;margin-bottom:6px;}
+h2 .n{display:inline-block;background:#FFD21F;border-radius:8px;padding:0 10px;margin-right:6px;}
+.desc{font-size:15px;color:#55503F;margin-bottom:16px;}
+.q{font-size:18px;font-weight:900;}
+.q span{color:#8A6D00;}
+.slider-row{display:flex;align-items:center;gap:14px;margin:14px 0 4px;}
+input[type=range]{flex:1;appearance:none;-webkit-appearance:none;height:14px;border-radius:999px;background:linear-gradient(90deg,#3E7BFA,#FFD21F,#FF4D2E);outline:none;}
+input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:34px;height:34px;border-radius:50%;background:#191919;border:4px solid #FFD21F;cursor:pointer;}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#191919;border:4px solid #FFD21F;cursor:pointer;}
+.tval{font-size:26px;font-weight:900;min-width:64px;text-align:center;}
+.tlabel{text-align:center;font-size:16px;font-weight:900;margin:6px 0 14px;}
+.tlabel .cold{color:#2B5BD7;} .tlabel .mid{color:#8A6D00;} .tlabel .hot{color:#D63A17;}
+.bar-row{margin-top:12px;}
+.bar-row .lbl{display:flex;justify-content:space-between;font-size:15px;font-weight:700;}
+.bar{height:16px;border-radius:999px;background:#F0E6C0;margin-top:4px;overflow:hidden;}
+.bar i{display:block;height:100%;border-radius:999px;transition:width .3s;}
+button{display:block;width:100%;margin-top:20px;background:#191919;color:#FFD21F;border:none;border-radius:14px;padding:14px;font-size:18px;font-weight:900;cursor:pointer;}
+button:active{transform:scale(.98);}
+.result{margin-top:16px;background:#FFF1B8;border-radius:14px;padding:16px 18px;font-size:18px;font-weight:700;min-height:60px;}
+.result .pick{background:#FFD21F;padding:0 8px;border-radius:8px;}
+.tiny{font-size:13px;color:#9A917E;margin-top:10px;}
+.triple{display:flex;flex-direction:column;gap:14px;margin-top:6px;}
+.tcard{border:2px solid #191919;border-radius:14px;padding:14px 16px;}
+.tcard .th{font-size:16px;font-weight:900;}
+.tcard.cold{border-color:#2B5BD7;background:#E4ECFF;}
+.tcard.mid{border-color:#8A6D00;background:#FFF8DC;}
+.tcard.hot{border-color:#D63A17;background:#FFE7DE;}
+.tcard .ans{margin-top:8px;font-size:16px;font-weight:700;min-height:26px;}
+.quiz{margin-top:6px;display:flex;flex-direction:column;gap:14px;}
+.qitem{border:2px solid #E5D9A8;border-radius:14px;padding:14px 16px;cursor:pointer;}
+.qitem .qq{font-size:16px;font-weight:900;}
+.qitem .aa{display:none;margin-top:10px;font-size:15px;font-weight:700;color:#2B5BD7;}
+.qitem.open .aa{display:block;}
+.qitem .hint{font-size:13px;color:#9A917E;margin-top:4px;}
+.end{background:#191919;color:#FFF8DC;border-radius:20px;padding:24px 22px;margin-top:24px;}
+.end h2{color:#FFD21F;}
+.end p{font-size:16px;font-weight:700;margin-top:8px;}
+.end .ask{margin-top:14px;font-size:17px;font-weight:900;color:#FFD21F;}
+.foot{margin-top:20px;text-align:center;font-size:13px;color:#9A917E;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<span class="tag">🌡️ AI替我说 · 互动小实验</span>
+<h1>温度滑块实验室<br><span class="hl">拖一拖，看答案怎么变</span></h1>
+<p class="def">温度是控制大模型回答随机性的参数，范围 0 到 2：越低回答越固定，越高越发散，调它等于调 AI 说话的「随性程度」。</p>
+<p class="meta">作者：AI替我说 · 2026-11-13 · 概率与回答均为示意模拟，不是真实模型输出</p>
+
+<section>
+<h2><span class="n">1</span>先看概率表，再掷骰子 🎲</h2>
+<p class="desc">AI 说「今天天气真」之后，下一个词有张概率表。温度一变，整张表跟着变——拖动滑块看看。</p>
+<p class="q">接着「今天天气真」👇（<span>概率为示意</span>）</p>
+<div class="slider-row">
+<input type="range" id="temp" min="0" max="2" step="0.1" value="1">
+<span class="tval" id="tval">1.0</span>
+</div>
+<div class="tlabel" id="tlabel"><span class="mid">💬 日常档：按原来的概率表来</span></div>
+<div id="bars"></div>
+<button id="roll">🎲 掷一次骰子，选下一个词</button>
+<div class="result" id="diceResult">点一下按钮，看看这个温度下 AI 会选中哪个词 👆</div>
+<p class="tiny">原理：温度越低，高概率的词越占优势；温度越高，每个词的机会越平均。温度 0 时永远选中概率最高的词。</p>
+</section>
+
+<section>
+<h2><span class="n">2</span>同一问题，问三遍 🙋</h2>
+<p class="desc">问题固定：「用一句话夸秋天」。三个温度各生成一遍，看看差别有多大。</p>
+<button id="triple">✨ 生成三遍回答</button>
+<div class="triple" style="margin-top:16px;">
+<div class="tcard cold"><div class="th">🧊 温度 0.2 · 稳稳档</div><div class="ans" id="ansLow">还没生成…</div></div>
+<div class="tcard mid"><div class="th">💬 温度 1.0 · 日常档</div><div class="ans" id="ansMid">还没生成…</div></div>
+<div class="tcard hot"><div class="th">🔥 温度 1.8 · 脑洞档</div><div class="ans" id="ansHigh">还没生成…</div></div>
+</div>
+<p class="tiny">回答来自预设示例池，按温度档位抽取，仅作示意：低温度的回答大同小异，高温度的花样明显更多。</p>
+</section>
+
+<section>
+<h2><span class="n">3</span>测测你会不会调温度 🧪</h2>
+<p class="desc">点一点题目，看看答案。</p>
+<div class="quiz">
+<div class="qitem" onclick="this.classList.toggle('open')">
+<div class="qq">① 让 AI 算一道数学题，温度调高还是调低？</div>
+<div class="aa">✅ 调低（0–0.3）：有标准答案的事，越固定越好。</div>
+<div class="hint">点一点看答案 👆</div>
+</div>
+<div class="qitem" onclick="this.classList.toggle('open')">
+<div class="qq">② 让 AI 编一个睡前故事，温度调高还是调低？</div>
+<div class="aa">✅ 调高（1.2+）：要脑洞的事，越发散越好。</div>
+<div class="hint">点一点看答案 👆</div>
+</div>
+<div class="qitem" onclick="this.classList.toggle('open')">
+<div class="qq">③ 温度调到 2，回答一定更准吗？</div>
+<div class="aa">❌ 不一定。温度太高容易一本正经地胡说八道，就是上期说的幻觉。</div>
+<div class="hint">点一点看答案 👆</div>
+</div>
+</div>
+</section>
+
+<div class="end">
+<h2>📌 一句话记住</h2>
+<p>温度越低越稳，越高越飘；有标准答案的事调低，要脑洞的事调高。</p>
+<p class="ask">🤔 下次用 AI 之前，你会先想想这件事要稳还是要脑洞吗？</p>
+</div>
+<p class="foot">作者：AI替我说 · 2026-11-13 · 原理参考 OpenAI、Anthropic 公开文档</p>
+</div>
+
+<script>
+const BASE=[
+ {w:"好",p:0.62,c:"#FFD21F"},
+ {w:"不错",p:0.23,c:"#191919"},
+ {w:"热",p:0.09,c:"#3E7BFA"},
+ {w:"其他",p:0.06,c:"#C9BFA4"}
+];
+const temp=document.getElementById("temp"),
+      tval=document.getElementById("tval"),
+      tlabel=document.getElementById("tlabel"),
+      bars=document.getElementById("bars"),
+      diceResult=document.getElementById("diceResult");
+function adjusted(t){
+  if(t<=0) return BASE.map(b=>({w:b.w,p:b.w==="好"?1:0,c:b.c}));
+  const raw=BASE.map(b=>Math.pow(b.p,1/t));
+  const sum=raw.reduce((a,b)=>a+b,0);
+  return BASE.map((b,i)=>({w:b.w,p:raw[i]/sum,c:b.c}));
+}
+function render(){
+  const t=parseFloat(temp.value);
+  tval.textContent=t.toFixed(1);
+  tlabel.innerHTML = t<0.4 ? '<span class="cold">🧊 稳稳档：只认最可能的词</span>'
+    : t<1.2 ? '<span class="mid">💬 日常档：按原来的概率表来</span>'
+    : '<span class="hot">🔥 脑洞档：小概率词也有机会</span>';
+  bars.innerHTML=adjusted(t).map(b=>
+    `<div class="bar-row"><div class="lbl"><span>${b.w}</span><span>${(b.p*100).toFixed(1)}%</span></div>`+
+    `<div class="bar"><i style="width:${Math.max(b.p*100,1.5)}%;background:${b.c};"></i></div></div>`
+  ).join("");
+}
+temp.addEventListener("input",render);
+render();
+document.getElementById("roll").addEventListener("click",()=>{
+  const t=parseFloat(temp.value);
+  const adj=adjusted(t);
+  let pick;
+  if(t<=0){ pick=adj[0]; }
+  else{
+    let r=Math.random(),acc=0;
+    pick=adj[adj.length-1];
+    for(const b of adj){ acc+=b.p; if(r<=acc){ pick=b; break; } }
+  }
+  diceResult.innerHTML=`「今天天气真<span class="pick">${pick.w}</span>」—— 温度 ${t.toFixed(1)} 时掷中了「${pick.w}」🎲`;
+});
+const POOLS={
+ low:["秋天是金黄的，落叶铺满了小路。","秋天天气凉爽，适合出门走走。","秋天是丰收的季节，瓜果都熟了。"],
+ mid:["秋天像一杯温热的桂花茶，香气慢慢散开。","秋天的风一吹，整条街都变成了金黄色。","秋天是天空变高、云变淡的季节。"],
+ high:["秋天是天空打翻的调色盘，连风都学会了画画。","秋天把夏天借走的阳光，晒成了满地的金币。","秋天是地球在深呼吸，一呼一吸都是凉的。"]
+};
+function pickOne(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+document.getElementById("triple").addEventListener("click",()=>{
+  document.getElementById("ansLow").textContent=pickOne(POOLS.low);
+  document.getElementById("ansMid").textContent=pickOne(POOLS.mid);
+  document.getElementById("ansHigh").textContent=pickOne(POOLS.high);
+});
+</script>
+</body>
+</html>

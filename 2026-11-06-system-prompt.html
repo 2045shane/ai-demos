@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>系统提示词是什么？同一问题三种人设对照 | AI替我说</title>
+<meta name="description" content="系统提示词是对话开始前给模型的站立说明书：角色、语气、规则、输出格式。同一用户问题换人设，回答气质会完全不同。本页用本地示意模板演示，非真实模型调用。">
+<meta name="author" content="AI替我说">
+<style>
+:root{--bg:#FFF1F2;--card:#fff;--pale:#FFE4E6;--mn:#BE123C;--light:#FDA4AF;--deep:#4C0519;--sub:#8A6A72;--acc:#059669;--accp:#D1FAE5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--deep);font-family:-apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif;line-height:1.7}
+.wrap{max-width:760px;margin:0 auto;padding:24px 18px 60px}
+h1{font-size:28px;margin:8px 0 4px}h2{font-size:21px;color:var(--mn);margin:28px 0 8px}
+.def{background:var(--mn);color:#fff;border-radius:16px;padding:16px 18px;font-size:17px;font-weight:600}
+.meta{color:var(--sub);font-size:14px;margin:6px 0 18px}
+.box{background:var(--card);border:3px solid var(--light);border-radius:18px;padding:16px;margin:12px 0}
+.personas{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.persona{flex:1;min-width:140px;border:2px solid var(--light);background:var(--pale);border-radius:14px;padding:10px 12px;cursor:pointer;text-align:center;font-weight:700;color:var(--deep)}
+.persona.active{background:var(--mn);color:#fff;border-color:var(--mn)}
+.persona small{display:block;font-weight:500;font-size:12px;margin-top:4px;opacity:.9}
+label{display:block;font-size:14px;color:var(--sub);margin:10px 0 4px}
+textarea,input[type=text]{width:100%;font-size:16px;padding:10px;border-radius:12px;border:2px solid var(--light);font-family:inherit;resize:vertical}
+button{background:var(--mn);color:#fff;border:0;border-radius:12px;padding:10px 16px;font-size:16px;font-weight:600;margin:8px 8px 0 0;cursor:pointer}
+button.alt{background:var(--acc)}button.ghost{background:var(--pale);color:var(--deep)}
+.out{white-space:pre-wrap;background:var(--accp);border-radius:14px;padding:14px;margin-top:12px;min-height:120px;font-size:16px}
+.tag{display:inline-block;background:var(--mn);color:#fff;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;margin-bottom:8px}
+.note{background:var(--pale);border-radius:14px;padding:12px 14px;font-size:15px}
+.compare{display:grid;gap:10px;margin-top:10px}
+@media(min-width:640px){.compare{grid-template-columns:1fr 1fr 1fr}}
+.cmp{background:var(--card);border:2px solid var(--light);border-radius:14px;padding:12px;font-size:14px}
+.cmp h3{margin:0 0 6px;font-size:15px;color:var(--mn)}
+.cmp.json h3{color:var(--acc)}
+footer{color:var(--sub);font-size:14px;margin-top:30px}
+</style>
+</head>
+<body><div class="wrap">
+<h1>系统提示词是什么？</h1>
+<p class="def">系统提示词是对话开始前、应用或开发者给模型的「站立说明书」：角色、语气、规则、输出格式。它每轮都生效，通常优先级高于你这一次打的字。</p>
+<p class="meta">作者：AI替我说 ｜ 日期：2026-11-06</p>
+
+<h2>🧪 动手玩：同一问题，换人设</h2>
+<div class="box">
+<p style="margin:0 0 8px">选一套系统人设（或自己改文字），点「生成示意回复」。这是本地模板示意，不是真实模型调用。</p>
+<div class="personas" id="plist"></div>
+<label>系统人设（可编辑）</label>
+<textarea id="sys" rows="4"></textarea>
+<label>用户问题（可改）</label>
+<input type="text" id="q" value="帮我解释一下什么是 API">
+<div>
+<button onclick="gen()">生成示意回复</button>
+<button class="alt" onclick="showAll()">一次看三种对照</button>
+<button class="ghost" onclick="resetQ()">重置问题</button>
+</div>
+<div class="out" id="out"><span style="color:var(--sub)">点上面按钮，看看气质怎么变 →</span></div>
+</div>
+<p class="note">说明：真实产品里，系统提示会由模型真正读入；这里只是按人设规则拼出固定风格的示例句，用来体会「说明书」如何改变回答气质。</p>
+
+<div class="compare" id="cmp" style="display:none"></div>
+
+<h2>📌 知识点小结</h2>
+<div class="box">
+<p style="margin:0">● 系统侧：对话开始前写好，每轮生效，管角色 / 规则 / 格式。<br>
+● 用户侧：你这一次的任务指令。<br>
+● 冲突时优先级由各家定义；系统侧通常更硬，但不保证 100% 遵守。<br>
+● 聊天产品的自定义指令、项目说明文件、接口里的 system / developer / instructions / system_instruction，都是「能提前写死」的地方。<br>
+● 系统提示也占上下文窗口（token），写太长会挤占对话空间。</p>
+</div>
+<p><b>想一想：</b>如果你给常用 AI 只留 3 句话当站立说明书，你会写哪 3 句？</p>
+<footer>本页由 AI 辅助制作（vibe coding）。参考：Microsoft Learn（system message）、Anthropic / OpenAI 公开文档中关于 system、developer、instructions 的说明。作者：AI替我说 · 2026-11-06</footer>
+</div>
+<script>
+const PRESETS=[
+{id:"teacher",name:"严格老师",hint:"短、准、要举例",
+ sys:"你是一位严格但耐心的老师。回答要准确、结构清晰：先给一句话定义，再给一个生活例子，最后给一句提醒。不要玩笑，不要表情。不确定就说「我不确定」。"},
+{id:"friend",name:"幽默朋友",hint:"轻松、比喻多",
+ sys:"你是用户的幽默朋友。用轻松口语解释，多用生活比喻，可以带 1–2 个表情。先共鸣一句，再讲清楚。不要装专家腔。"},
+{id:"json",name:"只答 JSON",hint:"机器可读",
+ sys:"你是只输出 JSON 的助手。不要任何开场白或解释文字。只输出一个 JSON 对象，字段必须包含 definition、example、caveat。值用中文。"}
+];
+let cur=0;
+const $=id=>document.getElementById(id);
+function renderList(){
+ $("plist").innerHTML=PRESETS.map((p,i)=>`<div class="persona${i===cur?" active":""}" onclick="pick(${i})">${p.name}<small>${p.hint}</small></div>`).join("");
+ $("sys").value=PRESETS[cur].sys;
+}
+function pick(i){cur=i;renderList();$("cmp").style.display="none"}
+function resetQ(){$("q").value="帮我解释一下什么是 API"}
+function replyFor(preset,q){
+ const topic=q.trim()||"这个概念";
+ if(preset.id==="teacher"){
+  return `一句话定义：${topic}，可以理解为「双方约定好的调用方式」。\n\n生活例子：点外卖时，你不直接进厨房，而是通过 App 下单——App 就是在调用餐厅的接口。\n\n提醒：听到「API」时，先问清楚是谁提供、谁调用、传什么数据。`;
+ }
+ if(preset.id==="friend"){
+  return `哈，被「${topic}」四个字母吓到很正常 😄\n\n你可以把它想成饭店的「点菜单」：你按菜单点，后厨按菜单做，两边不用挤进对方厨房。\n\n所以下次再看到 API，就当：有人把服务整理成一张菜单，方便别人按规则来调用～✨`;
+ }
+ return `{\n  "definition": "${topic} 是程序之间约定好的调用方式",\n  "example": "外卖 App 通过接口向餐厅系统下单",\n  "caveat": "不同服务的字段和鉴权方式可能不同"\n}`;
+}
+function gen(){
+ const sys=$("sys").value.trim();
+ let preset=PRESETS[cur];
+ // 若用户改了人设文字，按关键词粗判风格
+ const s=sys;
+ if(/JSON|json|只输出/.test(s)) preset={...PRESETS[2]};
+ else if(/幽默|朋友|轻松|表情/.test(s)) preset={...PRESETS[1]};
+ else if(/老师|严格|定义|例子/.test(s)) preset={...PRESETS[0]};
+ else preset={id:"custom",name:"自定义"};
+ const q=$("q").value;
+ let body;
+ if(preset.id==="custom"){
+  body=`（示意）按你写的人设，我会尽量：遵循「${s.slice(0,40)}${s.length>40?"…":""}」来回答「${q}」。\n\n示例开头：好的，我会按这份说明书来处理——先对齐规则，再回答问题。`;
+ } else body=replyFor(preset,q);
+ $("out").innerHTML=`<span class="tag">示意 · ${preset.name||"自定义"}</span>\n`+esc(body);
+ $("cmp").style.display="none";
+}
+function showAll(){
+ const q=$("q").value;
+ $("cmp").style.display="grid";
+ $("cmp").innerHTML=PRESETS.map(p=>{
+  const cls=p.id==="json"?" cmp json":" cmp";
+  return `<div class="${cls}"><h3>${p.name}</h3><div>${esc(replyFor(p,q))}</div></div>`;
+ }).join("");
+ $("out").innerHTML=`<span class="tag">示意 · 三栏对照</span>\n下面三列是同一问题下的三种气质（本地模板）。`;
+}
+function esc(t){return t.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+renderList();
+</script>
+</body></html>

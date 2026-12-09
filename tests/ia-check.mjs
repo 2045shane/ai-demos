@@ -133,13 +133,17 @@ const pluginUrls = {
   "Vinted 卖家工作台": "https://github.com/2045shane/vinted-seller-workbench",
   "房产工具": "https://github.com/2045shane/property-listing-tools",
   "能否投递": "https://github.com/2045shane/remote-from",
-  "PHI Mask 本地脱敏": "https://github.com/2045shane/phi-mask"
+  "PHI Mask 本地脱敏": "https://github.com/2045shane/phi-mask",
+  "AI 聊天导出": "https://github.com/2045shane/ai-chat-export",
+  "本地 PDF 涂黑和去密码": "https://github.com/2045shane/pdf-local-redact",
+  "图片转矢量图": "https://2045shane.github.io/image-vectorize/",
+  "出游记账": "https://2045shane.github.io/travel-ledger/"
 };
 const titles = catalog.projects.map((item) => item.title);
 const githubLinks = catalog.projects.filter((item) => /^https:\/\/github\.com\/2045shane\//.test(item.url || ""));
-check(titles.length === 17, "plugins list seventeen cards");
-check(Object.keys(pluginUrls).length === 15, "plugins list fifteen GitHub links");
-check(githubLinks.length === 15, "catalog projects contain fifteen GitHub links");
+check(titles.length === 21, "plugins list twenty-one cards");
+check(Object.keys(pluginUrls).length === 19, "plugins list nineteen public links");
+check(githubLinks.length === 17, "catalog projects contain seventeen GitHub links");
 check(titles.at(-1) === "AI研究", "AI研究 stays last");
 let last = -1;
 Object.keys(pluginUrls).concat("AI研究").forEach((title) => {
@@ -167,7 +171,7 @@ check(countdown && countdown.url === "job-countdown/", "job-countdown url unchan
 check(!LabIA.learnWorks(catalog.works).some((item) => item.url === "job-countdown/"), "job-countdown stays out of learn");
 check(LabIA.playWorks(catalog.works).some((item) => item.url === "job-countdown/"), "job-countdown is in play");
 const featured = LabIA.pickFeatured(catalog.works);
-check(featured && featured.url === "2026-10-28-text-to-video.html", "featured card is the newest learn work");
+check(featured && featured.url === "2026-12-09-multimodal-ai.html", "featured card is the newest learn work");
 check(featured && featured.url !== "job-countdown/", "featured card is not the play work");
 
 const fixture = [

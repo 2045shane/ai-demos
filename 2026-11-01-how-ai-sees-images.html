@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 怎么看懂图片？把图切成小方块来读 | 多模态互动小实验 | AI替我说</title>
+<meta name="description" content="多模态 AI 看图时，先把图片缩放，再切成固定大小的小方块，每块转成一串数字，像文字 token 一样和问题一起读。拖动方块数量看细节何时糊掉，按文档规则算一张图能切多少块。">
+<meta name="author" content="AI替我说">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"AI 怎么看懂图片？把图切成小方块来读","author":{"@type":"Person","name":"AI替我说"},"datePublished":"2026-11-01","inLanguage":"zh-CN","about":"Multimodal vision: image resizing, patch tokenization (Vision Transformer, 32px patches), image tokens count toward context and cost, known limitations such as small text, rotation, counting and spatial reasoning"}
+</script>
+<style>
+:root{--bg:#FFF4EA;--card:#FFFFFF;--pale:#FDE3CC;--or:#E2620E;--light:#F7B27A;--deep:#4A2208;--sub:#8A7466;--acc:#1F3B73;--accp:#DDE5F5;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--deep);font-family:-apple-system,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;line-height:1.7}
+.wrap{max-width:880px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:28px;margin:6px 0 4px;line-height:1.35}
+h2{font-size:21px;margin:30px 0 10px;color:var(--or)}
+.meta{color:var(--sub);font-size:14px}
+.def{background:var(--or);color:#fff;border-radius:16px;padding:16px 18px;font-size:17px;font-weight:700;margin:16px 0}
+.card{background:var(--card);border-radius:16px;padding:16px 18px;margin:12px 0;border:1px solid var(--pale)}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+button{background:var(--or);color:#fff;border:0;border-radius:999px;padding:8px 15px;font-size:15px;font-weight:700;cursor:pointer}
+button.alt{background:var(--accp);color:var(--acc)}
+input[type=range]{width:100%;accent-color:var(--or)}
+input[type=number]{width:110px;padding:6px 8px;border-radius:10px;border:2px solid var(--pale);font-size:16px}
+.canv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;text-align:center;font-size:14px;font-weight:700}
+canvas{width:100%;height:auto;border-radius:12px;border:2px solid var(--pale);background:#fff}
+.big{font-size:22px;font-weight:800;color:var(--or)}
+.note{background:var(--accp);color:var(--acc);border-radius:12px;padding:10px 14px;margin-top:8px;min-height:48px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:620px){.grid{grid-template-columns:1fr}}
+.task{background:#fff;border:2px solid var(--pale);border-radius:12px;padding:10px 12px}
+.task .ctrl{margin:6px 0 0}.task button{padding:4px 12px;font-size:14px}
+.fb{font-size:14px;min-height:22px;margin-top:4px}
+.ok{color:var(--or);font-weight:700}.no{color:var(--acc);font-weight:700}
+.small{font-size:13px;color:var(--sub)}
+ul{padding-left:20px}
+.end{background:var(--accp);border-radius:16px;padding:16px 18px;font-weight:700;color:var(--acc);margin-top:26px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>AI 看图，其实在拼格子<br>多模态「看图」互动小实验</h1>
+<div class="meta">作者：AI替我说 · 2026-11-01</div>
+<p class="def">多模态 AI 看图时，会把图片缩放后切成小方块，每块转成一串数字，像文字一样和问题一起读。</p>
+
+<div class="card">
+<h2 style="margin-top:4px">原理三句话</h2>
+<ul>
+<li><b>多模态</b>：一个 AI 能同时处理文字、图片等多种信息。</li>
+<li><b>切方块</b>：2020 年谷歌论文《An Image is Worth 16x16 Words》提出把图切成固定大小的小方块，每块变成一串数字（向量），像「词」一样送进 Transformer。现在 OpenAI 文档里部分模型按 32×32 像素切块。</li>
+<li><b>图片也算 token</b>：方块越多，占的上下文和费用越多；图太大时会先缩小，所以原图里的小字可能变糊。</li>
+</ul>
+</div>
+
+<h2>实验 1：方块越少，越看不清</h2>
+<div class="card">
+<div class="ctrl"><span>每边方块数：</span><span class="big" id="nv">16</span><span class="small">（共 <b id="tot">256</b> 块，示意）</span></div>
+<input type="range" id="n" min="4" max="64" value="16">
+<div class="ctrl"><button class="alt" id="gridBtn">显示/隐藏格线</button></div>
+<div class="canv">
+<div><canvas id="src" width="320" height="320"></canvas>原图（你看到的）</div>
+<div><canvas id="dst" width="320" height="320"></canvas>每块只留一个平均色（示意）</div>
+</div>
+<div class="note" id="tip"></div>
+<p class="small">说明：真实模型的每个方块保留的是一串数字，不只是一个颜色；这里用「平均色」示意「信息被压进方块」的感觉。</p>
+</div>
+
+<h2>实验 2：一张图能切多少块？</h2>
+<div class="card">
+<div class="ctrl">宽 <input type="number" id="w" value="1024"> 高 <input type="number" id="h" value="1024"> 上限 <input type="number" id="bud" value="2500"> 块 <button id="calc">算一算</button></div>
+<div class="note" id="res"></div>
+<p class="small">规则来自 OpenAI 视觉文档里「32×32 像素切块」的示例：块数 = 向上取整(宽/32) × 向上取整(高/32)；超过上限就按比例缩小到上限以内。实际计费还要乘各模型的倍率，不同模型和细节档位规则不同。</p>
+</div>
+
+<h2>实验 3：这些看图任务，AI 靠谱吗？</h2>
+<div class="grid" id="quiz"></div>
+
+<div class="card">
+<h2 style="margin-top:4px">让 AI 看得更准</h2>
+<ul>
+<li>裁剪：只留你要问的部分。</li>
+<li>小字：放大或截清楚的局部。</li>
+<li>横的、倒的照片先转正。</li>
+<li>先让它描述看到了什么，描述对了再问结论。</li>
+<li>药品说明、账单金额、数量清点，AI 读的结果只当参考，自己再核对。</li>
+</ul>
+<p class="small">参考：OpenAI 官方文档《Images and vision》（Limitations、Calculating costs 部分）；Dosovitskiy 等，《An Image is Worth 16x16 Words》（2020）。图中猫为示意简笔画。</p>
+</div>
+
+<div class="end">一句话：AI 把图切成小方块来读，方块里装不下的细节，它就看不清。想一想：你平时发给 AI 的截图，有多少字其实小到要放大才看得见？</div>
+</div>
+<script>
+const C={bg:"#FFF4EA",pale:"#FDE3CC",or:"#E2620E",deep:"#4A2208",acc:"#1F3B73"};
+const src=document.getElementById('src'),sx=src.getContext('2d');
+function drawScene(){
+ sx.fillStyle="#fff";sx.fillRect(0,0,320,320);sx.fillStyle=C.pale;sx.fillRect(0,240,320,80);
+ const cx=160,cy=136;sx.fillStyle=C.or;
+ sx.beginPath();sx.moveTo(cx-76,cy-32);sx.lineTo(cx-60,cy-96);sx.lineTo(cx-20,cy-64);sx.fill();
+ sx.beginPath();sx.moveTo(cx+76,cy-32);sx.lineTo(cx+60,cy-96);sx.lineTo(cx+20,cy-64);sx.fill();
+ sx.beginPath();sx.ellipse(cx,cy+2,88,74,0,0,Math.PI*2);sx.fill();
+ for(const ex of [-34,34]){sx.fillStyle="#fff";sx.beginPath();sx.ellipse(cx+ex,cy-12,13,13,0,0,7);sx.fill();sx.fillStyle=C.deep;sx.beginPath();sx.ellipse(cx+ex,cy-11,6,8,0,0,7);sx.fill();}
+ sx.fillStyle=C.deep;sx.beginPath();sx.moveTo(cx-8,cy+16);sx.lineTo(cx+8,cy+16);sx.lineTo(cx,cy+26);sx.fill();
+ sx.fillStyle=C.acc;sx.font="bold 20px sans-serif";sx.textAlign="center";sx.fillText("橘子 3岁 体重4.2kg",160,282);
+ sx.font="11px sans-serif";sx.fillText("下次疫苗：2026-12-05",160,304);
+}
+drawScene();
+const dst=document.getElementById('dst'),dx=dst.getContext('2d');let showGrid=true;
+function render(){
+ const n=+document.getElementById('n').value;document.getElementById('nv').textContent=n;document.getElementById('tot').textContent=n*n;
+ const data=sx.getImageData(0,0,320,320).data;const s=320/n;
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+  let r=0,g=0,b=0,c=0;const x0=Math.floor(i*s),x1=Math.floor((i+1)*s),y0=Math.floor(j*s),y1=Math.floor((j+1)*s);
+  for(let x=x0;x<x1;x++)for(let y=y0;y<y1;y++){const k=(y*320+x)*4;r+=data[k];g+=data[k+1];b+=data[k+2];c++;}
+  dx.fillStyle=`rgb(${r/c|0},${g/c|0},${b/c|0})`;dx.fillRect(x0,y0,x1-x0,y1-y0);
+ }
+ if(showGrid&&n<=32){dx.strokeStyle="rgba(255,255,255,.8)";dx.lineWidth=1;for(let i=1;i<n;i++){dx.beginPath();dx.moveTo(i*s,0);dx.lineTo(i*s,320);dx.moveTo(0,i*s);dx.lineTo(320,i*s);dx.stroke();}}
+ const t=document.getElementById('tip');
+ t.textContent=n<10?"方块太少：连「这是一只猫」都快认不出了。":n<24?"猫的轮廓能认出来，但下面那行字已经糊成一条色带。":n<48?"大字开始能分辨，最下面那行小字（疫苗日期）还是看不清。":"方块够多，小字也基本保住了；代价是要处理的方块（token）多了很多。";
+}
+document.getElementById('n').oninput=render;document.getElementById('gridBtn').onclick=()=>{showGrid=!showGrid;render();};render();
+function calc(){
+ let w=+document.getElementById('w').value,h=+document.getElementById('h').value,bud=+document.getElementById('bud').value;const r=document.getElementById('res');
+ if(!(w>0&&h>0&&bud>0)){r.textContent="请输入大于 0 的数字";return;}
+ const p=Math.ceil(w/32)*Math.ceil(h/32);
+ if(p<=bud){r.innerHTML=`${w}×${h} 需要 ${Math.ceil(w/32)} × ${Math.ceil(h/32)} = <b>${p}</b> 块，没超上限，不用缩小。`;return;}
+ const sh=Math.sqrt(32*32*bud/(w*h));const adj=sh*Math.min(Math.floor(w*sh/32)/(w*sh/32),Math.floor(h*sh/32)/(h*sh/32));
+ const nw=Math.floor(w*adj),nh=Math.floor(h*adj),np=Math.ceil(nw/32)*Math.ceil(nh/32);
+ r.innerHTML=`${w}×${h} 原本要 <b>${p}</b> 块，超过上限 ${bud}，先缩到 ${nw}×${nh}，变成 ${Math.ceil(nw/32)} × ${Math.ceil(nh/32)} = <b>${np}</b> 块。缩了约 ${Math.round((1-nw/w)*100)}%，原图里的小字也跟着变小。`;
+}
+document.getElementById('calc').onclick=calc;calc();
+const Q=[["描述一张风景照里有什么",1,"整体内容理解是它的强项。"],["数清照片里一大群羊有几只",0,"官方文档提到：数数通常只能给个大概。"],["读出远景截图里的小字",0,"小字容易被缩小或压进方块里，放大局部更稳。"],["判断一盘棋的精确局面",0,"官方文档提到：需要精确位置的任务容易出错。"],["说出照片拍摄时间（藏在元数据里）",0,"它只看画面，不读文件名和元数据。"],["帮你把清晰的大字菜单翻译成中文",1,"字够大够清楚时，读字和翻译通常没问题，重要内容仍建议核对。"]];
+const qz=document.getElementById('quiz');
+Q.forEach(([t,a,ex],i)=>{const d=document.createElement('div');d.className='task';d.innerHTML=`<b>${i+1}. ${t}</b><div class="ctrl"><button data-v="1">比较靠谱</button><button class="alt" data-v="0">容易出错</button></div><div class="fb"></div>`;
+ d.querySelectorAll('button').forEach(b=>b.onclick=()=>{const fb=d.querySelector('.fb');fb.innerHTML=(+b.dataset.v===a?'<span class="ok">猜对了！</span> ':'<span class="no">再想想：</span> ')+ex;});qz.appendChild(d);});
+</script>
+</body>
+</html>

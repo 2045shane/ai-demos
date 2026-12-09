@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大模型量化是什么？把数字存粗一点，模型瘦身到约 1/4 | 互动小实验 | AI替我说</title>
+<meta name="description" content="量化是把大模型的参数用更少的位数存储，比如从 16 位压到 4 位，权重体积约变为四分之一。选参数量和位数算内存，拖动刻度看四舍五入误差。">
+<meta name="author" content="AI替我说">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"大模型量化是什么？把数字存粗一点，模型瘦身到约 1/4","author":{"@type":"Person","name":"AI替我说"},"datePublished":"2026-11-02","inLanguage":"zh-CN","about":"LLM quantization: parameters, bytes per parameter (fp32/fp16/int8/4-bit), memory estimate = parameters x bytes, rounding to fewer levels, accuracy trade-offs"}
+</script>
+<style>
+:root{--bg:#FAF5FF;--card:#FFFFFF;--pale:#EFE3FC;--mn:#7E22CE;--light:#C9A6F2;--deep:#3B0764;--sub:#7A6A8C;--acc:#3F6212;--accb:#84CC16;--accp:#ECF8D6;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--deep);font-family:-apple-system,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;line-height:1.7}
+.wrap{max-width:880px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:28px;margin:6px 0 4px;line-height:1.35}
+h2{font-size:21px;margin:30px 0 10px;color:var(--mn)}
+.meta{color:var(--sub);font-size:14px}
+.def{background:var(--mn);color:#fff;border-radius:16px;padding:16px 18px;font-size:17px;font-weight:700;margin:16px 0}
+.card{background:var(--card);border-radius:16px;padding:16px 18px;margin:12px 0;border:1px solid var(--pale)}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+button{background:var(--pale);color:var(--deep);border:0;border-radius:999px;padding:8px 15px;font-size:15px;font-weight:700;cursor:pointer}
+button.on{background:var(--mn);color:#fff}
+input[type=range]{width:100%;accent-color:var(--mn)}
+.big{font-size:26px;font-weight:800;color:var(--mn)}
+.note{background:var(--accp);color:var(--acc);border-radius:12px;padding:10px 14px;margin-top:8px}
+.bar{height:26px;border-radius:8px;background:var(--mn);transition:width .3s}
+.barrow{display:grid;grid-template-columns:60px 1fr 90px;gap:10px;align-items:center;font-weight:700;font-size:15px;margin:6px 0}
+.barrow .q{background:var(--accb)}
+canvas{width:100%;height:auto;border-radius:12px;border:2px solid var(--pale);background:#fff}
+.quiz{background:#fff;border:2px solid var(--pale);border-radius:12px;padding:10px 12px;margin:8px 0}
+.quiz button{padding:4px 12px;font-size:14px}
+.fb{font-size:14px;min-height:22px;margin-top:4px}
+.ok{color:var(--acc);font-weight:700}.bad{color:#B42318;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:6px 8px;border-bottom:1px solid var(--pale);text-align:left}
+.end{background:var(--deep);color:#fff;border-radius:16px;padding:16px 18px;margin-top:26px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="meta">作者：AI替我说 · 2026-11-02 · 用 AI vibe coding 制作</div>
+<h1>🧩 大模型怎么「瘦身」？一次看懂量化</h1>
+<div class="def">量化，就是把大模型里几十亿个参数用更少的位数来存，比如从 16 位压到 4 位，权重体积约变为原来的四分之一，代价是精度略降。</div>
+
+<div class="card">
+<b>先认识 3 个词</b>
+<table>
+<tr><th>词</th><th>大白话</th></tr>
+<tr><td>参数</td><td>模型里的一个小数（比如 4.5689），AI 学到的本事都存在这些数字里</td></tr>
+<tr><td>7B</td><td>B = billion = 10 亿，7B 就是 70 亿个参数</td></tr>
+<tr><td>位（bit）</td><td>存一个数用多少个 0/1；8 位 = 1 字节，位数越少越省地方</td></tr>
+</table>
+</div>
+
+<h2>① 算一算：模型大概占多少内存</h2>
+<div class="card">
+<div>参数量：</div>
+<div class="ctrl" id="pbtn"></div>
+<div>每个参数存几位：</div>
+<div class="ctrl" id="bbtn"></div>
+<div>模型本体（权重）约 <span class="big" id="gb"></span></div>
+<div id="bars"></div>
+<div class="note" id="tip"></div>
+</div>
+
+<h2>② 拖一拖：刻度变粗，数字会怎样</h2>
+<div class="card">
+<div>位数：<b id="bitv"></b> → 能用的刻度只有 <b id="lv"></b> 档</div>
+<input type="range" id="bits" min="1" max="8" value="4">
+<canvas id="cv" width="800" height="320"></canvas>
+<div class="note" id="err"></div>
+<div class="meta">紫色细线是原始数字，绿色台阶是量化后存下来的数字（示意，真实量化方法会分组、单独记缩放比例，误差比这里小）。</div>
+</div>
+
+<h2>③ 猜一猜：装得下吗？</h2>
+<div class="meta">按「参数 × 每个几字节」粗算，只看模型本体，示意。实际还要给系统、其他程序和对话数据留空间。</div>
+<div id="quiz"></div>
+
+<div class="end">
+<b>📌 小结</b><br>
+1. 模型本体大小 ≈ 参数个数 × 每个参数占的字节数（32 位 4 字节、16 位 2 字节、8 位 1 字节、4 位 0.5 字节）。<br>
+2. 量化 = 把刻度变粗、每个数四舍五入到最近的一档，换来更小、更省内存。<br>
+3. 8 位、4 位通常损失不大，但回答可能和原版不完全一样；位数再低、模型越小，损失越明显。<br><br>
+🤔 想一想：如果一台设备的内存只有模型 16 位版的一半大，你会选 8 位版，还是换个参数更少的模型？
+</div>
+<p class="meta">原理参考：Hugging Face 文档《Optimizing LLMs for Speed and Memory》《Bitsandbytes》与 Evaluation Guidebook 推理排错章节。本页数字为按公式估算的示意值。</p>
+</div>
+<script>
+const Ps=[1.5,3,7,14,32,70],Bs=[32,16,8,4];let P=7,Bi=16;
+function mk(id,arr,unit,get,set){const el=document.getElementById(id);el.innerHTML='';arr.forEach(v=>{const b=document.createElement('button');b.textContent=v+unit;if(v===get())b.className='on';b.onclick=()=>{set(v);render()};el.appendChild(b)})}
+function fmt(x){return x>=10?x.toFixed(0):x.toFixed(1).replace(/\.0$/,'')}
+function render(){mk('pbtn',Ps,'B',()=>P,v=>P=v);mk('bbtn',Bs,' 位',()=>Bi,v=>Bi=v);
+const g=P*Bi/8;document.getElementById('gb').textContent='≈ '+fmt(g)+' GB';
+const mx=P*4;document.getElementById('bars').innerHTML=Bs.map(b=>{const v=P*b/8;return `<div class="barrow"><span>${b} 位</span><div><div class="bar ${b<=8?'q':''}" style="width:${Math.max(3,v/mx*100)}%"></div></div><span>${fmt(v)} GB</span></div>`}).join('');
+document.getElementById('tip').textContent=`${P}B × ${Bi/8} 字节 ≈ ${fmt(g)} GB。比 16 位版${Bi<16?'省了约 '+Math.round((1-Bi/16)*100)+'%':Bi>16?'大了一倍':'不省也不多'}。实际运行时还要多留一些，Hugging Face 的指南建议至少按 110% 估。`}
+const cv=document.getElementById('cv'),cx=cv.getContext('2d');
+function f(x){return 0.55*Math.sin(x*2.1)+0.3*Math.sin(x*5.3+1)+0.12*Math.sin(x*11+2)}
+function draw(){const b=+bits.value,L=2**b;bitv.textContent=b+' 位';lv.textContent=L;
+cx.clearRect(0,0,800,320);const lo=-1,hi=1,step=(hi-lo)/(L-1);
+cx.strokeStyle='#EFE3FC';cx.lineWidth=1;if(L<=64)for(let i=0;i<L;i++){const y=160-(lo+i*step)*140;cx.beginPath();cx.moveTo(0,y);cx.lineTo(800,y);cx.stroke()}
+let e=0,n=0;cx.strokeStyle='#84CC16';cx.lineWidth=4;cx.beginPath();
+for(let px=0;px<=800;px+=2){const v=f(px/800*6);const q=lo+Math.round((v-lo)/step)*step;e+=Math.abs(v-q);n++;const y=160-q*140;px?cx.lineTo(px,y):cx.moveTo(px,y)}cx.stroke();
+cx.strokeStyle='#7E22CE';cx.lineWidth=2;cx.beginPath();for(let px=0;px<=800;px+=2){const y=160-f(px/800*6)*140;px?cx.lineTo(px,y):cx.moveTo(px,y)}cx.stroke();
+document.getElementById('err').textContent=`平均每个数差了约 ${(e/n).toFixed(4)}（示意）。位数每少 1 位，刻度就少一半，误差大约翻倍。`}
+bits.oninput=draw;
+const Q=[["7B 模型 16 位版（≈14GB），放进 8GB 内存的电脑",0,"装不下：14GB 比 8GB 还大。"],["同一个 7B 模型的 4 位版（≈3.5GB），放进 8GB 内存的电脑",1,"按公式装得下，但系统和其他程序也占内存，要留余量。"],["70B 模型 4 位版（≈35GB），放进 32GB 内存的电脑",0,"装不下：35GB 已经超过 32GB。"],["3B 模型 4 位版（≈1.5GB），放进 8GB 内存的电脑",1,"装得下，而且余量比较多。"],["14B 模型 8 位版（≈14GB），放进 16GB 内存的电脑",0,"太紧：只剩约 2GB 给系统和对话数据，很容易卡或装不下，换 4 位版（≈7GB）更稳。"]];
+quiz.innerHTML=Q.map((q,i)=>`<div class="quiz"><div>${i+1}. ${q[0]}</div><div class="ctrl"><button onclick="ans(${i},1)">装得下</button><button onclick="ans(${i},0)">不行/太紧</button></div><div class="fb" id="fb${i}"></div></div>`).join('');
+function ans(i,a){const el=document.getElementById('fb'+i);el.innerHTML=(a===Q[i][1]?'<span class="ok">✅ 猜对了</span> ':'<span class="bad">❌ 再想想</span> ')+Q[i][2]}
+render();draw();
+</script>
+</body>
+</html>

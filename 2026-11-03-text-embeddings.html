@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>向量（Embedding）是什么？AI 怎么按意思搜东西 | 互动小实验 | AI替我说</title>
+<meta name="description" content="向量（Embedding）是把一句话变成一长串数字，意思越像数字越接近。对比按字面搜和按意思搜，看意思地图，拖动箭头看余弦相似度。">
+<meta name="author" content="AI替我说">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"向量（Embedding）是什么？AI 怎么按意思搜东西","author":{"@type":"Person","name":"AI替我说"},"datePublished":"2026-11-03","inLanguage":"zh-CN","about":"Text embeddings: turning text into vectors, semantic search vs keyword search, cosine similarity, vector database, hybrid search"}
+</script>
+<style>
+:root{--bg:#FDF2FB;--card:#FFFFFF;--pale:#F9DDF3;--mn:#B0249B;--light:#E9A3DD;--deep:#4A0B40;--sub:#8A6A84;--acc:#0E7490;--accp:#DDF3F7;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--deep);font-family:-apple-system,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;line-height:1.7}
+.wrap{max-width:880px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:28px;margin:6px 0 4px;line-height:1.35}
+h2{font-size:21px;margin:30px 0 10px;color:var(--mn)}
+.meta{color:var(--sub);font-size:14px}
+.def{background:var(--mn);color:#fff;border-radius:16px;padding:16px 18px;font-size:17px;font-weight:700;margin:16px 0}
+.card{background:var(--card);border-radius:16px;padding:16px 18px;margin:12px 0;border:1px solid var(--pale)}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+button{background:var(--pale);color:var(--deep);border:0;border-radius:999px;padding:8px 15px;font-size:15px;font-weight:700;cursor:pointer}
+button.on{background:var(--mn);color:#fff}
+input[type=range]{width:100%;accent-color:var(--mn)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.cols{grid-template-columns:1fr}}
+.col{border-radius:14px;padding:12px 14px;min-height:150px}
+.col.kw{background:#fff;border:2px solid var(--pale)}
+.col.sem{background:var(--pale)}
+.col h3{margin:0 0 6px;font-size:16px}
+.hit{background:#fff;border-radius:10px;padding:6px 10px;margin:6px 0;font-size:15px;display:flex;justify-content:space-between;gap:8px}
+.hit b{color:var(--mn)}
+.none{color:var(--sub);font-size:15px}
+.big{font-size:26px;font-weight:800;color:var(--mn)}
+.note{background:var(--accp);color:var(--acc);border-radius:12px;padding:10px 14px;margin-top:8px}
+canvas{width:100%;height:auto;border-radius:12px;border:2px solid var(--pale);background:#fff}
+.quiz{background:#fff;border:2px solid var(--pale);border-radius:12px;padding:10px 12px;margin:8px 0}
+.quiz button{padding:4px 12px;font-size:14px}
+.fb{font-size:14px;min-height:22px;margin-top:4px}
+.ok{color:var(--acc);font-weight:700}.bad{color:#B42318;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:6px 8px;border-bottom:1px solid var(--pale);text-align:left}
+.end{background:var(--deep);color:#fff;border-radius:16px;padding:16px 18px;margin-top:26px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="meta">作者：AI替我说 · 2026-11-03 · 用 AI vibe coding 制作</div>
+<h1>🔎 换个说法也能搜到？一次看懂「向量」</h1>
+<div class="def">向量（Embedding）就是 AI 把一句话变成一长串数字，意思越像的话数字越接近，所以按意思搜时，字不一样也能找到。</div>
+
+<div class="card">
+<b>先认识 3 个词</b>
+<table>
+<tr><th>词</th><th>大白话</th></tr>
+<tr><td>向量 / 嵌入（Embedding）</td><td>一句话被翻译成的一长串数字，像这句话在「意思地图」上的坐标</td></tr>
+<tr><td>按意思搜（语义搜索）</td><td>先把问题和资料都变成向量，再找离得最近的几条</td></tr>
+<tr><td>余弦相似度</td><td>看两根箭头的方向有多接近：夹角越小，越像</td></tr>
+</table>
+</div>
+
+<h2>① 同一句话：按字面搜 vs 按意思搜</h2>
+<div class="card">
+<div>选一句你要搜的话：</div>
+<div class="ctrl" id="qbtn"></div>
+<div class="cols">
+<div class="col kw"><h3>🔤 按字面搜（有相同的词才算）</h3><div id="kw"></div></div>
+<div class="col sem"><h3>🧭 按意思搜（最接近的 3 条）</h3><div id="sem"></div></div>
+</div>
+<div class="note">小资料库只有 12 句话。这里每句话用 4 个数字表示（手机电池、宠物、理财、吃饭），是手工设定的示意；真实模型会用上千个数字，而且是模型自己学出来的。</div>
+</div>
+
+<h2>② 意思地图：谁和谁挤在一起</h2>
+<div class="card">
+<canvas id="map" width="820" height="460"></canvas>
+<div class="note">点亮的是上面选中的那句话和它最近的 3 条。位置是示意，真实向量有上千个维度，画图时要压成 2 维。</div>
+</div>
+
+<h2>③ 拖两根箭头，看相似度</h2>
+<div class="card">
+<canvas id="arr" width="820" height="360"></canvas>
+<div>箭头 A 的方向：<span id="av"></span>°</div><input type="range" id="a" min="0" max="180" value="30">
+<div>箭头 B 的方向：<span id="bv"></span>°</div><input type="range" id="b" min="0" max="180" value="60">
+<div>夹角 <span id="ang" class="big"></span>°，余弦相似度 <span id="cos" class="big"></span></div>
+<div class="note">夹角 0° → 相似度 1（方向完全一样）；90° → 0（不相干）；180° → -1（方向相反）。真实向量有上千维，算法一样，只是画不出来。</div>
+</div>
+
+<h2>④ 小测验：哪种搜法更合适？</h2>
+<div id="quiz"></div>
+
+<h2>⑤ 它也会翻车</h2>
+<div class="card">
+<p>✅ <b>意思像 ≠ 答案对</b>：它只负责找「像的」，内容对不对还要看原文。</p>
+<p>✅ <b>型号、编号、人名用字面更稳</b>：A123 和 A124 看起来很像，却是两样东西。所以很多系统把两种搜法一起用，叫「混合检索」。</p>
+<p>✅ <b>要用同一个模型来比</b>：不同模型算出的数字不能放在一起比。</p>
+<p>✅ <b>它藏在哪</b>：知识库问答（RAG）先用它找资料，还有相似推荐、自动分类、按意思搜笔记。</p>
+</div>
+
+<div class="end">
+<b>📌 一句话总结</b><br>
+向量把「意思」变成数字坐标，意思越像离得越近；按意思搜能找到换了说法的内容，找精确的型号和编号时，原词搜索依然更稳。<br><br>
+🤔 想一想：你在相册里搜「海边」，能搜出一张没写任何字的海边照片，它可能是怎么做到的？
+<div style="margin-top:12px;font-size:13px;opacity:.8">本页由 AI 辅助制作。原理参考 OpenAI 官方文档《Vector embeddings》等公开资料；资料库、4 个数字、地图位置均为示意。</div>
+</div>
+</div>
+<script>
+// 示意向量：[手机电池, 宠物, 理财, 吃饭]
+const DB=[
+ ["电池续航太短",[0.95,0,0.02,0],[150,120]],
+ ["手机一会儿就没电",[0.92,0,0,0.05],[210,90]],
+ ["充电器怎么选",[0.8,0,0.1,0],[120,200]],
+ ["猫咪挑食不吃猫粮",[0,0.85,0,0.45],[560,110]],
+ ["狗粮怎么选",[0.05,0.8,0.05,0.4],[620,170]],
+ ["给猫剪指甲",[0,0.95,0,0],[680,80]],
+ ["基金怎么买",[0,0,0.97,0],[300,360]],
+ ["每月存钱小技巧",[0,0,0.9,0.2],[380,400]],
+ ["手机话费怎么省",[0.4,0,0.75,0],[250,280]],
+ ["减肥晚饭吃什么",[0,0,0,0.98],[640,360]],
+ ["外卖怎么点更便宜",[0.05,0,0.45,0.8],[520,330]],
+ ["手机壳哪种好看",[0.6,0,0.1,0],[90,300]]
+];
+const Q=[
+ ["手机掉电快",[0.95,0,0,0.02]],
+ ["主子不吃饭",[0,0.8,0,0.55]],
+ ["怎么理财",[0,0,1,0]],
+ ["晚上吃点啥",[0,0,0.05,1]],
+ ["手机怎么选",[0.9,0,0.15,0]]
+];
+const STOP="的了吗呢啊么怎什点一就多不是我你他和";
+function words(s){const w=new Set();const t=[...s].filter(c=>!STOP.includes(c));for(let i=0;i<t.length-1;i++)w.add(t[i]+t[i+1]);return w;}
+function cos(a,b){let d=0,x=0,y=0;for(let i=0;i<a.length;i++){d+=a[i]*b[i];x+=a[i]*a[i];y+=b[i]*b[i];}return d/Math.sqrt(x*y);}
+let cur=0;const qb=document.getElementById('qbtn');
+Q.forEach((q,i)=>{const b=document.createElement('button');b.textContent=q[0];b.onclick=()=>{cur=i;render();};qb.appendChild(b);});
+function render(){
+ [...qb.children].forEach((b,i)=>b.className=i==cur?'on':'');
+ const [qs,qv]=Q[cur];const qw=words(qs);
+ const kw=DB.filter(r=>[...words(r[0])].some(w=>qw.has(w)));
+ document.getElementById('kw').innerHTML=kw.length?kw.map(r=>`<div class="hit">${r[0]}<span>有相同的词</span></div>`).join(''):'<div class="none">0 条 😶 资料里没有一模一样的词</div>';
+ const sc=DB.map((r,i)=>({i,s:cos(qv,r[1])})).sort((a,b)=>b.s-a.s).slice(0,3);
+ document.getElementById('sem').innerHTML=sc.map(o=>`<div class="hit">${DB[o.i][0]}<b>${o.s.toFixed(2)}</b></div>`).join('');
+ drawMap(sc.map(o=>o.i));
+}
+function drawMap(top){
+ const c=document.getElementById('map'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);
+ x.font='bold 15px sans-serif';
+ const lab=[["📱 手机电池",80,40],["🐱 宠物",600,40],["💰 理财",260,445],["🍚 吃饭",640,445]];
+ x.fillStyle='#8A6A84';lab.forEach(l=>x.fillText(l[0],l[1],l[2]));
+ // 查询点：按向量加权放在地图上（示意）
+ const qv=Q[cur][1];let sx=0,sy=0,sw=0;DB.forEach(r=>{const w=Math.max(0,cos(qv,r[1]))**6;sx+=w*r[2][0];sy+=w*r[2][1];sw+=w;});
+ const qx=sx/sw,qy=sy/sw;
+ DB.forEach((r,i)=>{const on=top.includes(i);const [px,py]=r[2];
+  if(on){x.strokeStyle='#E9A3DD';x.lineWidth=3;x.beginPath();x.moveTo(qx,qy);x.lineTo(px,py);x.stroke();}
+ });
+ DB.forEach((r,i)=>{const on=top.includes(i);const [px,py]=r[2];
+  x.fillStyle=on?'#B0249B':'#C9B8C6';x.beginPath();x.arc(px,py,on?9:6,0,7);x.fill();
+  x.fillStyle=on?'#4A0B40':'#8A6A84';x.font=(on?'bold ':'')+'15px sans-serif';x.fillText(r[0],px+12,py+5);});
+ x.fillStyle='#0E7490';x.beginPath();x.arc(qx,qy,12,0,7);x.fill();
+ x.font='bold 16px sans-serif';x.fillText('你搜的：'+Q[cur][0],qx+16,qy-12);
+}
+const A=document.getElementById('a'),Bs=document.getElementById('b');
+function drawArr(){
+ const a=+A.value,b=+Bs.value;document.getElementById('av').textContent=a;document.getElementById('bv').textContent=b;
+ const g=Math.abs(a-b);document.getElementById('ang').textContent=g;document.getElementById('cos').textContent=Math.cos(g*Math.PI/180).toFixed(2);
+ const c=document.getElementById('arr'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);
+ const ox=410,oy=320,L=270;
+ x.strokeStyle='#F9DDF3';x.lineWidth=2;x.beginPath();x.moveTo(60,oy);x.lineTo(760,oy);x.stroke();
+ function arrow(deg,col,t){const r=deg*Math.PI/180,ex=ox+L*Math.cos(r),ey=oy-L*Math.sin(r);
+  x.strokeStyle=col;x.fillStyle=col;x.lineWidth=6;x.beginPath();x.moveTo(ox,oy);x.lineTo(ex,ey);x.stroke();
+  const h=18;x.beginPath();x.moveTo(ex,ey);x.lineTo(ex-h*Math.cos(r-0.4),ey+h*Math.sin(r-0.4));x.lineTo(ex-h*Math.cos(r+0.4),ey+h*Math.sin(r+0.4));x.fill();
+  x.font='bold 20px sans-serif';x.fillText(t,ex+8*Math.cos(r),ey-12);}
+ arrow(a,'#B0249B','A');arrow(b,'#0E7490','B');
+}
+A.oninput=drawArr;Bs.oninput=drawArr;
+const QZ=[
+ ["想找「上次聊过怎么让猫多喝水」的笔记，但忘了原话",1,"记不清原话时，按意思搜更容易找到。"],
+ ["查快递单号 SF1234567890 的状态",0,"单号、型号、编号要一字不差，用字面搜更稳。"],
+ ["在客服知识库里找「东西坏了能不能退」相关条款，条款原文写的是「质量问题退换货」",1,"字不一样但意思一样，这正是按意思搜的强项。"],
+ ["找文件里所有出现「张三」这个名字的地方",0,"人名要精确匹配，字面搜不会漏也不会多。"]
+];
+const qz=document.getElementById('quiz');
+QZ.forEach((q,i)=>{const d=document.createElement('div');d.className='quiz';
+ d.innerHTML=`<div><b>${i+1}.</b> ${q[0]}</div><div class="ctrl"><button>🔤 按字面搜</button><button>🧭 按意思搜</button></div><div class="fb"></div>`;
+ const bs=d.querySelectorAll('button'),fb=d.querySelector('.fb');
+ bs.forEach((b,k)=>b.onclick=()=>{fb.innerHTML=(k==q[1]?'<span class="ok">✅ 对！</span> ':'<span class="bad">再想想～</span> ')+q[2];});
+ qz.appendChild(d);});
+render();drawArr();
+</script>
+</body>
+</html>

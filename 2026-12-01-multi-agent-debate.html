@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>多智能体辩论室：3 个 AI 吵一架，答案更靠谱？🗣️ | AI替我说</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;background:#FFFBEB;color:#1C1917;line-height:1.6;}
+.wrap{max-width:720px;margin:0 auto;padding:28px 20px 48px;}
+.tag{display:inline-block;background:rgba(250,204,21,.16);border:2px solid rgba(28,25,23,.6);color:#1C1917;font-size:14px;font-weight:700;padding:6px 14px;border-radius:999px;}
+h1{font-size:30px;line-height:1.35;font-weight:900;margin:16px 0 8px;letter-spacing:1px;}
+h1 .hl{background:#FACC15;color:#1C1917;padding:0 10px;border-radius:10px;transform:rotate(-1.5deg);display:inline-block;}
+.def{background:#fff;border:2px solid #FDE68A;border-radius:18px;padding:18px 20px;font-size:17px;font-weight:700;line-height:1.7;margin:18px 0;}
+.def b{color:#1C1917;}
+.meta{color:#57534E;font-size:14px;}
+.card{background:#fff;border:2px solid #FDE68A;border-radius:18px;padding:20px;margin-top:20px;}
+.card h2{font-size:20px;margin-bottom:6px;}
+.card p{font-size:15px;color:#57534E;}
+.qbtns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;}
+button{border:2px solid #1C1917;background:#fff;color:#1C1917;font-size:15px;font-weight:800;padding:10px 14px;border-radius:14px;cursor:pointer;font-family:inherit;}
+button.on{background:#1C1917;color:#FACC15;}
+button.big{flex:1;background:#FACC15;border-color:#1C1917;font-size:16px;padding:13px 8px;}
+button.big:disabled{background:#F5F5F4;border-color:#D6D3D1;color:#A8A29E;cursor:default;}
+.qtext{margin-top:16px;background:#FEF9C3;border-radius:14px;padding:16px 18px;font-size:18px;font-weight:900;line-height:1.6;}
+.round{margin-top:16px;display:none;}
+.round.show{display:block;}
+.msg{display:flex;gap:12px;align-items:flex-start;margin-top:12px;background:#FFFBEB;border:2px solid #FDE68A;border-radius:14px;padding:14px 16px;}
+.msg .ava{flex:0 0 44px;height:44px;border-radius:50%;background:#1C1917;color:#FACC15;font-size:22px;font-weight:900;display:flex;align-items:center;justify-content:center;}
+.msg .who{font-size:15px;font-weight:900;}
+.msg .who .tag2{font-size:13px;color:#57534E;font-weight:700;}
+.msg .txt{font-size:16px;line-height:1.6;margin-top:2px;}
+.msg .txt .ok{color:#15803D;font-weight:900;}
+.msg .txt .no{color:#B91C1C;font-weight:900;}
+.verdict{margin-top:16px;display:none;background:#1C1917;color:#FEF9C3;border-radius:14px;padding:16px 18px;font-size:17px;font-weight:700;line-height:1.7;}
+.verdict.show{display:block;}
+.verdict b{color:#FACC15;}
+.meter{margin-top:16px;}
+.meter .mrow{display:flex;justify-content:space-between;font-size:15px;font-weight:700;}
+.meter .mrow .v{font-size:20px;color:#1C1917;font-weight:900;}
+.mbar{height:16px;background:#FEF9C3;border-radius:999px;margin-top:6px;overflow:hidden;border:1px solid #FDE68A;}
+.mbar i{display:block;height:100%;background:#FACC15;border-radius:999px;transition:width .4s;}
+.mbar i.dark{background:#1C1917;}
+.note{font-size:14px;color:#57534E;margin-top:14px;}
+.fact{background:#1C1917;color:#FEF9C3;border-radius:18px;padding:20px;margin-top:20px;font-size:16px;line-height:1.8;}
+.fact b{color:#FACC15;}
+.end{margin-top:24px;background:#FEF9C3;border:2px solid #FDE68A;border-radius:18px;padding:20px;font-size:16px;line-height:1.8;font-weight:700;}
+.end span{color:#57534E;font-weight:500;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="tag">AI替我说 · 多智能体协作 🤖</div>
+<h1>多智能体<span class="hl">辩论室</span>：3 个 AI 吵一架，答案更靠谱？</h1>
+<div class="def">多智能体协作就是让几个 AI 各有角色、互相传话、一起干活：有人答题、有人挑错、有人汇总，最后吵出一个共识答案。</div>
+<div class="meta">作者：AI替我说 · 2026-12-01 · 演示中的对话为示意，数据来自论文《多智能体辩论》arXiv:2305.14325</div>
+
+<div class="card">
+<h2>🧪 实验一：看 3 个 AI 怎么吵出答案</h2>
+<p>选一道题，先看每个 AI 各自的答案，再点「再辩一轮」，看它们互相挑错之后改不改口。</p>
+<div class="qbtns" id="qbtns"></div>
+<div class="qtext" id="qtext"></div>
+<div class="round" id="round1"></div>
+<div class="round" id="round2"></div>
+<div class="verdict" id="verdict"></div>
+<div class="qbtns" style="margin-top:16px;">
+<button class="big" id="btnRound1" onclick="showRound(1)">开始辩论：第 1 轮</button>
+<button class="big" id="btnRound2" onclick="showRound(2)" disabled>再辩一轮</button>
+</div>
+<div class="meter" id="meter" style="display:none;">
+<div class="mrow"><span>第 1 轮答对的 AI</span><span class="v" id="m1v"></span></div>
+<div class="mbar"><i id="m1bar"></i></div>
+<div class="mrow" style="margin-top:10px;"><span>第 2 轮答对的 AI（辩论后）</span><span class="v" id="m2v"></span></div>
+<div class="mbar"><i id="m2bar" class="dark"></i></div>
+</div>
+<div class="note" id="qnote"></div>
+</div>
+
+<div class="card">
+<h2>⚖️ 实验二：单打独斗 vs 3 个 AI 辩论 2 轮</h2>
+<p>点一点，看看论文实测里，正确率、成本和时间怎么变（正确率是论文数据，成本与时间为示意）。</p>
+<div class="qbtns">
+<button id="soloBtn" class="on" onclick="setMode('solo')">🧑‍💻 单打独斗</button>
+<button id="teamBtn" onclick="setMode('team')">🗣️ 3 个 AI 辩论 2 轮</button>
+</div>
+<div class="meter">
+<div class="mrow"><span>小学数学题正确率</span><span class="v" id="accV">77%</span></div>
+<div class="mbar"><i id="accBar" style="width:77%"></i></div>
+<div class="mrow" style="margin-top:10px;"><span>算术题正确率</span><span class="v" id="accV2">67%</span></div>
+<div class="mbar"><i id="accBar2" style="width:67%"></i></div>
+<div class="mrow" style="margin-top:10px;"><span>花的对话量（示意）</span><span class="v" id="costV">1 份</span></div>
+<div class="mbar"><i id="costBar" style="width:17%"></i></div>
+</div>
+<div class="note" id="modeNote">单打独斗：一个 AI 答一次，快、便宜，但错了没人提醒。</div>
+</div>
+
+<div class="fact">
+<b>📊 论文里的数据</b><br>
+2023 年研究《多智能体辩论》（arXiv:2305.14325）：3 个 AI、2 轮辩论——算术题 67.0% → 81.8%，小学数学题 77.0% → 85.0%，知识问答 63.9% → 71.1%。轮数加到约 4 轮后，提升就趋平了。
+</div>
+
+<div class="end">
+💡 小结：多智能体不是人越多越好——分工清楚、互相挑错、有人拍板，辩论才有用。<br>
+<span>🤔 你觉得 AI 开会，最适合干什么活？</span>
+</div>
+</div>
+
+<script>
+var QUESTIONS = [
+{
+  title: "📐 数学题",
+  q: "书架有 5 层，每层 8 本书，借出 17 本，还剩几本？",
+  r1: [
+    ["侦探 A", "答题手", "23 本 <span class='ok'>✓</span><br>5×8=40，40−17=23。"],
+    ["速算 B", "答题手", "25 本 <span class='no'>✗</span><br>40−15=25，减的时候算错了。"],
+    ["粗心 C", "答题手", "17 本 <span class='no'>✗</span><br>直接抄了借出的数，没算。"]
+  ],
+  r2: [
+    ["速算 B", "看到 A 的算式后", "我重新算了一遍：40−17 确实是 23，我改口：<b>23 本</b> <span class='ok'>✓</span>"],
+    ["粗心 C", "坚持己见", "我还是觉得是 17 本，借出多少就剩多少吧？<span class='no'>✗</span>"],
+    ["裁判", "汇总", "2 比 1，多数是 23 本；再复核一遍算式 5×8−17=23，<b>共识：23 本 ✓</b>"]
+  ],
+  m1: "1 / 3", m1w: 33, m2: "2 / 3", m2w: 67,
+  note: "第 1 轮 3 个 AI 里只有 1 个答对；互相挑错后，第 2 轮 2 个答对，共识答案是对的。数字为本页演示的示意统计。"
+},
+{
+  title: "🐧 常识题",
+  q: "企鹅会飞吗？",
+  r1: [
+    ["侦探 A", "答题手", "不会 <span class='ok'>✓</span><br>企鹅是不会飞的鸟。"],
+    ["速算 B", "答题手", "会 <span class='no'>✗</span><br>鸟都会飞，企鹅也是鸟。"],
+    ["粗心 C", "答题手", "能飞一点点 <span class='no'>✗</span><br>扑腾几下应该能飞起来。"]
+  ],
+  r2: [
+    ["速算 B", "看到 A 的理由后", "A 说企鹅的翅膀退化成了鳍状肢，专门用来游泳——有道理，我改口：<b>不会</b> <span class='ok'>✓</span>"],
+    ["粗心 C", "看到 A 的理由后", "原来企鹅的翅膀是用来游泳的，我也改口：<b>不会</b> <span class='ok'>✓</span>"],
+    ["裁判", "汇总", "3 个都同意：<b>共识：企鹅不会飞 ✓</b>"]
+  ],
+  m1: "1 / 3", m1w: 33, m2: "3 / 3", m2w: 100,
+  note: "一个站得住脚的理由，比三张嘴都有用——辩论里「互相挑错」靠的是理由，不是嗓门。数字为本页演示的示意统计。"
+},
+{
+  title: "🏫 开放题",
+  q: "AI 会取代老师吗？",
+  r1: [
+    ["侦探 A", "答题手", "会。讲课、批改都能交给 AI。"],
+    ["速算 B", "答题手", "不会。老师做的事不只是讲课。"],
+    ["粗心 C", "答题手", "一半一半：AI 讲知识，老师做引导。"]
+  ],
+  r2: [
+    ["侦探 A", "听了 B 的理由后", "B 说得对，陪伴、引导和因材施教 AI 做不了，我改口：<b>取代一部分</b>。"],
+    ["速算 B", "听了 C 的理由后", "C 的分工有道理：AI 讲知识，老师做引导。"],
+    ["裁判", "汇总", "<b>共识：不会完全取代</b>——AI 讲知识、老师做引导与陪伴。开放题没有标准答案，共识是一份各方都能接受的结论。"]
+  ],
+  m1: "—", m1w: 0, m2: "达成共识", m2w: 100,
+  note: "开放题没有对错，辩论的作用是把三种看法磨成一个更完整的结论。数字为本页演示的示意统计。"
+}
+];
+var cur = 0, stage = 0;
+function msgHTML(m){
+  var icon = m[0].indexOf("裁判") === 0 ? "⚖️" : (m[0].indexOf("侦探") === 0 ? "🔍" : (m[0].indexOf("速算") === 0 ? "⚡" : "😵"));
+  return "<div class='msg'><div class='ava'>" + icon + "</div><div><div class='who'>" + m[0] + " <span class='tag2'>· " + m[1] + "</span></div><div class='txt'>" + m[2] + "</div></div></div>";
+}
+function renderQ(){
+  var qb = document.getElementById("qbtns"); qb.innerHTML = "";
+  QUESTIONS.forEach(function(q, i){
+    var b = document.createElement("button");
+    b.textContent = q.title; if (i === cur) b.className = "on";
+    b.onclick = function(){ cur = i; stage = 0; renderQ(); };
+    qb.appendChild(b);
+  });
+  document.getElementById("qtext").textContent = "题目：" + QUESTIONS[cur].q;
+  document.getElementById("round1").className = "round";
+  document.getElementById("round2").className = "round";
+  document.getElementById("verdict").className = "verdict";
+  document.getElementById("meter").style.display = "none";
+  document.getElementById("qnote").textContent = "";
+  document.getElementById("btnRound1").disabled = false;
+  document.getElementById("btnRound2").disabled = true;
+  document.getElementById("btnRound1").textContent = "开始辩论：第 1 轮";
+}
+function showRound(n){
+  var q = QUESTIONS[cur];
+  if (n === 1){
+    document.getElementById("round1").innerHTML = "<h2 style='font-size:18px;margin-bottom:4px;'>第 1 轮：各自作答</h2>" + q.r1.map(msgHTML).join("");
+    document.getElementById("round1").className = "round show";
+    document.getElementById("btnRound1").disabled = true;
+    document.getElementById("btnRound2").disabled = false;
+    stage = 1;
+  } else {
+    document.getElementById("round2").innerHTML = "<h2 style='font-size:18px;margin-bottom:4px;'>第 2 轮：互相挑错、改口</h2>" + q.r2.map(msgHTML).join("");
+    document.getElementById("round2").className = "round show";
+    document.getElementById("verdict").innerHTML = "📣 <b>辩论小结：</b>第 1 轮 " + q.m1 + " 个 AI 答对，第 2 轮 " + q.m2 + " 个答对——吵一吵，错答案就被筛掉一部分。";
+    document.getElementById("verdict").className = "verdict show";
+    document.getElementById("meter").style.display = "block";
+    document.getElementById("m1v").textContent = q.m1;
+    document.getElementById("m1bar").style.width = q.m1w + "%";
+    document.getElementById("m2v").textContent = q.m2;
+    document.getElementById("m2bar").style.width = q.m2w + "%";
+    document.getElementById("qnote").textContent = q.note;
+    document.getElementById("btnRound2").disabled = true;
+    stage = 2;
+  }
+}
+function setMode(m){
+  document.getElementById("soloBtn").className = m === "solo" ? "on" : "";
+  document.getElementById("teamBtn").className = m === "team" ? "on" : "";
+  if (m === "solo"){
+    document.getElementById("accV").textContent = "77%";
+    document.getElementById("accBar").style.width = "77%";
+    document.getElementById("accV2").textContent = "67%";
+    document.getElementById("accBar2").style.width = "67%";
+    document.getElementById("costV").textContent = "1 份";
+    document.getElementById("costBar").style.width = "17%";
+    document.getElementById("modeNote").textContent = "单打独斗：一个 AI 答一次，快、便宜，但错了没人提醒。";
+  } else {
+    document.getElementById("accV").textContent = "85%";
+    document.getElementById("accBar").style.width = "85%";
+    document.getElementById("accV2").textContent = "81.8%";
+    document.getElementById("accBar2").style.width = "81.8%";
+    document.getElementById("costV").textContent = "约 6 份（示意）";
+    document.getElementById("costBar").style.width = "100%";
+    document.getElementById("modeNote").textContent = "3 个 AI 辩论 2 轮：正确率更高，但要花约 6 份对话量（示意），也更慢——大事才值得开会。";
+  }
+}
+renderQ();
+</script>
+</body>
+</html>

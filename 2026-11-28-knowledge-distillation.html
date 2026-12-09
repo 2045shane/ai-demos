@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>知识蒸馏：你来当老师，调一调温度旋钮 🧪 | AI替我说</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;background:#FFF1F2;color:#292524;line-height:1.6;}
+.wrap{max-width:720px;margin:0 auto;padding:28px 20px 48px;}
+.tag{display:inline-block;background:rgba(220,38,38,.07);border:2px solid rgba(220,38,38,.5);color:#B91C1C;font-size:14px;font-weight:700;padding:6px 14px;border-radius:999px;}
+h1{font-size:30px;line-height:1.35;font-weight:900;margin:16px 0 8px;letter-spacing:1px;}
+h1 .hl{background:#DC2626;color:#fff;padding:0 10px;border-radius:10px;transform:rotate(-1.5deg);display:inline-block;}
+.def{background:#fff;border:2px solid #FECACA;border-radius:18px;padding:18px 20px;font-size:17px;font-weight:700;line-height:1.7;margin:18px 0;}
+.def b{color:#DC2626;}
+.meta{color:#78716C;font-size:14px;}
+.card{background:#fff;border:2px solid #FECACA;border-radius:18px;padding:20px;margin-top:20px;}
+.card h2{font-size:20px;margin-bottom:6px;}
+.card p{font-size:15px;color:#57534E;}
+.slider-row{display:flex;align-items:center;gap:14px;margin:16px 0 4px;}
+input[type=range]{flex:1;accent-color:#DC2626;height:6px;}
+.tval{font-size:22px;font-weight:900;color:#DC2626;min-width:64px;text-align:right;}
+.bar-row{margin-top:14px;}
+.bar-row .lab{display:flex;justify-content:space-between;font-size:16px;font-weight:700;}
+.bar-row .lab .pct{color:#DC2626;}
+.bar{height:22px;background:#FEE2E2;border-radius:999px;margin-top:6px;overflow:hidden;}
+.bar i{display:block;height:100%;background:#DC2626;border-radius:999px;transition:width .25s;}
+.bar-row.top .bar i{background:#7F1D1D;}
+.note{font-size:14px;color:#78716C;margin-top:14px;}
+.btns{display:flex;gap:12px;margin-top:14px;}
+button{flex:1;border:2px solid #DC2626;background:#fff;color:#B91C1C;font-size:16px;font-weight:800;padding:12px 8px;border-radius:14px;cursor:pointer;font-family:inherit;}
+button.on{background:#DC2626;color:#fff;}
+button.dark{border-color:#292524;color:#292524;}
+button.dark.on{background:#292524;color:#FFF1F2;}
+.result{margin-top:16px;font-size:16px;line-height:1.8;display:none;}
+.result.show{display:block;}
+.result .ok{color:#15803D;font-weight:800;}
+.result .no{color:#B91C1C;font-weight:800;}
+.end{margin-top:24px;background:#292524;color:#FFF1F2;border-radius:18px;padding:20px;font-size:16px;line-height:1.8;}
+.end b{color:#FCA5A5;}
+.foot{margin-top:20px;font-size:13px;color:#A8A29E;text-align:center;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="tag">AI替我说 · 知识蒸馏 🧪</div>
+<h1>你来当老师，调一调<span class="hl">温度旋钮</span></h1>
+<div class="def">知识蒸馏是让小模型跟着大模型学本事：不只学正确答案，还学大模型对每个答案的<b>犹豫程度</b>，用更小的身材保留住大部分本事。</div>
+<div class="meta">作者：AI替我说 · 2026-11-28 · 网页内数值为示意</div>
+
+<div class="card">
+<h2>🌡️ 第一步：调温度，看老师的答案怎么「变软」</h2>
+<p>老师看一张宝马照片，心里对四个答案各有打分。温度越低，答案越肯定；温度越高，小概率越露出来——但排第一的始终是宝马。</p>
+<div class="slider-row"><span style="font-weight:700;">温度 T</span><input type="range" id="temp" min="1" max="10" step="0.5" value="1"><span class="tval" id="tval">T = 1</span></div>
+<div id="bars"></div>
+<p class="note">💡 温度只改「说得多细」，不改「谁排第一」。T = 1 时老师大约 99% 肯定是宝马；T 调高后，垃圾车、自行车、胡萝卜的影子都浮出来了——这些就是论文说的「暗知识」。</p>
+</div>
+
+<div class="card">
+<h2>🧑‍🎓 第二步：两个学生，谁学得更像老师？</h2>
+<p>学生 A 只抄标准答案「这是宝马」；学生 B 照着老师整份「犹豫」学。考考他们：</p>
+<div class="btns">
+<button id="btnA" class="dark">学生 A：只学硬答案</button>
+<button id="btnB" class="on">学生 B：学软目标</button>
+</div>
+<div class="result show" id="resB">
+<div>🚗 这张是宝马吗？<span class="ok">答对了 ✅</span></div>
+<div>🤔 垃圾车和胡萝卜，哪个更像宝马？<span class="ok">答对了：垃圾车更像 ✅</span></div>
+<div>📝 评语：B 连老师的「犹豫」一起学会了，分得清「有点像」和「完全不像」。</div>
+</div>
+<div class="result" id="resA">
+<div>🚗 这张是宝马吗？<span class="ok">答对了 ✅</span></div>
+<div>🤔 垃圾车和胡萝卜，哪个更像宝马？<span class="no">答不上来 ❌</span></div>
+<div>📝 评语：A 只学会了「对错」，没学会老师心里那杆秤——换张新图就容易露馅。</div>
+</div>
+<p class="note">这就是蒸馏比「抄答案」厉害的地方：软目标里藏着老师对世界的理解，小模型照着学，才能用小身材装下大本事。</p>
+</div>
+
+<div class="end">
+<b>记住一句话：</b>大模型负责学，小模型负责干活。蒸馏把大本事浓缩成小身材，所以你手机里的 AI 大多是「蒸馏版」——小、快、便宜。<br><br>
+🤔 如果让你当老师，你会把「犹豫」也教给学生吗？
+</div>
+<div class="foot">AI替我说 · 2026-11-28 · 原理参考辛顿等人 2015 年论文与 DistilBERT 论文公开资料</div>
+</div>
+<script>
+var items=[{n:"🚗 宝马",z:7},{n:"🚛 垃圾车",z:2.5},{n:"🚲 自行车",z:0.5},{n:"🥕 胡萝卜",z:-2}];
+function render(){
+  var T=parseFloat(document.getElementById("temp").value);
+  document.getElementById("tval").textContent="T = "+T;
+  var ex=items.map(function(o){return Math.exp(o.z/T);});
+  var sum=ex.reduce(function(a,b){return a+b;},0);
+  var html="";
+  items.forEach(function(o,i){
+    var p=ex[i]/sum*100;
+    html+='<div class="bar-row'+(i===0?' top':'')+'"><div class="lab"><span>'+o.n+'</span><span class="pct">'+p.toFixed(1)+'%</span></div><div class="bar"><i style="width:'+p.toFixed(1)+'%"></i></div></div>';
+  });
+  document.getElementById("bars").innerHTML=html;
+}
+document.getElementById("temp").addEventListener("input",render);
+render();
+document.getElementById("btnA").addEventListener("click",function(){
+  document.getElementById("btnA").classList.add("on");
+  document.getElementById("btnB").classList.remove("on");
+  document.getElementById("resA").classList.add("show");
+  document.getElementById("resB").classList.remove("show");
+});
+document.getElementById("btnB").addEventListener("click",function(){
+  document.getElementById("btnB").classList.add("on");
+  document.getElementById("btnA").classList.remove("on");
+  document.getElementById("resB").classList.add("show");
+  document.getElementById("resA").classList.remove("show");
+});
+</script>
+</body>
+</html>

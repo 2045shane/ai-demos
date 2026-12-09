@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>词语地图实验室 · 词向量</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;background:#F0FDFA;color:#134E4A;line-height:1.6;}
+  .wrap{max-width:720px;margin:0 auto;padding:28px 20px 48px;}
+  .tag{display:inline-block;background:#0D9488;color:#fff;font-size:14px;font-weight:700;padding:6px 14px;border-radius:999px;}
+  h1{font-size:30px;line-height:1.3;margin:14px 0 8px;}
+  h1 .hl{background:#0D9488;color:#fff;padding:0 8px;border-radius:8px;}
+  .def{background:#fff;border:2px solid #5EEAD4;border-radius:16px;padding:16px 18px;font-size:17px;font-weight:700;margin:14px 0 6px;}
+  .meta{font-size:13px;color:#475569;}
+  .card{background:#fff;border:2px solid #CCFBF1;border-radius:18px;padding:20px;margin-top:22px;}
+  .card h2{font-size:21px;margin-bottom:6px;}
+  .card p{font-size:15px;color:#475569;}
+  .card p b{color:#134E4A;}
+  .note{font-size:13px;color:#94A3B8;margin-top:8px;}
+  canvas{display:block;width:100%;border-radius:12px;margin:14px 0 8px;background:#F0FDFA;border:2px solid #CCFBF1;}
+  .btns{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;}
+  button{border:2px solid #0D9488;background:#fff;color:#0F766E;font-size:15px;font-weight:700;padding:9px 18px;border-radius:999px;cursor:pointer;}
+  button.on{background:#0D9488;color:#fff;}
+  button.big{background:#0D9488;color:#fff;font-size:16px;padding:11px 26px;}
+  .formula{margin-top:14px;background:#F0FDFA;border:2px solid #CCFBF1;border-radius:14px;padding:16px;text-align:center;font-size:22px;font-weight:900;}
+  .formula .q{color:#94A3B8;}
+  .vec{margin-top:12px;}
+  .vec .row{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14px;}
+  .vec .lab{flex:0 0 76px;font-weight:700;text-align:right;}
+  .vec .bar{flex:1;height:16px;background:#CCFBF1;border-radius:999px;overflow:hidden;}
+  .vec .bar i{display:block;height:100%;background:#0D9488;border-radius:999px;}
+  .vec .bar i.hot{background:#2DD4BF;}
+  .vec .num{flex:0 0 40px;font-weight:700;color:#0F766E;}
+  .result{margin-top:14px;display:none;background:#134E4A;color:#CCFBF1;border-radius:14px;padding:16px 18px;font-size:16px;line-height:1.6;}
+  .result b{color:#2DD4BF;font-size:19px;}
+  .result.show{display:block;}
+  .neighbors{margin-top:12px;}
+  .neighbors .row{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:15px;}
+  .neighbors .lab{flex:0 0 64px;font-weight:700;text-align:right;}
+  .neighbors .bar{flex:1;height:16px;background:#CCFBF1;border-radius:999px;overflow:hidden;}
+  .neighbors .bar i{display:block;height:100%;background:#0D9488;border-radius:999px;}
+  .neighbors .num{flex:0 0 44px;font-weight:700;color:#0F766E;}
+  .quiz{margin-top:14px;display:flex;flex-direction:column;gap:12px;}
+  .q{border:2px solid #CCFBF1;border-radius:14px;padding:14px 16px;}
+  .q .t{font-size:16px;font-weight:700;}
+  .q .a{display:none;font-size:15px;margin-top:8px;color:#475569;}
+  .q .a b{color:#0F766E;}
+  .q.open .a{display:block;}
+  .q .pick{margin-top:10px;display:flex;gap:10px;}
+  .end{background:#134E4A;color:#CCFBF1;border-radius:18px;padding:20px;margin-top:22px;}
+  .end h2{color:#fff;font-size:21px;margin-bottom:8px;}
+  .end p{font-size:15px;}
+  .foot{margin-top:18px;font-size:13px;color:#94A3B8;text-align:center;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="tag">AI替我说 · 互动小实验 🧪</span>
+  <h1>词语地图实验室：<span class="hl">给词语算算术</span></h1>
+  <div class="def">词向量就是把每个词语变成一串数字：意思越像的词，在数字地图上离得越近，方向还能做加减法。</div>
+  <div class="meta">作者：AI替我说 · 2026-12-07</div>
+
+  <div class="card">
+    <h2>🔬 实验一 · 词语算术：国王 − 男人 + 女人 = ?</h2>
+    <p>下面是教学用的<b>示意小表格</b>：每个词只用 3 个数字表示（王室度 / 男性度 / 女性度）。真实模型里，一个词要用几百到几千个数字，维度也没有直观名字。先选一道题，再点「算一算」。</p>
+    <div class="btns">
+      <button id="anaA" class="on">👑 王室题</button>
+      <button id="anaB">🏛️ 首都题</button>
+    </div>
+    <div class="formula" id="formula">国王 − 男人 + 女人 = <span class="q">？</span></div>
+    <div class="vec" id="vecs"></div>
+    <div class="btns"><button class="big" id="calcBtn">🧮 算一算</button></div>
+    <div class="result" id="result"></div>
+    <p class="note">👉 算出来不是"正好等于"，是"离它最近"——真实模型里也一样，是找最近的词，不是精确相等。</p>
+  </div>
+
+  <div class="card">
+    <h2>🗺️ 实验二 · 点一点，看看谁和谁是邻居</h2>
+    <p>这是一张<b>示意</b>的词语地图：意思越像的词，点离得越近。点任意一个词，看看它最近的三个邻居是谁。</p>
+    <canvas id="map" width="640" height="360"></canvas>
+    <div class="neighbors" id="neighbors"><p style="text-align:center;">👆 点图上的一个词试试</p></div>
+    <p class="note">👉 猫和狗是邻居，猫和汽车隔得很远——这就是"意思越像，住得越近"。相似度数字为示意。</p>
+  </div>
+
+  <div class="card">
+    <h2>🧠 实验三 · 三道判断题</h2>
+    <p>点「对 / 错」，看看你记住没有。</p>
+    <div class="quiz">
+      <div class="q">
+        <div class="t">1. 词向量就是 AI 给每个词发的"坐标"，意思近的住得近。</div>
+        <div class="pick"><button data-a="right">✅ 对</button><button data-a="wrong">❌ 错</button></div>
+        <div class="a"><b>对。</b>这就是词向量的定义：每个词一串数字，意思越像，在数字空间里离得越近。</div>
+      </div>
+      <div class="q">
+        <div class="t">2. 老办法里，"苹果"（水果）和"苹果"（公司）共用一个坐标。</div>
+        <div class="pick"><button data-a="right">✅ 对</button><button data-a="wrong">❌ 错</button></div>
+        <div class="a"><b>对。</b>静态词向量一个词只有一个向量，分不清一词多义；后来按上下文给坐标的办法才分得开。</div>
+      </div>
+      <div class="q">
+        <div class="t">3. 国王 − 男人 + 女人算出来的向量，正好等于"女王"的向量。</div>
+        <div class="pick"><button data-a="wrong">❌ 错</button><button data-a="right">✅ 对</button></div>
+        <div class="a"><b>错。</b>算出来的向量只是离"女王"最近，不是正好等于——真实模型里也是找最近的词。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="end">
+    <h2>📌 一句话总结</h2>
+    <p>词语在 AI 眼里是数字，不是字：意思越近住得越近，地图上的方向还能做加减法。但地图是数据画出来的，数据有偏，地图就歪，别把它当成真理。</p>
+    <p style="margin-top:10px;">🤔 如果让你给词语画地图，"奶茶"会住在谁隔壁？</p>
+  </div>
+  <div class="foot">AI替我说 · 2026-12-07 · 原理参考大模型公开资料，演示数字为示意</div>
+</div>
+
+<script>
+// ---- 实验一：词语算术 ----
+var ANALOGIES = {
+  A: {dims:["王室度","男性度","女性度"],
+      words:{a:["国王",[0.9,0.9,0.1]], b:["男人",[0.1,0.9,0.1]], c:["女人",[0.1,0.1,0.9]]},
+      ans:["女王",[0.9,0.1,0.9]], formula:"国王 − 男人 + 女人"},
+  B: {dims:["首都度","法国度","中国度"],
+      words:{a:["巴黎",[0.9,0.9,0.1]], b:["法国",[0.1,0.9,0.1]], c:["中国",[0.1,0.1,0.9]]},
+      ans:["北京",[0.9,0.1,0.9]], formula:"巴黎 − 法国 + 中国"}
+};
+var cur = "A";
+function barRow(lab, v, hot){
+  return '<div class="row"><div class="lab">'+lab+'</div><div class="bar"><i class="'+(hot?'hot':'')+'" style="width:'+Math.round(v*100)+'%"></i></div><div class="num">'+v.toFixed(1)+'</div></div>';
+}
+function renderAnalogy(){
+  var an = ANALOGIES[cur];
+  document.getElementById("formula").innerHTML = an.formula + ' = <span class="q">？</span>';
+  var html = "";
+  ["a","b","c"].forEach(function(k){
+    var w = an.words[k];
+    html += '<div style="margin-top:10px;font-weight:700;">'+w[0]+' 的 3 个数字（示意）</div>';
+    an.dims.forEach(function(d,i){ html += barRow(d, w[1][i], false); });
+  });
+  document.getElementById("vecs").innerHTML = html;
+  document.getElementById("result").className = "result";
+  document.getElementById("anaA").className = cur==="A" ? "on" : "";
+  document.getElementById("anaB").className = cur==="B" ? "on" : "";
+}
+document.getElementById("anaA").onclick = function(){ cur="A"; renderAnalogy(); };
+document.getElementById("anaB").onclick = function(){ cur="B"; renderAnalogy(); };
+document.getElementById("calcBtn").onclick = function(){
+  var an = ANALOGIES[cur];
+  var a=an.words.a[1], b=an.words.b[1], c=an.words.c[1];
+  var r = [a[0]-b[0]+c[0], a[1]-b[1]+c[1], a[2]-b[2]+c[2]];
+  var html = '<div style="font-weight:700;">算出来是 ('+r.map(function(x){return x.toFixed(1);}).join(", ")+')</div>';
+  an.dims.forEach(function(d,i){ html += barRow(d, r[i], true); });
+  html += '<div style="margin-top:12px;">离它最近的词是：<b>'+an.ans[0]+'</b> '+(cur==="A"?"👑":"🏛️")+'<br>不是正好等于，是"最近"——这正是 2013 年那篇论文里写下的例子。</div>';
+  var res = document.getElementById("result");
+  res.innerHTML = html; res.className = "result show";
+};
+renderAnalogy();
+
+// ---- 实验二：词语地图 ----
+var WORDS = [
+  {n:"猫", x:150, y:90,  nb:[["狗",0.91],["老虎",0.78],["书",0.32]]},
+  {n:"狗", x:235, y:125, nb:[["猫",0.91],["老虎",0.75],["汽车",0.28]]},
+  {n:"老虎", x:110, y:185, nb:[["猫",0.78],["狗",0.75],["汽车",0.30]]},
+  {n:"汽车", x:480, y:90,  nb:[["飞机",0.82],["电脑",0.41],["狗",0.28]]},
+  {n:"飞机", x:545, y:170, nb:[["汽车",0.82],["电脑",0.38],["书",0.30]]},
+  {n:"苹果", x:300, y:250, nb:[["香蕉",0.88],["奶茶",0.45],["猫",0.22]]},
+  {n:"香蕉", x:385, y:285, nb:[["苹果",0.88],["奶茶",0.42],["咖啡",0.35]]},
+  {n:"奶茶", x:485, y:275, nb:[["咖啡",0.86],["苹果",0.45],["香蕉",0.42]]},
+  {n:"咖啡", x:555, y:240, nb:[["奶茶",0.86],["香蕉",0.35],["书",0.33]]},
+  {n:"书", x:320, y:120,  nb:[["电脑",0.68],["飞机",0.30],["咖啡",0.33]]},
+  {n:"电脑", x:420, y:165, nb:[["书",0.68],["汽车",0.41],["飞机",0.38]]}
+];
+var selected = null;
+var mc = document.getElementById("map"), mctx = mc.getContext("2d");
+function drawMap(){
+  mctx.clearRect(0,0,mc.width,mc.height);
+  // 邻居连线
+  if(selected){
+    var s = WORDS[selected];
+    s.nb.forEach(function(nb){
+      var t = WORDS.find(function(w){return w.n===nb[0];});
+      if(!t) return;
+      mctx.strokeStyle = "rgba(13,148,136,0.45)";
+      mctx.lineWidth = 2;
+      mctx.beginPath(); mctx.moveTo(s.x,s.y); mctx.lineTo(t.x,t.y); mctx.stroke();
+    });
+  }
+  WORDS.forEach(function(w,i){
+    var isSel = (i===selected);
+    mctx.beginPath(); mctx.arc(w.x, w.y, isSel?16:11, 0, Math.PI*2);
+    mctx.fillStyle = isSel ? "#0D9488" : "#2DD4BF"; mctx.fill();
+    if(isSel){ mctx.strokeStyle="#134E4A"; mctx.lineWidth=3; mctx.stroke(); }
+    mctx.fillStyle = "#134E4A"; mctx.font = "bold 17px sans-serif"; mctx.textAlign = "center";
+    mctx.fillText(w.n, w.x, w.y+34);
+  });
+}
+function showNeighbors(i){
+  selected = i;
+  var w = WORDS[i];
+  var html = '<div style="font-weight:700;">「'+w.n+'」最近的邻居（相似度为示意）：</div>';
+  w.nb.forEach(function(nb){
+    html += '<div class="row"><div class="lab">'+nb[0]+'</div><div class="bar"><i style="width:'+Math.round(nb[1]*100)+'%"></i></div><div class="num">'+nb[1].toFixed(2)+'</div></div>';
+  });
+  document.getElementById("neighbors").innerHTML = html;
+  drawMap();
+}
+mc.addEventListener("click", function(e){
+  var r = mc.getBoundingClientRect();
+  var x = (e.clientX - r.left) * (mc.width / r.width);
+  var y = (e.clientY - r.top) * (mc.height / r.height);
+  var best = -1, bestD = 1e9;
+  WORDS.forEach(function(w,i){
+    var d = Math.hypot(w.x-x, w.y-y);
+    if(d < bestD){ bestD = d; best = i; }
+  });
+  if(bestD < 40) showNeighbors(best);
+});
+drawMap();
+
+// ---- 实验三：判断题 ----
+document.querySelectorAll(".q").forEach(function(box){
+  box.querySelectorAll(".pick button").forEach(function(btn){
+    btn.onclick = function(){
+      box.classList.add("open");
+      box.querySelectorAll(".pick button").forEach(function(b){ b.className = ""; });
+      btn.className = btn.getAttribute("data-a")==="right" ? "on" : "";
+      if(btn.getAttribute("data-a")==="wrong"){ btn.style.borderColor="#DC2626"; btn.style.color="#DC2626"; }
+    };
+  });
+});
+</script>
+</body>
+</html>

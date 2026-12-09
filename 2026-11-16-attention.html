@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>注意力可视化：AI 读句子时，眼睛在看谁？| AI替我说</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;background:#FBF3E4;color:#2B1A1A;line-height:1.6;}
+.wrap{max-width:860px;margin:0 auto;padding:32px 20px 64px;}
+header{background:linear-gradient(165deg,#6E1423,#8E2A33 55%,#4A0E18);color:#FBF3E4;border-radius:24px;padding:36px 32px;}
+header h1{font-size:30px;line-height:1.35;font-weight:900;}
+header h1 .hl{background:#C9A24B;color:#2B1A1A;border-radius:10px;padding:0 10px;}
+.def{margin-top:18px;font-size:17px;line-height:1.75;color:#F7E8C9;}
+.meta{margin-top:16px;font-size:14px;color:#D9AFA9;}
+.card{background:#fff;border-radius:24px;padding:28px 28px;margin-top:24px;box-shadow:0 8px 24px rgba(110,20,35,.08);}
+.card h2{font-size:22px;font-weight:900;color:#8E2A33;margin-bottom:6px;}
+.card .hint{font-size:15px;color:#8A6D5C;margin-bottom:18px;}
+.words{display:flex;flex-wrap:wrap;gap:10px;}
+.word{font-size:20px;font-weight:900;padding:10px 18px;border-radius:14px;border:2px solid rgba(142,42,51,.35);background:#FBF3E4;cursor:pointer;transition:all .15s;}
+.word:hover{border-color:#8E2A33;}
+.word.active{background:#8E2A33;color:#fff;border-color:#8E2A33;}
+.bars{display:flex;flex-direction:column;gap:12px;margin-top:20px;}
+.bar-row{display:flex;align-items:center;gap:12px;}
+.bar-row .w{flex:0 0 84px;font-size:16px;font-weight:900;text-align:right;}
+.bar-track{flex:1;height:26px;background:rgba(142,42,51,.10);border-radius:999px;overflow:hidden;}
+.bar-fill{height:100%;background:#8E2A33;border-radius:999px;transition:width .4s;}
+.bar-fill.top{background:#C9A24B;}
+.bar-row .p{flex:0 0 56px;font-size:16px;font-weight:900;color:#8E2A33;}
+.explain{margin-top:18px;font-size:16px;background:#FBF3E4;border-radius:14px;padding:16px 18px;}
+.explain b{color:#8E2A33;}
+.slider-row{margin-top:22px;}
+.slider-row label{font-size:16px;font-weight:900;}
+.slider-row input[type=range]{width:100%;accent-color:#8E2A33;margin-top:8px;}
+.slider-labels{display:flex;justify-content:space-between;font-size:14px;color:#8A6D5C;}
+.note{font-size:13px;color:#8A6D5C;margin-top:14px;}
+.quiz-q{margin-top:18px;font-size:17px;font-weight:900;}
+.quiz-opts{display:flex;flex-direction:column;gap:10px;margin-top:10px;}
+.quiz-opt{font-size:16px;text-align:left;padding:12px 16px;border-radius:12px;border:2px solid rgba(142,42,51,.3);background:#FBF3E4;cursor:pointer;font-family:inherit;}
+.quiz-opt:hover{border-color:#8E2A33;}
+.quiz-opt.right{background:#2E7D32;color:#fff;border-color:#2E7D32;}
+.quiz-opt.wrong{background:#B3261E;color:#fff;border-color:#B3261E;}
+.quiz-opt:disabled{cursor:default;opacity:.85;}
+.quiz-a{margin-top:10px;font-size:15px;color:#8E2A33;font-weight:700;display:none;}
+.steps{display:flex;flex-direction:column;gap:12px;margin-top:8px;}
+.step{display:flex;gap:14px;align-items:flex-start;}
+.step .n{flex:0 0 34px;height:34px;border-radius:50%;background:#8E2A33;color:#fff;font-size:17px;font-weight:900;display:flex;align-items:center;justify-content:center;}
+.step p{font-size:16px;padding-top:4px;}
+.step p b{color:#8E2A33;}
+footer{margin-top:32px;font-size:15px;color:#8A6D5C;text-align:center;line-height:1.9;}
+footer .q{font-size:17px;font-weight:900;color:#6E1423;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>AI 读句子时，眼睛在看谁？<span class="hl">注意力</span>可视化</h1>
+<p class="def">注意力机制是让 AI 理解句子的办法：每个词贴上 Q、K、V 三张标签，互相打分、归一成权重、加权混合，算出谁和谁关系近。</p>
+<p class="meta">作者：AI替我说 · 2026-11-16 · 原理参考 Vaswani 等 2017 年论文《Attention Is All You Need》</p>
+</header>
+
+<div class="card">
+<h2>👆 点一个词，看它都在注意谁</h2>
+<p class="hint">句子：小猫 追着 毛线球 跑，因为 它 很 调皮 —— 点任意一个词，下面的条形就是它对其他词的注意力（示意权重）。</p>
+<div class="words" id="words"></div>
+<div class="bars" id="bars"></div>
+<p class="explain" id="explain"></p>
+<div class="slider-row">
+<label for="focus">🎚️ 注意力集中度：<span id="focusVal">适中</span></label>
+<input type="range" id="focus" min="0" max="100" value="50">
+<div class="slider-labels"><span>← 发散：雨露均沾</span><span>聚焦：只看最重要那个 →</span></div>
+</div>
+<p class="note">* 权重为人工示意，帮助理解「打分 → 归一 → 加权混合」的原理，不是真实模型的数值；真实权重由训练学出来。</p>
+</div>
+
+<div class="card">
+<h2>🧮 它是这么算出来的：3 步</h2>
+<div class="steps">
+<div class="step"><div class="n">1</div><p><b>贴标签：</b>每个词贴上 Q（我在找什么）、K（我是什么）、V（我的实际意思）三张标签。</p></div>
+<div class="step"><div class="n">2</div><p><b>打分归一：</b>Q 和 K 配对打分，分越高关系越近；softmax 把分数变成权重，加起来等于 1。</p></div>
+<div class="step"><div class="n">3</div><p><b>加权混合：</b>按权重把各词的 V 加权合起来，每个词就「吸收」了它该注意的内容。</p></div>
+</div>
+<p class="note">公式：Attention(Q, K, V) = softmax(QKᵀ/√dₖ) · V —— 来自 2017 年论文。原论文用 8 个注意力头，同时从 8 个角度看关系。</p>
+</div>
+
+<div class="card">
+<h2>🧠 考考你：3 道小测验</h2>
+<div id="quiz"></div>
+</div>
+
+<footer>
+<p>📌 知识总结：注意力 = 每个词都知道该看谁一眼——打分、归一、加权混合，句子里的关系就这么算出来了。</p>
+<p class="q">🤔 如果让你给一句话里的词排「注意力」，你觉得哪个词最重要？</p>
+<p>作者：AI替我说 · 2026-11-16</p>
+</footer>
+</div>
+
+<script>
+const WORDS = ["小猫","追着","毛线球","跑","因为","它","很","调皮"];
+// 示意权重：每行加起来 = 100
+const BASE = {
+"小猫":    {"它":30,"追着":25,"毛线球":20,"跑":12,"调皮":8,"因为":3,"很":2},
+"追着":    {"小猫":35,"毛线球":30,"跑":15,"它":10,"调皮":6,"因为":2,"很":2},
+"毛线球":  {"追着":40,"小猫":25,"跑":15,"它":10,"调皮":5,"因为":3,"很":2},
+"跑":      {"追着":30,"小猫":25,"毛线球":20,"它":12,"调皮":8,"因为":3,"很":2},
+"因为":    {"它":35,"调皮":30,"小猫":12,"跑":10,"追着":6,"毛线球":5,"很":2},
+"它":      {"小猫":62,"毛线球":15,"追着":8,"跑":6,"调皮":5,"因为":2,"很":2},
+"很":      {"调皮":55,"它":20,"小猫":10,"跑":6,"追着":4,"毛线球":3,"因为":2},
+"调皮":    {"它":45,"小猫":25,"很":15,"跑":8,"毛线球":4,"追着":2,"因为":1},
+};
+const EXPLAIN = {
+"小猫":"「小猫」是句子的主角，它最注意「它」（30%）和「追着」（25%）——因为后面那个「它」指的就是它。",
+"追着":"「追着」最注意「小猫」（35%）和「毛线球」（30%）——谁在追、追什么，动作的两个主角它都盯着。",
+"毛线球":"「毛线球」最注意「追着」（40%）——被追的东西，和「追」这个动作绑得最紧。",
+"跑":"「跑」最注意「追着」（30%）和「小猫」（25%）——跑是追的动作，归属当然是小猫。",
+"因为":"「因为」最注意「它」（35%）和「调皮」（30%）——原因从句里，代词和原因本身最重要。",
+"它":"「它」最注意「小猫」！这就是注意力在做的事：算出代词指的是谁。剩下的分给毛线球等其他词。",
+"很":"「很」最注意「调皮」（55%）——程度副词当然最关心它修饰的那个词。",
+"调皮":"「调皮」最注意「它」（45%）——调皮是谁的属性？是「它」，也就是小猫。",
+};
+let current = "它";
+let focus = 50; // 0 发散 ~ 100 聚焦
+
+function adjustedWeights(w){
+  // 用 temperature 思路调整：focus 越高分布越尖锐
+  const t = 2.2 - (focus/100)*1.9; // focus=0 -> t=2.2 平坦；focus=100 -> t=0.3 尖锐
+  const entries = Object.entries(BASE[w]).map(([k,v])=>[k, Math.pow(v, 1/t)]);
+  const sum = entries.reduce((s,[,v])=>s+v,0);
+  return entries.map(([k,v])=>[k, Math.round(v/sum*100)]).sort((a,b)=>b[1]-a[1]);
+}
+
+function renderWords(){
+  const el = document.getElementById("words");
+  el.innerHTML = "";
+  WORDS.forEach(w=>{
+    const b = document.createElement("button");
+    b.className = "word" + (w===current ? " active" : "");
+    b.textContent = w;
+    b.onclick = ()=>{ current = w; render(); };
+    el.appendChild(b);
+  });
+}
+function renderBars(){
+  const el = document.getElementById("bars");
+  el.innerHTML = "";
+  const ws = adjustedWeights(current);
+  ws.forEach(([k,v],i)=>{
+    const row = document.createElement("div");
+    row.className = "bar-row";
+    row.innerHTML = `<div class="w">${k}</div><div class="bar-track"><div class="bar-fill${i===0?" top":""}" style="width:${Math.max(v,2)}%"></div></div><div class="p">${v}%</div>`;
+    el.appendChild(row);
+  });
+  document.getElementById("explain").innerHTML = "💡 " + EXPLAIN[current];
+}
+function render(){
+  renderWords(); renderBars();
+  const label = focus<34 ? "发散" : focus<67 ? "适中" : "聚焦";
+  document.getElementById("focusVal").textContent = label;
+}
+document.getElementById("focus").addEventListener("input", e=>{
+  focus = +e.target.value; renderBars();
+  const label = focus<34 ? "发散" : focus<67 ? "适中" : "聚焦";
+  document.getElementById("focusVal").textContent = label;
+});
+
+const QUIZ = [
+{q:"注意力机制最早是为了解决什么问题？", opts:["翻译长句时开头的意思传到结尾就丢了","让 AI 算得更快","让模型变得更小"], a:0,
+ why:"2014 年 Bahdanau 等人提出注意力，就是为了解决翻译时把整句压成一个向量、长句丢意思的问题。"},
+{q:"Q、K、V 三张标签里，哪个是「实际内容」？", opts:["Q 查询","K 标签","V 内容"], a:2,
+ why:"Q 是在找什么，K 是标签，V 才是要被加权混合的实际内容。"},
+{q:"注意力权重经过 softmax 之后，有什么特点？", opts:["加起来等于 1","都是整数","只有一个是 1"], a:0,
+ why:"softmax 把打分归一化成概率分布，所有权重加起来等于 1，所以叫「加权」混合。"},
+];
+const quizEl = document.getElementById("quiz");
+QUIZ.forEach((item,qi)=>{
+  const box = document.createElement("div");
+  box.innerHTML = `<p class="quiz-q">${qi+1}. ${item.q}</p>`;
+  const opts = document.createElement("div");
+  opts.className = "quiz-opts";
+  const ans = document.createElement("p");
+  ans.className = "quiz-a";
+  ans.textContent = "✅ " + item.why;
+  item.opts.forEach((o,oi)=>{
+    const btn = document.createElement("button");
+    btn.className = "quiz-opt";
+    btn.textContent = o;
+    btn.onclick = ()=>{
+      [...opts.children].forEach(b=>b.disabled = true);
+      btn.classList.add(oi===item.a ? "right" : "wrong");
+      if(oi!==item.a) opts.children[item.a].classList.add("right");
+      ans.style.display = "block";
+    };
+    opts.appendChild(btn);
+  });
+  box.appendChild(opts); box.appendChild(ans);
+  quizEl.appendChild(box);
+});
+render();
+</script>
+</body>
+</html>

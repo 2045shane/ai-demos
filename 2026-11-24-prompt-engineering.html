@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>提示词实验室 · AI替我说</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;background:#F8F5EE;color:#1C1917;line-height:1.6;}
+.wrap{max-width:760px;margin:0 auto;padding:36px 22px 64px;}
+.tag{display:inline-block;background:rgba(194,65,12,.08);border:2px solid rgba(194,65,12,.55);color:#9A3412;font-size:15px;font-weight:700;padding:6px 16px;border-radius:999px;}
+h1{font-size:34px;line-height:1.3;font-weight:900;margin-top:18px;letter-spacing:1px;}
+h1.hl{background:#C2410C;color:#F8F5EE;padding:0 10px;border-radius:10px;}
+.def{margin-top:18px;font-size:19px;line-height:1.75;background:#FFFFFF;border:2px solid #E7E5E4;border-left:8px solid #C2410C;border-radius:14px;padding:18px 20px;}
+.meta{margin-top:14px;font-size:14px;color:#78716C;}
+.sec{margin-top:36px;}
+.sec h2{font-size:24px;font-weight:900;}
+.sec.hint{font-size:16px;color:#78716C;margin-top:6px;}
+.tasks{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;}
+.taskbtn{flex:1;min-width:140px;background:#FFFFFF;border:2px solid #E7E5E4;border-radius:14px;padding:14px 10px;font-size:17px;font-weight:800;cursor:pointer;color:#1C1917;}
+.taskbtn.on{border-color:#C2410C;background:#FFF7ED;color:#9A3412;}
+.switches{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.sw{background:#FFFFFF;border:2px solid #E7E5E4;border-radius:14px;padding:16px;cursor:pointer;text-align:left;}
+.sw.on{border-color:#C2410C;background:#FFF7ED;}
+.sw.t{font-size:18px;font-weight:800;}
+.sw.d{font-size:14px;color:#78716C;margin-top:4px;line-height:1.5;}
+.sw.st{float:right;font-size:15px;font-weight:800;color:#A8A29E;}
+.sw.on.st{color:#C2410C;}
+.preview{margin-top:18px;background:#1C1917;color:#F8F5EE;border-radius:16px;padding:20px 22px;}
+.preview.lab{font-size:14px;color:#FB923C;font-weight:800;letter-spacing:1px;}
+.preview pre{white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:17px;line-height:1.75;margin-top:8px;}
+.meter{margin-top:18px;background:#FFFFFF;border:2px solid #E7E5E4;border-radius:16px;padding:18px 20px;}
+.meter.row{display:flex;justify-content:space-between;font-size:17px;font-weight:800;}
+.meter.val{color:#C2410C;font-size:22px;}
+.bar{height:16px;background:#E7E5E4;border-radius:999px;margin-top:10px;overflow:hidden;}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#EA580C,#C2410C);border-radius:999px;transition:width.4s;}
+.meter.note{font-size:13px;color:#78716C;margin-top:8px;}
+.quiz{margin-top:14px;background:#FFFFFF;border:2px solid #E7E5E4;border-radius:16px;padding:20px;}
+.quiz.q{font-size:18px;font-weight:800;line-height:1.6;}
+.quiz.opts{margin-top:14px;display:flex;flex-direction:column;gap:10px;}
+.opt{border:2px solid #E7E5E4;border-radius:12px;padding:14px 16px;font-size:16px;cursor:pointer;background:#F8F5EE;text-align:left;line-height:1.6;}
+.opt:hover{border-color:#C2410C;}
+.opt.right{border-color:#15803D;background:#F0FDF4;}
+.opt.wrong{border-color:#B91C1C;background:#FEF2F2;}
+.opt:disabled{cursor:default;}
+.fb{margin-top:12px;font-size:16px;line-height:1.6;display:none;}
+.fb.show{display:block;}
+.end{margin-top:36px;background:#C2410C;color:#F8F5EE;border-radius:16px;padding:22px;}
+.end.t{font-size:20px;font-weight:900;}
+.end.d{font-size:16px;line-height:1.75;margin-top:8px;}
+.foot{margin-top:28px;font-size:13px;color:#A8A29E;text-align:center;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<span class="tag">✍️ AI替我说 · 提示词工程</span>
+<h1>提示词<span class="hl">实验室</span>：<br>四个开关，看看提示词怎么变厉害</h1>
+<div class="def">提示词工程，就是用文字给 AI 写说明书：角色、例子、格式、步骤写得越清楚，AI 猜下一个字就越准，答案越能一次用。</div>
+<div class="meta">作者：AI替我说 · 2026-11-24 · 结论来自 GPT-3 论文与大模型官方提示词指南</div>
+
+<div class="sec">
+<h2>🧪 第一步：选一个任务</h2>
+<div class="tasks">
+<button class="taskbtn on" data-task="0">📝 写请假条</button>
+<button class="taskbtn" data-task="1">📰 给文章起标题</button>
+<button class="taskbtn" data-task="2">🍲 定一周晚餐</button>
+</div>
+<div class="hint">下面四个开关，一个一个拨开，看提示词怎么越变越具体。</div>
+<div class="switches" id="switches"></div>
+<div class="preview">
+<div class="lab">📋 你现在的提示词</div>
+<pre id="promptOut"></pre>
+</div>
+<div class="meter">
+<div class="row"><span>🎯 回答靠谱度</span><span class="val" id="meterVal">35%</span></div>
+<div class="bar"><i id="meterBar" style="width:35%"></i></div>
+<div class="note">示意刻度：每多一个开关，提示词就清楚一分；不是实测分数。满分 95%，剩下的 5% 靠你自己检查答案。</div>
+</div>
+</div>
+
+<div class="sec">
+<h2>✅ 第二步：测 3 道题，哪个提示词更好？</h2>
+<div class="hint">点一个选项，马上告诉你为什么。</div>
+<div id="quizBox"></div>
+</div>
+
+<div class="end">
+<div class="t">📌 一句话总结</div>
+<div class="d">提示词 = 给 AI 写说明书。角色、例子、格式、步骤，四个开关都拨开，答案最可能一次能用。但说明书再清楚，也补不了 AI 没有的知识——新知识要翻书（RAG）或练口音（微调）。</div>
+</div>
+<p class="foot">🤔 你最想让 AI 帮你做的第一件事是什么？</p>
+</div>
+<script>
+var TASKS=[
+{name:"写请假条",base:"帮我写个请假条",
+parts:["🎭 给角色：你是一位公司 HR","🧩 给例子：参考这个格式写：","📋 定格式：100 字以内，正式语气，先写事由再写时间","🪜 拆步骤：先确认请假天数和事由，再写正文，最后检查格式"]},
+{name:"给文章起标题",base:"帮我的文章起个标题",
+parts:["🎭 给角色：你是一位新媒体主编","🧩 给例子：参考这些标题风格：","📋 定格式：不超过 15 个字，带一个数字","🪜 拆步骤：先提炼文章核心观点，再列 3 个备选，最后挑一个"]},
+{name:"定一周晚餐",base:"帮我定一周晚餐",
+parts:["🎭 给角色：你是一位家庭营养师","🧩 给例子：参考这份搭配：周一蒸鱼 + 青菜","📋 定格式：用表格列出，每天一行，注明主菜和做法","🪜 拆步骤：先问家里几口人、有无忌口，再按天排菜"]}
+];
+var QUIZ=[
+{q:"1️⃣ 写请假条，哪个提示词更好？",
+a:"A：帮我写个请假条",b:"B：你是公司 HR，帮我写一封 100 字内的正式请假条，事由是回家探亲",
+right:"b",why:"✅ 选 B：给了角色（HR）、格式（100 字内、正式）、事由（探亲），AI 不用猜，一次就能用。"},
+{q:"2️⃣ 让 AI 总结文章，哪个提示词更好？",
+a:"A：总结一下这篇文章",b:"B：用 3 条要点总结这篇文章，每条不超过 20 字，先给结论",
+right:"b",why:"✅ 选 B：定了格式（3 条要点、每条 20 字内）和顺序（先给结论），答案结构清楚。"},
+{q:"3️⃣ 让 AI 教做菜，哪个提示词更好？",
+a:"A：教我做红烧肉",b:"B：教我做红烧肉，分 5 步写，每步写清火候和时间，适合新手",
+right:"b",why:"✅ 选 B：拆了步骤（5 步）、定了细节（火候和时间）、说了受众（新手），照着做不容易翻车。"}
+];
+var cur=0, on=[false,false,false,false];
+var swBox=document.getElementById("switches");
+function renderSwitches(){
+swBox.innerHTML="";
+TASKS[cur].parts.forEach(function(p,i){
+var d=document.createElement("div");
+d.className="sw"+(on[i]?" on":"");
+d.innerHTML='<span class="st">'+(on[i]?"● 已拨开":"○ 未拨")+'</span><div class="t">'+p.split("：")[0]+'</div><div class="d">'+p.split("：")[1]+'</div>';
+d.onclick=function(){on[i]=!on[i];render();};
+swBox.appendChild(d);
+});
+}
+function render(){
+renderSwitches();
+var lines=[TASKS[cur].base];
+TASKS[cur].parts.forEach(function(p,i){if(on[i])lines.push(p);});
+document.getElementById("promptOut").textContent=lines.join("\n");
+var n=on.filter(Boolean).length, v=35+n*15;
+document.getElementById("meterVal").textContent=v+"%";
+document.getElementById("meterBar").style.width=v+"%";
+}
+document.querySelectorAll(".taskbtn").forEach(function(b){
+b.onclick=function(){
+document.querySelectorAll(".taskbtn").forEach(function(x){x.classList.remove("on");});
+b.classList.add("on"); cur=+b.dataset.task; on=[false,false,false,false]; render();
+};
+});
+var qb=document.getElementById("quizBox");
+QUIZ.forEach(function(item,idx){
+var d=document.createElement("div");
+d.className="quiz";
+d.innerHTML='<div class="q">'+item.q+'</div><div class="opts"><button class="opt" data-k="a">'+item.a+'</button><button class="opt" data-k="b">'+item.b+'</button></div><div class="fb"></div>';
+d.querySelectorAll(".opt").forEach(function(btn){
+btn.onclick=function(){
+d.querySelectorAll(".opt").forEach(function(x){x.disabled=true;});
+if(btn.dataset.k===item.right){btn.classList.add("right");}
+else{btn.classList.add("wrong");d.querySelector('[data-k="'+item.right+'"]').classList.add("right");}
+var fb=d.querySelector(".fb"); fb.textContent=item.why; fb.classList.add("show");
+};
+});
+qb.appendChild(d);
+});
+render();
+</script>
+</body>
+</html>

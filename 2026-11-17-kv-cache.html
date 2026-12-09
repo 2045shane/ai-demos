@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KV 缓存：AI 的草稿本有多厚？| AI替我说</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;background:#FFF6EC;color:#1E2A28;line-height:1.6;}
+.wrap{max-width:860px;margin:0 auto;padding:32px 20px 64px;}
+header{background:linear-gradient(165deg,#0B4A44,#0F6B5C 55%,#072E2A);color:#FFF6EC;border-radius:24px;padding:36px 32px;}
+header h1{font-size:30px;line-height:1.35;font-weight:900;}
+header h1 .hl{background:#FF6B4A;color:#fff;border-radius:10px;padding:0 10px;}
+.def{margin-top:18px;font-size:17px;line-height:1.75;color:#FFF6EC;}
+.meta{margin-top:16px;font-size:14px;color:#B9D6CE;}
+.card{background:#fff;border-radius:24px;padding:28px 28px;margin-top:24px;box-shadow:0 8px 24px rgba(11,74,68,.08);}
+.card h2{font-size:22px;font-weight:900;color:#0F6B5C;margin-bottom:6px;}
+.card .hint{font-size:15px;color:#5E716C;margin-bottom:18px;}
+.slider-row{margin-top:22px;}
+.slider-row label{font-size:16px;font-weight:900;}
+.slider-row input[type=range]{width:100%;accent-color:#0F6B5C;margin-top:8px;}
+.slider-labels{display:flex;justify-content:space-between;font-size:14px;color:#5E716C;}
+.seg{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;}
+.seg button{font-size:16px;font-weight:900;font-family:inherit;padding:12px 18px;border-radius:999px;border:2px solid rgba(15,107,92,.4);background:#FFF6EC;color:#0F6B5C;cursor:pointer;}
+.seg button.active{background:#0F6B5C;color:#fff;border-color:#0F6B5C;}
+.big-num{margin-top:20px;font-size:44px;font-weight:900;color:#0B4A44;text-align:center;}
+.big-num span{color:#FF6B4A;}
+.big-sub{text-align:center;font-size:15px;color:#5E716C;margin-top:4px;}
+.bars{display:flex;flex-direction:column;gap:12px;margin-top:20px;}
+.bar-row{display:flex;align-items:center;gap:12px;}
+.bar-row .w{flex:0 0 96px;font-size:15px;font-weight:900;text-align:right;}
+.bar-track{flex:1;height:26px;background:rgba(15,107,92,.10);border-radius:999px;overflow:hidden;}
+.bar-fill{height:100%;background:#0F6B5C;border-radius:999px;transition:width .4s;}
+.bar-fill.coral{background:#FF6B4A;}
+.bar-row .p{flex:0 0 74px;font-size:15px;font-weight:900;color:#0F6B5C;}
+.note{font-size:13px;color:#5E716C;margin-top:14px;}
+.explain{margin-top:18px;font-size:16px;background:#FFF6EC;border-radius:14px;padding:16px 18px;}
+.explain b{color:#0F6B5C;}
+.quiz-q{margin-top:18px;font-size:17px;font-weight:900;}
+.quiz-opts{display:flex;flex-direction:column;gap:10px;margin-top:10px;}
+.quiz-opt{font-size:16px;text-align:left;padding:12px 16px;border-radius:12px;border:2px solid rgba(15,107,92,.3);background:#FFF6EC;cursor:pointer;font-family:inherit;color:#1E2A28;}
+.quiz-opt:hover{border-color:#0F6B5C;}
+.quiz-opt.right{background:#2E7D32;color:#fff;border-color:#2E7D32;}
+.quiz-opt.wrong{background:#B3261E;color:#fff;border-color:#B3261E;}
+.quiz-opt:disabled{cursor:default;opacity:.85;}
+.quiz-a{margin-top:10px;font-size:15px;color:#0F6B5C;font-weight:700;display:none;}
+footer{margin-top:32px;font-size:15px;color:#5E716C;text-align:center;line-height:1.9;}
+footer .q{font-size:17px;font-weight:900;color:#0B4A44;}
+footer .q span{color:#FF6B4A;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>KV 缓存：AI 的<span class="hl">草稿本</span>有多厚？</h1>
+<p class="def">KV 缓存是大模型写字时的草稿本：每个词算好的 K、V 先存起来，新词只算自己那份，不用把旧词全重算一遍。</p>
+<p class="meta">作者：AI替我说 · 2026-11-17 · 内存数字以 Llama 2 7B / Llama 3 8B（公开资料）为例，换算为示意</p>
+</header>
+
+<div class="card">
+<h2>🧮 玩一玩：你的对话，草稿本有多厚？</h2>
+<p class="hint">拖滑块，看看对话变长时，KV 缓存占多少内存。数字按「每词多少 KB」换算，是示意。</p>
+<div class="seg" id="modelSeg">
+<button class="active" data-kb="512" data-w="14" data-name="Llama 2 7B">Llama 2 7B · 每词 512KB</button>
+<button data-kb="128" data-w="16" data-name="Llama 3 8B">Llama 3 8B · 每词 128KB</button>
+</div>
+<div class="slider-row">
+<label>对话长度：<span id="tokLabel">4096</span> 个词（token）</label>
+<input type="range" id="tokSlider" min="100" max="8192" step="100" value="4096">
+<div class="slider-labels"><span>100 词</span><span>8192 词</span></div>
+</div>
+<div class="big-num">缓存 ≈ <span id="memOut">2.0 GB</span></div>
+<div class="big-sub" id="memSub">4096 个词 × 512KB/词（Llama 2 7B，示意）</div>
+<div class="bars">
+<div class="bar-row"><div class="w">KV 缓存</div><div class="bar-track"><div class="bar-fill coral" id="barCache" style="width:14%"></div></div><div class="p" id="barCacheP">2.0 GB</div></div>
+<div class="bar-row"><div class="w">模型权重</div><div class="bar-track"><div class="bar-fill" id="barWeight" style="width:100%"></div></div><div class="p" id="barWeightP">约 14 GB</div></div>
+</div>
+<p class="explain" id="memExplain">对话越长，草稿本越厚。聊到足够长时，<b>缓存可能比模型本身还占地方</b>——这就是长对话变贵、变慢的原因之一。</p>
+</div>
+
+<div class="card">
+<h2>⚖️ 开关对比：有缓存，到底省多少活？</h2>
+<p class="hint">假设已经写了 n 个词。没缓存时，每写一个新词，前面所有词都要重算一遍，累计的活按平方涨；有缓存只算新词。数字为按公式的示意换算。</p>
+<div class="slider-row">
+<label>已经写了：<span id="nLabel">100</span> 个词</label>
+<input type="range" id="nSlider" min="10" max="500" step="10" value="100">
+<div class="slider-labels"><span>10 词</span><span>500 词</span></div>
+</div>
+<div class="big-num">没缓存 ≈ 多算 <span id="multOut">50 倍</span></div>
+<div class="bars">
+<div class="bar-row"><div class="w">有缓存</div><div class="bar-track"><div class="bar-fill" id="barWith" style="width:2%"></div></div><div class="p" id="barWithP">100 份</div></div>
+<div class="bar-row"><div class="w">没缓存</div><div class="bar-track"><div class="bar-fill coral" id="barWithout" style="width:100%"></div></div><div class="p" id="barWithoutP">5050 份</div></div>
+</div>
+<p class="explain">写得越长，差距越大：<b>有缓存的活只随词数线性涨，没缓存的按平方涨</b>。这就是为什么没有 KV 缓存，大模型根本没法流畅写长文。</p>
+</div>
+
+<div class="card">
+<h2>📝 3 道小测验：你真的懂了吗？</h2>
+<div class="quiz-q">1️⃣ KV 缓存里存的是什么？</div>
+<div class="quiz-opts" data-answer="0">
+<button class="quiz-opt">K 和 V：每个词的标签和内容</button>
+<button class="quiz-opt">Q 和 K：查询和标签</button>
+<button class="quiz-opt">只有 Q：新词的查询</button>
+<button class="quiz-opt">整个模型的参数</button>
+</div>
+<div class="quiz-a">✅ 答对了！K 是标签、V 是内容，算过一次就存起来反复用。</div>
+
+<div class="quiz-q">2️⃣ 为什么 Q 不用存进缓存？</div>
+<div class="quiz-opts" data-answer="0">
+<button class="quiz-opt">每个词的 Q 只用一次，用完就丢</button>
+<button class="quiz-opt">Q 占的内存太大了</button>
+<button class="quiz-opt">Q 在每一步都会变</button>
+<button class="quiz-opt">Q 没有 K、V 重要</button>
+</div>
+<div class="quiz-a">✅ 答对了！Q 是「新词在找什么」，只服务当前这一步，所以叫 KV 缓存，不叫 QKV 缓存。</div>
+
+<div class="quiz-q">3️⃣ KV 缓存是不是越大越好？</div>
+<div class="quiz-opts" data-answer="0">
+<button class="quiz-opt">不是，缓存越大占内存越多，装不下会满</button>
+<button class="quiz-opt">是，缓存越大 AI 越聪明</button>
+<button class="quiz-opt">没区别，缓存不占内存</button>
+<button class="quiz-opt">是，缓存越大回答越准</button>
+</div>
+<div class="quiz-a">✅ 答对了！缓存是拿内存换速度：答案内容不变，但对话越长内存账单越厚，所以才有 GQA、量化、分页这些省内存的办法。</div>
+</div>
+
+<footer>
+<p class="q">📌 一句话记住：KV 缓存 = 用内存换速度的草稿本。</p>
+<p>🤔 你有没有遇到过，聊着聊着 AI 变慢，或者提示上下文满了？下次遇到，你就知道是草稿本满了。</p>
+<p>作者：AI替我说 · 2026-11-17</p>
+</footer>
+</div>
+<script>
+function fmtMB(mb){
+  if(mb>=1024) return (mb/1024).toFixed(1)+" GB";
+  return Math.round(mb)+" MB";
+}
+let kbPerToken=512, weightGB=14, modelName="Llama 2 7B";
+const tokSlider=document.getElementById("tokSlider");
+const tokLabel=document.getElementById("tokLabel");
+function updateMem(){
+  const n=parseInt(tokSlider.value,10);
+  tokLabel.textContent=n;
+  const mb=n*kbPerToken/1024;
+  document.getElementById("memOut").textContent=fmtMB(mb);
+  document.getElementById("memSub").textContent=n+" 个词 × "+kbPerToken+"KB/词（"+modelName+"，示意）";
+  const cacheGB=mb/1024;
+  const maxV=Math.max(cacheGB,weightGB);
+  document.getElementById("barCache").style.width=Math.max(2,cacheGB/maxV*100)+"%";
+  document.getElementById("barWeight").style.width=Math.max(2,weightGB/maxV*100)+"%";
+  document.getElementById("barCacheP").textContent=fmtMB(mb);
+  document.getElementById("barWeightP").textContent="约 "+weightGB+" GB";
+  document.getElementById("memExplain").innerHTML = cacheGB>weightGB
+    ? "看，缓存已经 <b>超过模型权重本身</b>了！长上下文里，草稿本比模型还占地方，服务器能同时陪聊的人数就被它卡住了。"
+    : "对话越长，草稿本越厚。聊到足够长时，<b>缓存可能比模型本身还占地方</b>——这就是长对话变贵、变慢的原因之一。";
+}
+document.getElementById("modelSeg").addEventListener("click",function(e){
+  if(e.target.tagName!=="BUTTON") return;
+  document.querySelectorAll("#modelSeg button").forEach(b=>b.classList.remove("active"));
+  e.target.classList.add("active");
+  kbPerToken=parseInt(e.target.dataset.kb,10);
+  weightGB=parseInt(e.target.dataset.w,10);
+  modelName=e.target.dataset.name;
+  updateMem();
+});
+tokSlider.addEventListener("input",updateMem);
+updateMem();
+
+const nSlider=document.getElementById("nSlider");
+const nLabel=document.getElementById("nLabel");
+function updateCmp(){
+  const n=parseInt(nSlider.value,10);
+  nLabel.textContent=n;
+  const withCache=n;
+  const withoutCache=n*(n+1)/2;
+  const mult=(n+1)/2;
+  document.getElementById("multOut").textContent=Math.round(mult)+" 倍";
+  document.getElementById("barWithP").textContent=withCache+" 份";
+  document.getElementById("barWithoutP").textContent=withoutCache.toLocaleString()+" 份";
+  document.getElementById("barWith").style.width=Math.max(2,withCache/withoutCache*100)+"%";
+  document.getElementById("barWithout").style.width="100%";
+}
+nSlider.addEventListener("input",updateCmp);
+updateCmp();
+
+document.querySelectorAll(".quiz-opts").forEach(function(group){
+  const ans=parseInt(group.dataset.answer,10);
+  const opts=group.querySelectorAll(".quiz-opt");
+  const tip=group.nextElementSibling;
+  opts.forEach(function(btn,idx){
+    btn.addEventListener("click",function(){
+      opts.forEach(o=>o.disabled=true);
+      if(idx===ans){ btn.classList.add("right"); tip.style.display="block"; }
+      else { btn.classList.add("wrong"); opts[ans].classList.add("right"); tip.style.display="block"; }
+    });
+  });
+});
+</script>
+</body>
+</html>

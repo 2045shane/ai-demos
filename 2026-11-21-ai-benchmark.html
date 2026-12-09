@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 跑分：分数越高就越厉害？ | AI替我说</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;background:#FFF7F9;color:#262626;line-height:1.6;}
+.wrap{max-width:720px;margin:0 auto;padding:28px 20px 48px;}
+.badge{display:inline-block;background:#D81B60;color:#FFF7F9;font-size:13px;font-weight:700;padding:5px 14px;border-radius:999px;letter-spacing:1px;}
+h1{font-size:30px;line-height:1.3;font-weight:900;margin:16px 0 12px;}
+h1 .hl{background:#D81B60;color:#FFF7F9;padding:0 8px;border-radius:8px;}
+.def{font-size:17px;line-height:1.75;background:#FCE4EC;border:2px solid #F06292;border-radius:16px;padding:18px 20px;}
+.def b{color:#AD1457;}
+.meta{margin-top:12px;font-size:14px;color:#6B6B6B;}
+section{background:#fff;border:1px solid #FCE4EC;border-radius:18px;padding:22px 20px;margin-top:22px;box-shadow:0 4px 16px rgba(106,27,77,.06);}
+h2{font-size:21px;font-weight:900;margin-bottom:6px;}
+h2 .n{display:inline-block;background:#6A1B4D;color:#F06292;border-radius:10px;padding:1px 10px;margin-right:6px;font-size:18px;}
+.desc{font-size:15px;color:#6B6B6B;margin-bottom:16px;}
+.slider-row{margin-top:16px;}
+.slider-row label{display:flex;justify-content:space-between;font-size:15px;font-weight:700;margin-bottom:8px;}
+input[type=range]{width:100%;accent-color:#D81B60;height:28px;cursor:pointer;}
+.score-big{margin-top:14px;background:#6A1B4D;border-radius:16px;padding:18px 20px;color:#FFF7F9;display:flex;align-items:center;gap:18px;}
+.score-big .n{font-size:52px;font-weight:900;line-height:1;color:#F06292;white-space:nowrap;}
+.score-big .t{font-size:15px;line-height:1.5;font-weight:700;color:#FCE4EC;}
+.bar{height:18px;border-radius:999px;background:#F5F5F5;border:1px solid #E0E0E0;margin-top:14px;overflow:hidden;}
+.bar .fill{height:100%;background:#D81B60;border-radius:999px;transition:width .2s;}
+.quiz-q{font-size:17px;font-weight:900;margin:18px 0 10px;}
+.quiz-q:first-of-type{margin-top:4px;}
+.opt{display:block;width:100%;text-align:left;background:#F9FAFB;border:2px solid #E5E7EB;border-radius:12px;padding:12px 16px;font-size:15px;font-weight:700;margin-top:8px;cursor:pointer;font-family:inherit;color:#262626;}
+.opt:hover{border-color:#D81B60;}
+.opt.correct{background:#FDF2F8;border-color:#D81B60;color:#6A1B4D;}
+.opt.wrong{background:#FEF2F2;border-color:#F87171;color:#991B1B;}
+.opt:disabled{cursor:default;opacity:.85;}
+.feedback{font-size:14px;margin-top:8px;display:none;font-weight:700;}
+.feedback.show{display:block;}
+.score{margin-top:18px;border-radius:14px;padding:16px 18px;font-size:16px;font-weight:900;background:#FCE4EC;border:2px solid #F06292;display:none;}
+.score.show{display:block;}
+.note{font-size:13px;color:#6B6B6B;margin-top:10px;}
+.end{margin-top:22px;background:#6A1B4D;color:#FFF7F9;border-radius:18px;padding:22px 20px;}
+.end h2{color:#F06292;}
+.end p{font-size:16px;line-height:1.75;margin-top:8px;}
+.end p b{color:#F06292;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<span class="badge">🧪 AI替我说 · 每天一个 AI 知识点</span>
+<h1>AI 考 90 分，就<span class="hl">更厉害</span>？📊</h1>
+<div class="def">基准测试就是给 AI 出的标准考卷：同一套题、同一套判分。分数高不一定真厉害——考题可能泄露，分数可能到顶，考卷可能测不出真本事。</div>
+<div class="meta">作者：AI替我说 · 2026-11-21 · 分数演示为示意</div>
+
+<section>
+<h2><span class="n">1</span>拖滑块：提前看过考题，分数能涨多少？</h2>
+<p class="desc">假设一个模型凭真本事能考 62 分（示意）。拖动滑块，看看它「提前见过」的考题越多，分数会变成多少——这就是「泄题」能带来的水分。</p>
+<div class="slider-row">
+<label><span>提前见过的考题比例</span><span id="leakVal">0%</span></label>
+<input type="range" id="leak" min="0" max="100" value="0" step="5">
+</div>
+<div class="bar"><div class="fill" id="scoreBar" style="width:62%;"></div></div>
+<div class="score-big"><span class="n" id="scoreNum">62 分</span><span class="t" id="scoreText">凭真本事：62 分（示意）。见过的题越多，背答案就能拿的分越多。</span></div>
+<p class="note">示意演示：分数 = 62 + 见过比例 × 0.35（满分 100）。真实情况里，泄题的影响因考卷而异；GSM1k 研究里，换一套同难度新题，有的模型真掉了 8 分。</p>
+</section>
+
+<section>
+<h2><span class="n">2</span>3 道题：测测你会不会读跑分表</h2>
+<p class="desc">每题选一个答案，选完马上告诉你对不对。</p>
+<div class="quiz-q">Q1 · 想给 AI 挑个写代码的助手，该看哪张考卷？</div>
+<button class="opt" data-q="1" data-a="0">A · MMLU 知识选择题</button>
+<button class="opt" data-q="1" data-a="1">B · HumanEval / SWE-bench 这类编程考卷</button>
+<button class="opt" data-q="1" data-a="0">C · 随便看哪个都行，分数高就是强</button>
+<div class="feedback" id="fb1"></div>
+
+<div class="quiz-q">Q2 · 两个模型 MMLU 差 1 分（91 vs 90），能说明谁更强吗？</div>
+<button class="opt" data-q="2" data-a="0">A · 能，1 分也是分</button>
+<button class="opt" data-q="2" data-a="1">B · 不能，基本是噪音</button>
+<button class="opt" data-q="2" data-a="0">C · 分数越高越好，不用想太多</button>
+<div class="feedback" id="fb2"></div>
+
+<div class="quiz-q">Q3 · 一套新出的同难度数学题，有的模型掉了 8 分，最可能说明什么？</div>
+<button class="opt" data-q="3" data-a="0">A · 模型突然变笨了</button>
+<button class="opt" data-q="3" data-a="1">B · 旧考题可能被它提前见过，分数里有水分</button>
+<button class="opt" data-q="3" data-a="0">C · 新题肯定比旧题难得多</button>
+<div class="feedback" id="fb3"></div>
+
+<div class="score" id="quizScore"></div>
+</section>
+
+<section>
+<h2><span class="n">3</span>三张考卷，记住一张表</h2>
+<p class="desc">下次在新闻里看到跑分，先问一句：这是哪张卷子？</p>
+<div style="font-size:16px;line-height:1.9;font-weight:700;">
+📚 <b style="color:#AD1457;">MMLU</b>：15908 道选择题，57 个科目——考知识<br>
+💻 <b style="color:#AD1457;">HumanEval</b>：164 道手写编程题，跑测试定对错——考写代码<br>
+🔧 <b style="color:#AD1457;">SWE-bench</b>：2294 个真实 GitHub 工单——考修真 bug<br>
+⏱️ <b style="color:#AD1457;">METR 时间视野</b>：能独立干多久的活，约每 3.6 个月翻一倍——考真本事的新方向
+</div>
+<p class="note">数字来源：Hendrycks 等人 2020 年 MMLU 论文、Chen 等人 2021 年 HumanEval 论文、Jimenez 等人 2023 年 SWE-bench 论文、METR 2026 年 11 月能力测量更新；GSM1k、MMLU-Redux 数据为公开研究结果。</p>
+</section>
+
+<div class="end">
+<h2>一句话记住 📌</h2>
+<p>跑分是<b>「考试」</b>，不是「上班」：先看考什么，再看饱和没，最后<b>自己上手试</b>——分数只是参考，真本事用出来才知道。</p>
+<p>🤔 你挑 AI 工具时，会先看跑分，还是先自己上手试试？</p>
+</div>
+</div>
+<script>
+var leak = document.getElementById('leak');
+var leakVal = document.getElementById('leakVal');
+var scoreNum = document.getElementById('scoreNum');
+var scoreText = document.getElementById('scoreText');
+var scoreBar = document.getElementById('scoreBar');
+function updateScore(){
+  var v = parseInt(leak.value, 10);
+  var s = Math.round(62 + v * 0.35);
+  if (s > 100) s = 100;
+  leakVal.textContent = v + '%';
+  scoreNum.textContent = s + ' 分';
+  scoreBar.style.width = s + '%';
+  if (v === 0) { scoreText.textContent = '凭真本事：62 分（示意）。见过的题越多，背答案就能拿的分越多。'; }
+  else if (v < 50) { scoreText.textContent = '见过 ' + v + '% 的题，分数涨到 ' + s + ' 分——涨的这部分，是背答案拿的，不是真本事（示意）。'; }
+  else { scoreText.textContent = '见过 ' + v + '% 的题，分数涨到 ' + s + ' 分——看起来很强，其实一半是「开卷考试」的功劳（示意）。'; }
+}
+leak.addEventListener('input', updateScore);
+updateScore();
+
+var answers = {1:1, 2:1, 3:1};
+var explains = {
+  1:'答对了 ✅ 写代码就看编程考卷：HumanEval 考写函数，SWE-bench 考修真实工单；MMLU 是知识选择题，对不上写代码的活。',
+  2:'答对了 ✅ 顶尖模型在 MMLU 上都聚在 90 分上下，1 分差距基本是噪音；而且约 6.5% 的题答案本身就有问题。',
+  3:'答对了 ✅ 同难度新题一换就掉分，最可能的解释是旧题见过、背过答案。GSM1k 研究里有的模型真掉了 8 分。'
+};
+var wrongs = {
+  1:'不对哦 🙅 写代码要看编程考卷：HumanEval 考写函数，SWE-bench 考修真实工单；MMLU 是知识选择题，对不上写代码的活。',
+  2:'不对哦 🙅 顶尖模型在 MMLU 上都聚在 90 分上下，1 分差距基本是噪音；而且约 6.5% 的题答案本身就有问题。',
+  3:'不对哦 🙅 同难度新题一换就掉分，最可能的解释是旧题见过、背过答案。GSM1k 研究里有的模型真掉了 8 分。'
+};
+var done = {};
+var correctCount = 0;
+document.querySelectorAll('.opt').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var q = parseInt(btn.getAttribute('data-q'), 10);
+    if (done[q]) return;
+    done[q] = true;
+    var ok = parseInt(btn.getAttribute('data-a'), 10) === 1;
+    document.querySelectorAll('.opt[data-q="' + q + '"]').forEach(function(b){
+      b.disabled = true;
+      if (parseInt(b.getAttribute('data-a'), 10) === 1) b.classList.add('correct');
+    });
+    if (!ok) btn.classList.add('wrong');
+    if (ok) correctCount++;
+    var fb = document.getElementById('fb' + q);
+    fb.textContent = ok ? explains[q] : wrongs[q];
+    fb.classList.add('show');
+    if (Object.keys(done).length === 3) {
+      var sc = document.getElementById('quizScore');
+      sc.textContent = correctCount === 3 ? '🎉 3 题全对！你已经会读跑分表了：先看考什么，再看饱和没，最后自己上手试。' : '你答对了 ' + correctCount + ' / 3 题。记住三步：先看考什么，再看饱和没，最后自己上手试。';
+      sc.classList.add('show');
+    }
+  });
+});
+</script>
+</body>
+</html>

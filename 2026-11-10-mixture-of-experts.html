@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>混合专家 MoE：路由器怎么给每个词派专家</title>
+<style>
+:root{--bg:#FBF5FD;--card:#fff;--pale:#F5E6FA;--mn:#8E24AA;--light:#D7A6E6;--deep:#3D0A4A;--sub:#7D6585;--acc:#0F766E;--accp:#CCFBF1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--deep);font-family:-apple-system,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;line-height:1.6}
+main{max-width:760px;margin:0 auto;padding:24px 18px 48px}
+h1{font-size:28px;margin:8px 0 4px}
+.meta{color:var(--sub);font-size:14px;margin-bottom:16px}
+.def{background:var(--mn);color:#fff;border-radius:16px;padding:16px 18px;font-size:17px}
+.def b{color:var(--accp)}
+section{background:var(--card);border:2px solid var(--light);border-radius:16px;padding:16px 18px;margin-top:18px}
+h2{font-size:20px;margin:0 0 10px;color:var(--mn)}
+.tokens{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.tok{border:2px solid var(--light);background:var(--pale);color:var(--deep);border-radius:10px;padding:6px 12px;font-size:17px;cursor:pointer}
+.tok.on{background:var(--mn);border-color:var(--mn);color:#fff}
+.row{display:flex;align-items:center;gap:10px;margin:6px 0}
+.row .nm{width:58px;font-size:14px;color:var(--sub);font-weight:700}
+.row .bar{flex:1;height:22px;background:var(--pale);border-radius:8px;overflow:hidden}
+.row .fill{height:100%;background:var(--light);transition:width .3s}
+.row.pick .nm{color:var(--acc)}
+.row.pick .fill{background:var(--acc)}
+.row .tag{width:64px;font-size:13px;color:var(--acc);font-weight:700}
+label{font-weight:700}
+input[type=range]{width:100%;accent-color:var(--mn)}
+.stat{background:var(--accp);color:var(--acc);border-radius:12px;padding:10px 14px;font-weight:700;margin-top:10px}
+.models{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.m{background:var(--pale);border-radius:12px;padding:12px}
+.m .big{font-size:26px;font-weight:800;color:var(--mn)}
+.track{height:14px;background:var(--light);border-radius:7px;margin-top:6px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--acc)}
+.note{color:var(--sub);font-size:13px;margin-top:8px}
+ul{padding-left:20px;margin:6px 0}
+footer{color:var(--sub);font-size:13px;margin-top:24px}
+</style>
+</head>
+<body>
+<main>
+<h1>🧩 混合专家 MoE：每个词只请几位专家</h1>
+<div class="meta">作者：AI替我说 · 2026-11-10</div>
+<div class="def"><b>混合专家（MoE）</b>是一种大模型结构：把网络拆成许多专家，由路由器为每个 token 只挑几个来算，总参数大、每次计算量小。</div>
+
+<section>
+<h2>① 选一个词，看路由器派给谁</h2>
+<div class="tokens" id="tokens"></div>
+<div id="bars"></div>
+<label for="k">每个词选几个专家：<span id="kv">2</span> / 8</label>
+<input type="range" id="k" min="1" max="8" value="2">
+<div class="stat" id="stat"></div>
+<div class="note">打分是示意（按词生成的固定演示分数），不是真实模型的输出。真实模型每一层都会重新打分。</div>
+</section>
+
+<section>
+<h2>② 公开模型：总参数 vs 每个 token 动用</h2>
+<div class="models">
+<div class="m"><div>Mixtral 8x7B</div><div class="big">129 亿 / 467 亿</div><div class="track"><i style="width:27.6%"></i></div><div class="note">8 个专家选 2 个，约 27.6%</div></div>
+<div class="m"><div>DeepSeek-V3</div><div class="big">370 亿 / 6710 亿</div><div class="track"><i style="width:5.5%"></i></div><div class="note">256 个专家选 8 个 + 1 个共享专家，约 5.5%</div></div>
+</div>
+<div class="note">数字来自 Mistral AI 官方发布与 DeepSeek-V3 技术报告；百分比为简单相除。</div>
+</section>
+
+<section>
+<h2>③ 三个容易误会的点</h2>
+<ul>
+<li>“专家”不按话题分工：Mixtral 论文没看到明显的话题规律，更像按语法、符号分工。</li>
+<li>省的是计算，不是内存：全部专家都要装进内存。</li>
+<li>稀疏模型和普通稠密模型的参数量含义不同，不能直接比大小。</li>
+</ul>
+</section>
+
+<footer>来源：Mistral AI《Mixtral of experts》（2023）与论文 arXiv:2401.04088；DeepSeek-AI《DeepSeek-V3 Technical Report》arXiv:2412.19437；Hugging Face 博客《Mixture of Experts Explained》。本页由 AI 辅助制作，纯本地运行，不联网。</footer>
+</main>
+<script>
+const words=["小猫","坐在","窗台","上","def","self","(",")","2026","="];
+let cur=0;
+const tokEl=document.getElementById('tokens'),barsEl=document.getElementById('bars'),kEl=document.getElementById('k');
+function scores(w){let h=0;for(const c of w)h=(h*131+c.codePointAt(0))>>>0;const s=[];for(let i=0;i<8;i++){h=(h*1103515245+12345)>>>0;s.push(0.05+((h>>>8)%1000)/1000*0.9)}return s}
+function render(){
+  tokEl.innerHTML='';words.forEach((w,i)=>{const b=document.createElement('button');b.className='tok'+(i===cur?' on':'');b.textContent=w;b.onclick=()=>{cur=i;render()};tokEl.appendChild(b)});
+  const k=+kEl.value;document.getElementById('kv').textContent=k;
+  const s=scores(words[cur]);const order=s.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]).slice(0,k).map(x=>x[1]);
+  barsEl.innerHTML='';s.forEach((v,i)=>{const p=order.includes(i);barsEl.insertAdjacentHTML('beforeend',`<div class="row${p?' pick':''}"><span class="nm">专家${i+1}</span><span class="bar"><span class="fill" style="display:block;width:${(v*100).toFixed(0)}%"></span></span><span class="tag">${p?'✓ 选中':''}</span></div>`)});
+  document.getElementById('stat').textContent=`「${words[cur]}」这一层动用了 ${k} / 8 个专家，即专家部分的 ${(k/8*100).toFixed(1)}%。k=8 时所有专家都要算，省下的计算量就没了。`;
+}
+kEl.oninput=render;render();
+</script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>预训练：AI 是怎么读书学会语言的？· AI替我说</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;background:#F5F3FF;color:#4C1D95;min-height:100vh;}
+.wrap{max-width:720px;margin:0 auto;padding:36px 20px 60px;}
+.badge{display:inline-block;background:#EDE9FE;border:2px solid #7C3AED;color:#5B21B6;font-size:14px;font-weight:700;padding:6px 16px;border-radius:999px;}
+h1{font-size:32px;line-height:1.35;font-weight:900;margin-top:16px;}
+h1 .hl{background:#7C3AED;color:#F5F3FF;padding:0 10px;border-radius:8px;display:inline-block;transform:rotate(-1deg);}
+.def{margin-top:18px;font-size:17px;line-height:1.8;background:#fff;border:2px solid #DDD6FE;border-radius:16px;padding:18px 20px;}
+.def b{color:#7C3AED;}
+.meta{margin-top:12px;font-size:13px;color:#9CA3AF;}
+.card{background:#fff;border:2px solid #DDD6FE;border-radius:20px;padding:22px;margin-top:22px;}
+.card h2{font-size:20px;}
+.card .hint{font-size:14px;color:#6B7280;margin-top:6px;line-height:1.6;}
+.q{margin-top:18px;}
+.q .sent{font-size:22px;font-weight:900;}
+.q .sent .blank{background:#7C3AED;color:#F5F3FF;border-radius:8px;padding:0 12px;}
+.opts{display:flex;flex-direction:column;gap:10px;margin-top:14px;}
+.opt{border:2px solid #DDD6FE;background:#F5F3FF;border-radius:12px;padding:12px 16px;font-size:17px;font-weight:700;text-align:left;cursor:pointer;color:#4C1D95;}
+.opt:hover{border-color:#7C3AED;}
+.opt:disabled{cursor:default;opacity:.85;}
+.opt.right{border-color:#7C3AED;background:#EDE9FE;}
+.opt.wrong{border-color:#E5E7EB;background:#F9FAFB;color:#9CA3AF;}
+.result{display:none;margin-top:14px;font-size:15px;line-height:1.7;background:#EDE9FE;border-radius:12px;padding:14px 16px;}
+.result.show{display:block;}
+.result .bar{height:10px;background:#fff;border-radius:999px;margin-top:8px;overflow:hidden;}
+.result .fill{height:100%;background:#7C3AED;border-radius:999px;}
+.score{margin-top:22px;text-align:center;font-size:18px;font-weight:900;}
+.score b{color:#7C3AED;font-size:26px;}
+.slider-box{margin-top:22px;}
+.slider-box label{font-size:16px;font-weight:800;}
+input[type=range]{width:100%;margin-top:12px;accent-color:#7C3AED;}
+.readout{display:flex;justify-content:space-between;margin-top:10px;font-size:15px;font-weight:700;}
+.readout .big{font-size:22px;color:#7C3AED;}
+.note{font-size:13px;color:#9CA3AF;margin-top:14px;line-height:1.7;}
+.end{margin-top:26px;font-size:16px;line-height:1.8;background:#4C1D95;color:#F5F3FF;border-radius:16px;padding:20px;}
+.end b{color:#C4B5FD;}
+footer{margin-top:26px;text-align:center;font-size:13px;color:#9CA3AF;line-height:1.8;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="badge">📚 AI替我说 · 预训练 Pretraining</span>
+  <h1>AI 没上学，<span class="hl">怎么会聊天？</span></h1>
+  <p class="def"><b>预训练是大模型上岗前的「通识课」：用海量文字做猜下一个词的填空题，练出语言规律与常识。</b>下面 3 道题，你来当出题人，看看模型会怎么猜。</p>
+  <p class="meta">作者：AI替我说 · 2026-11-26 · 网页内概率为示意，非实测数据</p>
+
+  <div class="card">
+    <h2>✍️ 第 1 题</h2>
+    <p class="hint">模型只看前面的词，猜下一个词最可能是什么。</p>
+    <div class="q">
+      <div class="sent">今天天气真 <span class="blank">___</span></div>
+      <div class="opts" data-answer="0">
+        <button class="opt" onclick="pick(this,0,62)">好</button>
+        <button class="opt" onclick="pick(this,1,62)">糟</button>
+        <button class="opt" onclick="pick(this,2,62)">桌子</button>
+      </div>
+      <div class="result"><span class="rtext"></span><div class="bar"><div class="fill" style="width:62%"></div></div><div style="margin-top:6px;font-size:13px;color:#6B7280;">模型给「好」的示意概率约 62% —— 读过的文字里，「天气真好」最常见。</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>✍️ 第 2 题</h2>
+    <p class="hint">常识也在「读」里：有些搭配出现过几百万次，有些一次也没有。</p>
+    <div class="q">
+      <div class="sent">小猫在院子里 <span class="blank">___</span></div>
+      <div class="opts" data-answer="0">
+        <button class="opt" onclick="pick(this,0,71)">晒太阳</button>
+        <button class="opt" onclick="pick(this,1,71)">做数学题</button>
+        <button class="opt" onclick="pick(this,2,71)">开汽车</button>
+      </div>
+      <div class="result"><span class="rtext"></span><div class="bar"><div class="fill" style="width:71%"></div></div><div style="margin-top:6px;font-size:13px;color:#6B7280;">模型给「晒太阳」的示意概率约 71% —— 猫晒太阳是高频搭配，做数学题几乎没出现过。</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>✍️ 第 3 题</h2>
+    <p class="hint">猜错就调参数：训练就是把几万亿次这样的「猜」重复做。</p>
+    <div class="q">
+      <div class="sent">要想身体好，就要多 <span class="blank">___</span></div>
+      <div class="opts" data-answer="0">
+        <button class="opt" onclick="pick(this,0,68)">运动</button>
+        <button class="opt" onclick="pick(this,1,68)">熬夜</button>
+        <button class="opt" onclick="pick(this,2,68)">吃辣条</button>
+      </div>
+      <div class="result"><span class="rtext"></span><div class="bar"><div class="fill" style="width:68%"></div></div><div style="margin-top:6px;font-size:13px;color:#6B7280;">模型给「运动」的示意概率约 68% —— 健康类文字里，「多运动」是最常见的接法。</div></div>
+    </div>
+  </div>
+
+  <div class="score" id="score">已答 0 / 3 题 · 答对 0 题</div>
+
+  <div class="card slider-box">
+    <h2>📏 拖一拖：读书量滑块</h2>
+    <p class="hint">Chinchilla 论文的发现：模型规模翻倍，读书量也要翻倍。读得越多，猜得越准吗？（示意）</p>
+    <input type="range" min="0" max="100" value="0" oninput="slide(this.value)">
+    <div class="readout"><span>读书量：<span id="tokens">100 亿词</span></span><span>猜对率（示意）：<span class="big" id="acc">31%</span></span></div>
+    <p class="note">示意刻度：100 亿词 → 31%，1000 亿词 → 52%，3000 亿词（GPT-3 的量）→ 66%，1.4 万亿词（Chinchilla 的量）→ 84%。真实模型的提升曲线由论文实测数据决定，这里只画趋势，不代表实测值。</p>
+  </div>
+
+  <div class="end">🤔 <b>想一想：</b>如果让你给 AI 挑「教材」，你会先喂它读什么——百科、小说，还是聊天记录？预训练读什么，模型就像什么；但光会「续写」还不够，会聊天还要靠微调、RLHF、DPO 接力。</div>
+
+  <footer>作者：AI替我说 · 2026-11-26<br>原理参考 Hoffmann 等人 2022 年 Chinchilla 论文 arXiv:2203.15556 · 网页内数值为示意</footer>
+</div>
+<script>
+let answered = 0, correct = 0;
+function pick(btn, idx, prob){
+  const q = btn.closest('.q');
+  if(q.dataset.done) return;
+  q.dataset.done = '1';
+  const opts = q.querySelectorAll('.opt');
+  const answer = 0;
+  opts.forEach((o,i)=>{
+    o.disabled = true;
+    if(i === answer) o.classList.add('right');
+    else if(o === btn) o.classList.add('wrong');
+  });
+  const res = q.querySelector('.result');
+  const ok = (btn === opts[answer]);
+  res.querySelector('.rtext').textContent = ok
+    ? '✅ 答对了！你和模型选了一样的词。'
+    : '💡 模型最可能选第一个选项 —— 它不是在「想」，是在按读过的文字算概率。';
+  res.classList.add('show');
+  answered++; if(ok) correct++;
+  document.getElementById('score').innerHTML = '已答 ' + answered + ' / 3 题 · 答对 <b>' + correct + '</b> 题';
+}
+function slide(v){
+  v = +v;
+  const tokens = v < 25 ? '100 亿词' : v < 50 ? '1000 亿词' : v < 75 ? '3000 亿词' : '1.4 万亿词';
+  const acc = Math.round(31 + (84-31) * v/100);
+  document.getElementById('tokens').textContent = tokens;
+  document.getElementById('acc').textContent = acc + '%';
+}
+</script>
+</body>
+</html>

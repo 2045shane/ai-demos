@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>窗口模拟器：重要信息放哪儿，AI 记得最牢？🪟 | AI替我说</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;background:#FFFBEB;color:#052E16;line-height:1.6;}
+.wrap{max-width:720px;margin:0 auto;padding:28px 20px 48px;}
+.tag{display:inline-block;background:rgba(20,83,45,.07);border:2px solid rgba(20,83,45,.5);color:#14532D;font-size:14px;font-weight:700;padding:6px 14px;border-radius:999px;}
+h1{font-size:30px;line-height:1.35;font-weight:900;margin:16px 0 8px;letter-spacing:1px;}
+h1 .hl{background:#14532D;color:#FFFBEB;padding:0 10px;border-radius:10px;transform:rotate(-1.5deg);display:inline-block;}
+.def{background:#fff;border:2px solid #BBF7D0;border-radius:18px;padding:18px 20px;font-size:17px;font-weight:700;line-height:1.7;margin:18px 0;}
+.def b{color:#14532D;}
+.meta{color:#57534E;font-size:14px;}
+.card{background:#fff;border:2px solid #BBF7D0;border-radius:18px;padding:20px;margin-top:20px;}
+.card h2{font-size:20px;margin-bottom:6px;}
+.card p{font-size:15px;color:#57534E;}
+.winbar{display:flex;gap:6px;margin:16px 0 8px;}
+.slot{flex:1;height:54px;border-radius:10px;background:#DCFCE7;border:2px solid #BBF7D0;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;color:#14532D;}
+.slot.key{background:#14532D;color:#FFFBEB;border-color:#14532D;}
+.slot.out{background:#F5F5F4;border-color:#D6D3D1;color:#A8A29E;}
+.posbtns{display:flex;gap:12px;margin-top:14px;}
+button{flex:1;border:2px solid #14532D;background:#fff;color:#14532D;font-size:16px;font-weight:800;padding:12px 8px;border-radius:14px;cursor:pointer;font-family:inherit;}
+button.on{background:#14532D;color:#fff;}
+.meter{margin-top:16px;}
+.meter .mrow{display:flex;justify-content:space-between;font-size:16px;font-weight:700;}
+.meter .mrow .v{font-size:22px;color:#14532D;font-weight:900;}
+.mbar{height:18px;background:#DCFCE7;border-radius:999px;margin-top:8px;overflow:hidden;}
+.mbar i{display:block;height:100%;background:#166534;border-radius:999px;transition:width .4s;}
+.note{font-size:14px;color:#57534E;margin-top:14px;}
+.ubars{display:flex;align-items:flex-end;gap:18px;height:150px;margin-top:16px;padding:0 10px;}
+.ucol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%;}
+.ubar{width:100%;border-radius:10px 10px 0 0;background:#166534;}
+.ucol.mid .ubar{background:#D6D3D1;}
+.ucol .ulab{font-size:14px;font-weight:900;}
+.ucol .uval{font-size:13px;color:#57534E;font-weight:700;}
+.count{font-size:16px;font-weight:700;margin-top:10px;}
+.count b{color:#14532D;font-size:20px;}
+.fact{background:#14532D;color:#FEF3C7;border-radius:18px;padding:20px;margin-top:20px;font-size:16px;line-height:1.8;}
+.fact b{color:#fff;}
+.end{margin-top:24px;background:#052E16;color:#F1F5F9;border-radius:18px;padding:20px;font-size:16px;line-height:1.8;}
+.end b{color:#FEF3C7;}
+.foot{margin-top:20px;font-size:13px;color:#A8A29E;text-align:center;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="tag">AI替我说 · 上下文窗口 🪟</div>
+<h1>窗口模拟器：重要信息放哪儿，AI <span class="hl">记得最牢</span>？</h1>
+<div class="def">上下文窗口是大模型一次能「看见」的字数上限：对话和文件都按 token 塞进窗口，满了最早的内容会被挤出去。</div>
+<div class="meta">作者：AI替我说 · 2026-11-30 · 网页内演示数值为示意</div>
+
+<div class="card">
+<h2>🧪 实验一：重要信息放哪儿？</h2>
+<p>点一个位置，把 ★ 重要信息放进窗口，看看 AI 记住的概率（示意）差多少。</p>
+<div class="winbar" id="winbar"></div>
+<div class="posbtns">
+<button id="b-start" onclick="place('start')">放开头</button>
+<button id="b-mid" onclick="place('mid')">放中间</button>
+<button id="b-end" onclick="place('end')">放结尾</button>
+</div>
+<div class="meter"><div class="mrow"><span>AI 记住这条信息的概率（示意）</span><span class="v" id="prob">—</span></div>
+<div class="mbar"><i id="probbar" style="width:0%"></i></div></div>
+<p class="note">💡 依据《Lost in the Middle》研究的定性结论：关键信息放开头或结尾最稳，放中间最容易丢，画出来像个 U 形。</p>
+<div class="ubars">
+<div class="ucol"><div class="ubar" style="height:110px;"></div><div class="ulab">开头</div><div class="uval">记得最准</div></div>
+<div class="ucol mid"><div class="ubar" style="height:48px;"></div><div class="ulab">中间</div><div class="uval">最容易丢</div></div>
+<div class="ucol"><div class="ubar" style="height:96px;"></div><div class="ulab">结尾</div><div class="uval">记得较牢</div></div>
+</div>
+</div>
+
+<div class="card">
+<h2>🧪 实验二：窗口塞满了会怎样？</h2>
+<p>这个窗口能装 100 万 token（示意）。每点一次「塞一段对话」，就塞进 15 万 token，看看最早的内容什么时候被挤出去。</p>
+<div class="winbar" id="fillbar"></div>
+<div class="count">已用 <b id="used">0</b> / 100 万 token（示意）<span id="fullmsg"></span></div>
+<div class="posbtns">
+<button onclick="addChat()">塞一段对话 ＋15万</button>
+<button onclick="resetFill()">清空窗口</button>
+</div>
+<p class="note">🗑️ 灰掉的格子就是「被挤出去」的内容：要么被丢掉，要么被压成一小段摘要，细节就没了。</p>
+</div>
+
+<div class="fact">📌 窗口是 AI 的「<b>工作台面</b>」：台面越大，能铺的东西越多；可东西铺得太满，中间那件最容易被压住。窗口大，不等于记得牢。</div>
+
+<div class="end">🤔 想一想：你有没有遇到过 AI 聊着聊着就「失忆」？下次重要的事，试试把它写在开头或结尾，再看看 AI 还忘不忘。</div>
+<div class="foot">作者：AI替我说 · 2026-11-30 · 上下文窗口</div>
+</div>
+<script>
+var N=12, pos=null;
+var probs={start:92, mid:58, end:86};
+var labels={start:'放开头', mid:'放中间', end:'放结尾'};
+function drawWin(){
+  var w=document.getElementById('winbar'); w.innerHTML='';
+  for(var i=0;i<N;i++){
+    var s=document.createElement('div'); s.className='slot';
+    if(pos==='start'&&i===0){s.className+=' key';s.textContent='★';}
+    else if(pos==='mid'&&i===5){s.className+=' key';s.textContent='★';}
+    else if(pos==='end'&&i===N-1){s.className+=' key';s.textContent='★';}
+    else{s.textContent='·';}
+    w.appendChild(s);
+  }
+}
+function place(p){
+  pos=p;
+  ['start','mid','end'].forEach(function(k){document.getElementById('b-'+k).classList.toggle('on',k===p);});
+  drawWin();
+  document.getElementById('prob').textContent='约 '+probs[p]+'%';
+  document.getElementById('probbar').style.width=probs[p]+'%';
+}
+drawWin();
+var M=10, filled=0, out=0;
+function drawFill(){
+  var w=document.getElementById('fillbar'); w.innerHTML='';
+  for(var i=0;i<M;i++){
+    var s=document.createElement('div'); s.className='slot';
+    if(i<out){s.className+=' out';s.textContent='✕';}
+    else if(i<filled){s.textContent='💬';}
+    else{s.textContent='·';}
+    w.appendChild(s);
+  }
+  var used=Math.min(filled*15,100);
+  document.getElementById('used').textContent=used;
+  document.getElementById('fullmsg').textContent = out>0 ? '　⚠️ 窗口满了，最早的 '+out+' 段对话被挤出去了！' : '';
+}
+function addChat(){
+  if(filled<M){filled++;}
+  else{out++;}
+  drawFill();
+}
+function resetFill(){filled=0;out=0;drawFill();}
+drawFill();
+</script>
+</body>
+</html>

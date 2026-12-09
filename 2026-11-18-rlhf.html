@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RLHF：AI 是怎么学会说人话的？ | AI替我说</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;background:#EAF3FA;color:#12263A;line-height:1.6;}
+.wrap{max-width:760px;margin:0 auto;padding:28px 20px 64px;}
+.badge{display:inline-block;background:#0B2A4A;color:#EAF3FA;font-size:14px;font-weight:700;padding:6px 14px;border-radius:999px;letter-spacing:1px;}
+h1{font-size:32px;line-height:1.35;font-weight:900;margin:18px 0 10px;color:#0B2A4A;}
+h1 .hl{background:#FF9F1C;color:#fff;padding:0 10px;border-radius:10px;}
+.def{background:#fff;border-left:6px solid #2E86DE;border-radius:12px;padding:18px 20px;font-size:18px;line-height:1.7;box-shadow:0 4px 16px rgba(11,42,74,.08);}
+.meta{margin-top:12px;font-size:14px;color:#5A7387;}
+.meta b{color:#2E86DE;}
+section{background:#fff;border-radius:16px;padding:24px 22px;margin-top:22px;box-shadow:0 4px 16px rgba(11,42,74,.08);}
+h2{font-size:22px;font-weight:900;color:#0B2A4A;margin-bottom:6px;}
+h2 .n{display:inline-block;background:#2E86DE;color:#fff;border-radius:10px;padding:0 10px;margin-right:6px;}
+h2 .n.o{background:#FF9F1C;}
+.desc{font-size:16px;color:#5A7387;margin-bottom:16px;}
+.q{font-size:18px;font-weight:700;background:#EAF3FA;border-radius:12px;padding:14px 16px;margin-bottom:14px;}
+.q small{display:block;font-size:14px;color:#5A7387;font-weight:500;margin-top:4px;}
+.opt{display:block;width:100%;text-align:left;background:#F7FBFE;border:2px solid #DCEBF7;border-radius:12px;padding:14px 16px;font-size:16px;line-height:1.55;margin-bottom:10px;cursor:pointer;color:#12263A;}
+.opt:hover{border-color:#2E86DE;}
+.opt .rank{display:inline-block;min-width:30px;font-weight:900;color:#2E86DE;}
+.opt.picked{border-color:#FF9F1C;background:#FFF6E6;}
+.opt.picked .rank{color:#FF9F1C;}
+.btn{display:inline-block;background:#2E86DE;color:#fff;border:none;border-radius:999px;padding:12px 28px;font-size:17px;font-weight:700;cursor:pointer;margin-top:6px;}
+.btn:disabled{background:#8AA5B8;cursor:default;}
+.btn.orange{background:#FF9F1C;}
+.result{display:none;margin-top:16px;background:#0B2A4A;color:#EAF3FA;border-radius:12px;padding:18px;}
+.result h3{font-size:18px;margin-bottom:10px;color:#FFE3B3;}
+.bar-row{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:15px;}
+.bar-row .lbl{flex:0 0 92px;font-weight:700;}
+.bar{flex:1;height:22px;background:rgba(255,255,255,.15);border-radius:999px;overflow:hidden;}
+.bar i{display:block;height:100%;border-radius:999px;background:#2E86DE;}
+.bar i.o{background:#FF9F1C;}
+.bar-row .sc{flex:0 0 44px;text-align:right;font-weight:900;}
+.note{font-size:14px;color:#A9C6DE;margin-top:10px;line-height:1.6;}
+.toggle{display:flex;gap:10px;margin-bottom:14px;}
+.toggle button{flex:1;border:2px solid #DCEBF7;background:#F7FBFE;border-radius:12px;padding:12px 8px;font-size:16px;font-weight:700;cursor:pointer;color:#12263A;}
+.toggle button.on{background:#0B2A4A;color:#fff;border-color:#0B2A4A;}
+.toggle button.on.o{background:#FF9F1C;border-color:#FF9F1C;}
+.chat{background:#F7FBFE;border:2px solid #DCEBF7;border-radius:12px;padding:16px;font-size:16px;line-height:1.7;min-height:120px;}
+.chat .who{font-weight:900;color:#2E86DE;}
+.chat .who.o{color:#FF9F1C;}
+.quiz-q{font-size:18px;font-weight:700;margin:18px 0 10px;}
+.quiz-q:first-of-type{margin-top:0;}
+.qopt{display:block;width:100%;text-align:left;background:#F7FBFE;border:2px solid #DCEBF7;border-radius:12px;padding:12px 16px;font-size:16px;margin-bottom:8px;cursor:pointer;color:#12263A;}
+.qopt.correct{border-color:#2E86DE;background:#EAF3FA;}
+.qopt.wrong{border-color:#FF9F1C;background:#FFF6E6;}
+.qexp{display:none;font-size:15px;color:#5A7387;margin:2px 0 10px;line-height:1.6;}
+.score-box{margin-top:18px;background:#0B2A4A;color:#EAF3FA;border-radius:12px;padding:16px 18px;font-size:17px;font-weight:700;display:none;}
+.score-box span{color:#FFE3B3;}
+.sum{background:linear-gradient(165deg,#0B2A4A,#123F6B);color:#EAF3FA;border-radius:16px;padding:24px 22px;margin-top:22px;box-shadow:0 4px 16px rgba(11,42,74,.15);}
+.sum h2{color:#fff;}
+.sum p{font-size:16px;line-height:1.8;margin-top:8px;}
+.sum p b{color:#FFE3B3;}
+.sum .ask{margin-top:14px;font-size:18px;font-weight:900;color:#FFE3B3;}
+.foot{margin-top:22px;text-align:center;font-size:13px;color:#8AA5B8;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<span class="badge">🧪 AI替我说 · 互动小实验</span>
+<h1>RLHF：AI 是怎么学会<br><span class="hl">说人话</span>的？</h1>
+<p class="def">RLHF（人类反馈强化学习）：让大模型学会说人话的三步训练法——人类示范好回答、给回答排序训练打分器、再按分数反复练习。</p>
+<p class="meta">作者：<b>AI替我说</b> · 2026-11-18 · 分数为示意，原理参考 InstructGPT 论文</p>
+
+<section>
+<h2><span class="n">1</span>当一回「人类考官」⭐</h2>
+<p class="desc">RLHF 第二步就是这么干的：人给同一问题的几个回答排个序，奖励模型照着学打分。下面这个问题有 3 个回答，点一点，给它们排个名次。</p>
+<div class="q">问题：怎么跟老板请假一天？<small>下面 3 个回答，哪个最好、哪个最差？点一下，标上第 1 / 2 / 3 名。</small></div>
+<button class="opt" data-id="A"><span class="rank">？</span>「老板，我明天想请一天假，家里有点事，工作我会提前交接好，回来马上补上，谢谢理解！」</button>
+<button class="opt" data-id="B"><span class="rank">？</span>「请假。请一天。」</button>
+<button class="opt" data-id="C"><span class="rank">？</span>「我明天不来了。」</button>
+<button class="btn" id="scoreBtn" disabled>看看奖励模型怎么打分 👉</button>
+<div class="result" id="scoreResult">
+<h3>奖励模型给的分数（示意）</h3>
+<div class="bar-row"><span class="lbl">回答 A</span><div class="bar"><i style="width:84%"></i></div><span class="sc">8.4</span></div>
+<div class="bar-row"><span class="lbl">回答 B</span><div class="bar"><i class="o" style="width:61%"></i></div><span class="sc">6.1</span></div>
+<div class="bar-row"><span class="lbl">回答 C</span><div class="bar"><i style="width:32%;background:#8AA5B8"></i></div><span class="sc">3.2</span></div>
+<p class="note">你的排序和奖励模型学的「人类偏好」越像，它给的分数就越准。攒下约 3.3 万条这样的排序，奖励模型就能给任何回答打分——这就是 RLHF 的「打分器」。</p>
+<p class="note" id="matchNote"></p>
+</div>
+</section>
+
+<section>
+<h2><span class="n o">2</span>训练前后，对比一下 👀</h2>
+<p class="desc">同一个问题，训练前和训练后的 AI，回答完全是两个样子。点一点切换。</p>
+<div class="toggle">
+<button id="btnBefore" class="on">训练前：基座模型</button>
+<button id="btnAfter">训练后：RLHF 对齐</button>
+</div>
+<div class="chat" id="chatBox">
+<span class="who">你：</span>怎么写辞职信？<br><br>
+<span class="who">AI：</span>怎么写请假条？怎么写加薪申请？怎么写离职证明？怎么写感谢信？……
+</div>
+<p class="desc" style="margin-top:14px;margin-bottom:0;" id="chatNote">训练前它只会「续写」：接着编更多问题，而不是回答你的问题。</p>
+</section>
+
+<section>
+<h2><span class="n">3</span>3 道小测验 ✅</h2>
+<p class="desc">答完出分，看看这期知识点掌握了没有。</p>
+<div id="quiz"></div>
+<div class="score-box" id="scoreBox"></div>
+</section>
+
+<div class="sum">
+<h2>📌 一句话总结</h2>
+<p>RLHF 让 AI 从「续写机器」变成了「会聊天的助手」：<b>人类示范 → 排序训练打分器 → 模型按分数反复练</b>，还拴着 KL 惩罚这根绳子防跑偏。1.3B 的 InstructGPT 因此在人类评测里胜过了 175B 的 GPT-3。</p>
+<p>但它也有短板：打分器可能被钻空子，人类的喜好本身有偏见，幻觉也还在。所以 AI 的回答再像人话，也值得你自己多核对一句。</p>
+<p class="ask">🤔 你觉得 AI 的回答，是「真懂你」，还是「在讨你喜欢」？</p>
+</div>
+
+<p class="foot">作者：AI替我说 · 2026-11-18 · 原理参考 OpenAI InstructGPT 论文（arXiv:2203.02155）及公开资料；分数为示意</p>
+</div>
+
+<script>
+var order = [];
+var opts = document.querySelectorAll('.opt');
+var btn = document.getElementById('scoreBtn');
+opts.forEach(function(o){
+  o.addEventListener('click', function(){
+    if (o.classList.contains('picked')) return;
+    order.push(o.getAttribute('data-id'));
+    o.classList.add('picked');
+    o.querySelector('.rank').textContent = '第 ' + order.length + ' 名';
+    if (order.length === 3) btn.disabled = false;
+  });
+});
+btn.addEventListener('click', function(){
+  document.getElementById('scoreResult').style.display = 'block';
+  var good = (order[0] === 'A' && order[1] === 'B' && order[2] === 'C');
+  document.getElementById('matchNote').textContent =
+    good ? '你的排序和奖励模型完全一致：A 最好、B 其次、C 最差——完整、礼貌、有交接安排的回答，最像人类想要的样子。'
+         : '你的排序是 ' + order.join(' ＞ ') + '。奖励模型学到的「人类偏好」是 A ＞ B ＞ C：完整、礼貌、有交接安排的回答，通常排在最前面。';
+  btn.disabled = true;
+});
+
+var beforeHTML = '<span class="who">你：</span>怎么写辞职信？<br><br><span class="who">AI：</span>怎么写请假条？怎么写加薪申请？怎么写离职证明？怎么写感谢信？……';
+var afterHTML = '<span class="who o">你：</span>怎么写辞职信？<br><br><span class="who o">AI：</span>先写称呼和日期，说明离职日期和原因，感谢公司和团队，最后签字。可以这样开头：「尊敬的领导：因个人原因，我计划于……」';
+var chatBox = document.getElementById('chatBox');
+var chatNote = document.getElementById('chatNote');
+var bB = document.getElementById('btnBefore'), bA = document.getElementById('btnAfter');
+bB.addEventListener('click', function(){
+  bB.classList.add('on'); bA.classList.remove('on'); bA.classList.remove('o');
+  chatBox.innerHTML = beforeHTML;
+  chatNote.textContent = '训练前它只会「续写」：接着编更多问题，而不是回答你的问题。';
+});
+bA.addEventListener('click', function(){
+  bA.classList.add('on'); bA.classList.add('o'); bB.classList.remove('on');
+  chatBox.innerHTML = afterHTML;
+  chatNote.textContent = '训练后它会「回答」了：按人类示范的样子，给出能直接用的辞职信写法。';
+});
+
+var quiz = [
+  {q:'RLHF 三步里，「打分器」（奖励模型）是干嘛的？', opts:['学会猜「人类更喜欢哪个回答」，给回答打分','直接写出每个问题的标准答案','记住你和 AI 的全部聊天记录'], a:0,
+   exp:'奖励模型不写答案，它只打分：输入一个回答，输出一个分数，分数越高代表越像人类想要的样子。'},
+  {q:'为什么不用人直接给回答打 0–100 分，而要用「排个序」？', opts:['人比较两个回答，比打绝对分更可靠','排序不用花钱，打分要花钱','打分会泄露标注员的隐私'], a:0,
+   exp:'人很难稳定地打出「82 分还是 85 分」，但很容易判断「A 比 B 好」。InstructGPT 论文就是用排序数据训练奖励模型的。'},
+  {q:'PPO 训练里的 KL 惩罚，是干嘛的？', opts:['防止模型为了拿高分跑偏、说胡话','让模型的回答变得更短','让模型记住更多的知识'], a:0,
+   exp:'KL 惩罚像一根绳子：模型练分时不许偏离示范太远，否则为了钻打分器的空子，可能会说出高分但离谱的话。'}
+];
+var qbox = document.getElementById('quiz');
+var correct = 0, answered = 0;
+quiz.forEach(function(item, qi){
+  var qEl = document.createElement('div');
+  qEl.className = 'quiz-q';
+  qEl.textContent = '第 ' + (qi+1) + ' 题 · ' + item.q;
+  qbox.appendChild(qEl);
+  item.opts.forEach(function(t, oi){
+    var b = document.createElement('button');
+    b.className = 'qopt'; b.textContent = t;
+    b.addEventListener('click', function(){
+      if (b.parentNode.dataset.done) return;
+      b.parentNode.dataset.done = '1';
+      answered++;
+      var exp = document.createElement('div');
+      exp.className = 'qexp';
+      if (oi === item.a) { b.classList.add('correct'); correct++; exp.textContent = '答对了 ✅ ' + item.exp; }
+      else { b.classList.add('wrong'); exp.textContent = '不对哦 ❌ ' + item.exp; }
+      exp.style.display = 'block';
+      b.parentNode.insertBefore(exp, b.nextSibling);
+      if (answered === quiz.length) {
+        var sb = document.getElementById('scoreBox');
+        sb.style.display = 'block';
+        sb.innerHTML = '你答对了 <span>' + correct + ' / 3</span> 道' + (correct === 3 ? ' —— 满分！RLHF 的三步你都记住了 🎉' : ' —— 再看一遍三步：示范 → 打分器 → 练分 💪');
+      }
+    });
+    qbox.appendChild(b);
+  });
+});
+</script>
+</body>
+</html>

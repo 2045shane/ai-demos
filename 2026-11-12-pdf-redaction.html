@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>黑块扒一扒：PDF 涂黑≠删除 · AI替我说</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;background:#FBF6EC;color:#211A14;line-height:1.6;}
+.wrap{max-width:720px;margin:0 auto;padding:28px 20px 64px;}
+.badge{display:inline-block;background:#FBE9D9;border:2px solid #C1272D;color:#8E1B22;font-weight:700;font-size:14px;padding:6px 14px;border-radius:999px;}
+h1{font-size:30px;line-height:1.3;font-weight:900;margin:16px 0 8px;}
+h1 .hl{background:#C1272D;color:#fff;padding:0 8px;border-radius:8px;}
+.def{background:#fff;border-left:6px solid #C1272D;border-radius:12px;padding:18px 20px;font-size:17px;line-height:1.7;margin:18px 0;box-shadow:0 4px 16px rgba(33,26,20,.07);}
+.meta{font-size:14px;color:#9A8B7A;margin-bottom:8px;}
+h2{font-size:22px;margin:34px 0 12px;}
+h2 .n{display:inline-block;background:#C1272D;color:#fff;border-radius:50%;width:32px;height:32px;line-height:32px;text-align:center;font-size:18px;margin-right:8px;}
+.card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 4px 16px rgba(33,26,20,.07);margin-bottom:16px;}
+.doc{background:#F3EAD8;border:2px dashed #C08A2D;border-radius:12px;padding:18px;font-size:17px;line-height:2;}
+.doc .row{display:flex;justify-content:space-between;gap:12px;}
+.doc .k{color:#6B5D4F;}
+.blk{background:#000;color:#000;border-radius:4px;padding:0 8px;user-select:all;}
+.gone{color:#8E1B22;font-weight:900;}
+button{cursor:pointer;border:none;border-radius:999px;padding:12px 20px;font-size:16px;font-weight:700;margin:6px 6px 0 0;}
+.btn-red{background:#C1272D;color:#fff;}
+.btn-gold{background:#F6C945;color:#211A14;}
+.btn-ghost{background:#F3EAD8;color:#211A14;border:2px solid #C08A2D;}
+.result{margin-top:14px;border-radius:12px;padding:14px 16px;font-size:16px;display:none;}
+.result.bad{background:#FBE9D9;border:2px solid #C1272D;}
+.result.good{background:#E7F6EC;border:2px solid #2E7D4F;}
+.result b{font-size:17px;}
+input[type=text]{width:100%;padding:12px 14px;font-size:16px;border:2px solid #C08A2D;border-radius:12px;background:#fff;margin-top:8px;}
+.quiz-q{font-size:17px;font-weight:700;margin-bottom:8px;}
+.quiz button{margin-right:8px;}
+.quiz .fb{margin-top:10px;font-size:16px;display:none;border-radius:10px;padding:10px 12px;}
+.quiz .fb.right{background:#E7F6EC;}
+.quiz .fb.wrong{background:#FBE9D9;}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:16px;padding:10px 0;border-bottom:1px dashed #E5DCC8;}
+.check:last-child{border-bottom:none;}
+.check input{width:22px;height:22px;margin-top:3px;accent-color:#C1272D;}
+.score{font-size:18px;font-weight:900;text-align:center;background:#211A14;color:#F6C945;border-radius:12px;padding:14px;margin-top:14px;}
+.summary{background:#211A14;color:#FBF6EC;border-radius:16px;padding:22px;margin-top:34px;font-size:16px;line-height:1.8;}
+.summary b{color:#F6C945;}
+.summary .q{margin-top:12px;font-size:17px;font-weight:900;}
+.foot{text-align:center;color:#9A8B7A;font-size:13px;margin-top:28px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<span class="badge">🤖 AI替我说 · 每天一个 AI 知识点</span>
+<h1>黑块扒一扒：<span class="hl">涂黑≠删除</span></h1>
+<p class="meta">作者：AI替我说 · 2026-11-12</p>
+
+<div class="def">💡 真正的 PDF 涂黑不是把字盖住，而是把字从文件里彻底删掉。只画黑块的话，文字还留在文件里，一复制、一搜索就露馅。</div>
+
+<h2><span class="n">1</span>先看这份「合同」👀</h2>
+<div class="card">
+<p style="font-size:15px;color:#6B5D4F;margin-bottom:10px;">下面是一份模拟合同（号码为示意），身份证号中间几位被黑块盖住了：</p>
+<div class="doc">
+<div class="row"><span class="k">姓名</span><span>张小明</span></div>
+<div class="row"><span class="k">身份证号</span><span>1101011990<span class="blk" id="hiddenDigits">0101</span>1234</span></div>
+<div class="row"><span class="k">电话</span><span>138<span class="blk" id="hiddenPhone">1234</span>5678</span></div>
+</div>
+<p style="font-size:15px;color:#6B5D4F;margin-top:12px;">看着盖得严严实实，对吧？点下面的按钮试试 👇</p>
+<button class="btn-red" onclick="tryCopy()">📋 选中复制试试</button>
+<button class="btn-gold" onclick="trySearch()">🔍 Ctrl+F 搜一搜</button>
+<button class="btn-ghost" onclick="realRedact()">🧹 真正涂黑</button>
+<button class="btn-ghost" onclick="resetDoc()">↩️ 恢复黑块</button>
+<div class="result bad" id="copyResult"></div>
+<div class="result bad" id="searchResult"></div>
+<div class="result good" id="redactResult"></div>
+</div>
+
+<h2><span class="n">2</span>发之前自查清单 ✅</h2>
+<div class="card" id="checklist">
+<div class="check"><input type="checkbox" onchange="updateCheck()"><span>① Ctrl+F 搜一遍要盖掉的关键词，搜不到才算干净</span></div>
+<div class="check"><input type="checkbox" onchange="updateCheck()"><span>② 全选复制，粘贴到记事本里看一眼</span></div>
+<div class="check"><input type="checkbox" onchange="updateCheck()"><span>③ 换个阅读器打开，再确认一次</span></div>
+<div class="score" id="checkScore">已完成 0 / 3 项</div>
+</div>
+
+<h2><span class="n">3</span>小测验：判断对错 🧠</h2>
+<div class="card quiz">
+<div class="quiz-q">① 在 PDF 上画个黑块，就等于把字删掉了。</div>
+<button class="btn-ghost" onclick="answer(this,false,'错！黑块只是盖在上面的一层，文字数据还在文件里，一复制就出来。')">对</button>
+<button class="btn-red" onclick="answer(this,false,'错！黑块只是盖在上面的一层，文字数据还在文件里，一复制就出来。')">错</button>
+<div class="fb" id="fb1"></div>
+</div>
+<div class="card quiz">
+<div class="quiz-q">② 用涂黑工具「标记→应用」之后，文字才真正从文件里删掉。</div>
+<button class="btn-red" onclick="answer(this,true,'对！标记只是划定范围，「应用」这一步才把文字从文件里删除，记得还要清掉元数据。')">对</button>
+<button class="btn-ghost" onclick="answer(this,true,'对！标记只是划定范围，「应用」这一步才把文字从文件里删除，记得还要清掉元数据。')">错</button>
+<div class="fb" id="fb2"></div>
+</div>
+<div class="card quiz">
+<div class="quiz-q">③ 把页面截成图片发出去，就一定安全了。</div>
+<button class="btn-ghost" onclick="answer(this,false,'不一定！截图确实去掉了文字层，但黑块只要歪一点点，字的像素就可能露出来，而且图片本身也可能带位置等信息。')">对</button>
+<button class="btn-red" onclick="answer(this,false,'不一定！截图确实去掉了文字层，但黑块只要歪一点点，字的像素就可能露出来，而且图片本身也可能带位置等信息。')">错</button>
+<div class="fb" id="fb3"></div>
+</div>
+
+<div class="summary">
+📌 <b>一句话记住：盖住 ≠ 删掉。</b><br>
+PDF 的字是存在文件里的数据，黑块只是多画的一层。真正的涂黑要「标记→应用→清隐藏信息→另存一份」，发之前再搜一遍、复制一遍。<br>
+<div class="q">🤔 下次发 PDF 之前，你会先 Ctrl+F 搜一遍吗？</div>
+</div>
+
+<p class="foot">作者：AI替我说 · 2026-11-12 · 号码均为示意，案例为公开报道的真实事件</p>
+</div>
+
+<script>
+let redacted = false;
+const FULL_ID = "110101199001011234";
+function show(id, html){ const el=document.getElementById(id); el.innerHTML=html; el.style.display="block"; }
+function hideAll(){ ["copyResult","searchResult","redactResult"].forEach(id=>{document.getElementById(id).style.display="none";}); }
+function tryCopy(){
+  hideAll();
+  if(redacted){
+    show("copyResult","✅ <b>复制出来：什么都没有。</b><br>文字已经被真正删掉了，黑块底下是空的——这才是涂黑。");
+    document.getElementById("copyResult").className="result good";
+  }else{
+    show("copyResult","😱 <b>复制出来了："+FULL_ID+"</b><br>黑块盖得再严，文字数据还在文件里，选中一复制就全出来了。");
+    document.getElementById("copyResult").className="result bad";
+  }
+}
+function trySearch(){
+  hideAll();
+  if(redacted){
+    show("searchResult","✅ <b>搜索「0101」：0 个结果。</b><br>文件里已经没有这串数字了，搜不到才算干净。");
+    document.getElementById("searchResult").className="result good";
+  }else{
+    show("searchResult","😱 <b>搜索「0101」：找到 1 处！</b><br>Ctrl+F 能搜到，就说明字还在文件里，根本没删掉。");
+    document.getElementById("searchResult").className="result bad";
+  }
+}
+function realRedact(){
+  redacted = true;
+  document.getElementById("hiddenDigits").outerHTML = '<span class="gone">已删除</span>';
+  document.getElementById("hiddenPhone").outerHTML = '<span class="gone">已删除</span>';
+  hideAll();
+  show("redactResult","🧹 <b>已真正涂黑：</b>文字数据从文件里删掉了。再点「复制」或「搜索」试试，什么都找不到了。记得：真涂黑还要清掉元数据，再另存一份发出去。");
+}
+function resetDoc(){
+  redacted = false;
+  location.reload();
+}
+function updateCheck(){
+  const boxes = document.querySelectorAll("#checklist input[type=checkbox]");
+  let n = 0; boxes.forEach(b=>{ if(b.checked) n++; });
+  document.getElementById("checkScore").textContent = "已完成 " + n + " / 3 项" + (n===3 ? " 🎉 发之前都做到，就稳了" : "");
+}
+let quizScore = 0, quizAnswered = {};
+function answer(btn, correct, msg){
+  const card = btn.closest(".quiz");
+  const idx = Array.from(document.querySelectorAll(".quiz")).indexOf(card) + 1;
+  if(quizAnswered[idx]) return;
+  quizAnswered[idx] = true;
+  const fb = document.getElementById("fb"+idx);
+  const pickedRight = (btn.textContent.trim()==="对") === correct;
+  fb.textContent = (pickedRight ? "✅ 答对了！ " : "❌ 再想想：") + msg;
+  fb.className = "fb " + (pickedRight ? "right" : "wrong");
+  fb.style.display = "block";
+  card.querySelectorAll("button").forEach(b=>{ b.style.opacity = b===btn ? "1" : ".45"; });
+}
+</script>
+</body>
+</html>

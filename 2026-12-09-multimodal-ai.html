@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>多模态翻译机 · AI替我说</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;background:#FFF1F2;color:#292524;padding:28px 20px 60px;}
+.wrap{max-width:720px;margin:0 auto;}
+.badge{display:inline-block;background:#9F1239;color:#fff;font-size:14px;font-weight:700;padding:6px 14px;border-radius:999px;letter-spacing:1px;}
+h1{font-size:32px;line-height:1.35;font-weight:900;margin:16px 0 12px;letter-spacing:1px;}
+h1 .hl{background:#9F1239;color:#fff;padding:0 10px;border-radius:10px;transform:rotate(-1deg);display:inline-block;}
+.def{background:#fff;border:2px solid #FECDD3;border-radius:18px;padding:18px 20px;font-size:17px;line-height:1.7;font-weight:700;}
+.def span{color:#9F1239;}
+.meta{margin-top:12px;font-size:14px;color:#78716C;}
+.card{background:#fff;border:2px solid #FECDD3;border-radius:18px;padding:20px;margin-top:20px;}
+.card h2{font-size:21px;font-weight:900;margin-bottom:6px;}
+.card .hint{font-size:15px;line-height:1.6;color:#57534E;margin-bottom:14px;}
+.btns{display:flex;gap:10px;flex-wrap:wrap;}
+button{cursor:pointer;border:2px solid #9F1239;background:#fff;color:#9F1239;font-size:17px;font-weight:900;padding:12px 18px;border-radius:999px;font-family:inherit;}
+button.on{background:#9F1239;color:#fff;}
+button:disabled{opacity:.45;cursor:default;}
+.result{margin-top:16px;background:#FFF1F2;border-radius:14px;padding:16px 18px;font-size:16px;line-height:1.8;display:none;}
+.result.show{display:block;}
+.result b{color:#9F1239;}
+.vec{font-family:ui-monospace,monospace;background:#7F1D1D;color:#FECDD3;border-radius:8px;padding:2px 8px;font-size:15px;}
+.small{font-size:13px;color:#78716C;margin-top:8px;line-height:1.6;}
+.map{position:relative;height:260px;background:#FFF1F2;border-radius:14px;margin-top:14px;overflow:hidden;}
+.dot{position:absolute;transform:translate(-50%,-50%);text-align:center;font-size:15px;font-weight:900;line-height:1.35;}
+.dot .e{font-size:30px;display:block;}
+.dot.cat{color:#9F1239;}
+.dot.dog{color:#78716C;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:6px;}
+.opt{border:2px solid #FECDD3;border-radius:14px;padding:14px 8px;text-align:center;font-size:16px;font-weight:900;cursor:pointer;background:#fff;}
+.opt.on{border-color:#9F1239;background:#FFF1F2;color:#9F1239;}
+.quiz-q{font-size:17px;font-weight:900;line-height:1.6;margin-top:16px;}
+.quiz-a{display:flex;gap:10px;margin-top:10px;}
+.quiz-a button{flex:1;}
+.feedback{margin-top:12px;font-size:16px;line-height:1.7;font-weight:700;display:none;}
+.feedback.show{display:block;}
+.feedback.good{color:#15803D;}
+.feedback.bad{color:#9F1239;}
+.score{margin-top:16px;font-size:17px;font-weight:900;text-align:center;color:#9F1239;}
+.end{background:#7F1D1D;color:#fff;border-radius:18px;padding:22px 20px;margin-top:24px;}
+.end h2{font-size:20px;margin-bottom:10px;}
+.end p{font-size:16px;line-height:1.8;color:#FECDD3;}
+.end p b{color:#fff;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="badge">AI替我说 · 互动小实验</span>
+  <h1>多模态翻译机<span class="hl">图·文·声</span>怎么变成同一种语言？</h1>
+  <div class="def">多模态 AI 不是拼几个模型：它同时读懂文字、图片、声音和视频，先把每种输入翻成同一张“意思地图”上的坐标，<span>再一起想</span>。</div>
+  <div class="meta">作者：AI替我说 · 2026-12-09 · 数字为示意，不是真实向量</div>
+
+  <div class="card">
+    <h2>🔧 实验一：翻译机——点一点，看它怎么"翻"</h2>
+    <div class="hint">图、文、声三种输入，各走各的路，最后都变成一串数字（向量），落在同一张地图上。点一个试试：</div>
+    <div class="btns">
+      <button id="b-text" onclick="showMod('text')">📝 文字："猫"</button>
+      <button id="b-img" onclick="showMod('img')">🖼️ 图片：猫的照片</button>
+      <button id="b-aud" onclick="showMod('aud')">🎙️ 声音："喵"</button>
+    </div>
+    <div class="result" id="r-text"><b>文字 → 切成小块 → 变成向量</b><br>"猫"先被切成小块（12-07 词向量篇讲过），再变成一串示意数字：<span class="vec">[0.82, 0.41, 0.67 …]</span><br>落点：地图上的"猫"区 📍</div>
+    <div class="result" id="r-img"><b>图片 → 切成小块 → 变成向量</b><br>猫的照片先被切成 16×16 的小块（12-04 看图篇讲过），每块认出像什么，再变成一串示意数字：<span class="vec">[0.79, 0.45, 0.63 …]</span><br>落点：地图上的"猫"区 📍——离"猫"这两个字很近！</div>
+    <div class="result" id="r-aud"><b>声音 → 变成波形 → 变成向量</b><br>"喵"先变成一段波形，再变成一串示意数字：<span class="vec">[0.85, 0.38, 0.70 …]</span><br>落点：地图上的"猫"区 📍——三种输入，同一个邻居！</div>
+    <div class="map" id="map">
+      <div class="dot cat" style="left:38%;top:42%;"><span class="e">🐱</span>猫的照片</div>
+      <div class="dot cat" style="left:52%;top:58%;"><span class="e">📝</span>"猫"两个字</div>
+      <div class="dot cat" style="left:60%;top:34%;"><span class="e">🎙️</span>"喵"一声</div>
+      <div class="dot dog" style="left:86%;top:78%;"><span class="e">🐶</span>狗的照片</div>
+      <div class="dot dog" style="left:14%;top:80%;"><span class="e">🚗</span>汽车</div>
+    </div>
+    <div class="small">👆 地图上的点越近，意思越像：猫的照片、"猫"这两个字、"喵"一声挤在一起；狗和汽车离得远远的。这就是 CLIP 在 2021 年用 4 亿组图文对练出来的本事——配对的拉近，错配的推远。</div>
+  </div>
+
+  <div class="card">
+    <h2>🔍 实验二：找邻居——点一个词，看谁住它旁边</h2>
+    <div class="hint">意思地图上，谁和谁是邻居？点一个词看看：</div>
+    <div class="grid3">
+      <div class="opt" id="o-cat" onclick="pick('cat')">🐱 猫</div>
+      <div class="opt" id="o-dog" onclick="pick('dog')">🐶 狗</div>
+      <div class="opt" id="o-car" onclick="pick('car')">🚗 汽车</div>
+    </div>
+    <div class="result" id="p-cat"><b>🐱 猫的邻居：</b>🖼️ 猫的照片、📝 "猫"两个字、🎙️ "喵"一声——三种输入全在附近。<br>这就是多模态：不同感官，同一个意思。</div>
+    <div class="result" id="p-dog"><b>🐶 狗的邻居：</b>🖼️ 狗的照片、📝 "狗"两个字、🎙️ "汪"一声。<br>离猫那一簇不算远（都是宠物），但绝不混在一起。</div>
+    <div class="result" id="p-car"><b>🚗 汽车的邻居：</b>🖼️ 汽车照片、📝 "汽车"两个字、🎙️ 引擎声。<br>离猫狗那两簇很远——意思差得多，地图上就离得远。</div>
+  </div>
+
+  <div class="card">
+    <h2>🧠 实验三：三道判断题</h2>
+    <div class="hint">答完看你拿几分 👇</div>
+    <div class="quiz-q">1. 多模态就是把聊天模型和看图模型拼在一起用。</div>
+    <div class="quiz-a"><button onclick="quiz(1,false,this)">✔ 对</button><button onclick="quiz(1,true,this)">✘ 错</button></div>
+    <div class="feedback" id="f1"></div>
+    <div class="quiz-q">2. CLIP 用 4 亿组图文对，学会了把图和文对上号。</div>
+    <div class="quiz-a"><button onclick="quiz(2,true,this)">✔ 对</button><button onclick="quiz(2,false,this)">✘ 错</button></div>
+    <div class="feedback" id="f2"></div>
+    <div class="quiz-q">3. 图里藏几个字，有可能骗过多模态模型。</div>
+    <div class="quiz-a"><button onclick="quiz(3,true,this)">✔ 对</button><button onclick="quiz(3,false,this)">✘ 错</button></div>
+    <div class="feedback" id="f3"></div>
+    <div class="score" id="score"></div>
+  </div>
+
+  <div class="end">
+    <h2>📌 玩完记住一句话</h2>
+    <p>多模态不是拼了几个模型，是<b>同一种语言、一起想</b>：图、文、声一次给全，它答得才最准。<br>下次发图别只发图，顺手加一句话——<b>你会怎么考它？</b></p>
+  </div>
+  <div class="meta" style="text-align:center;margin-top:16px;">作者：AI替我说 · 2026-12-09 · 本页由 AI 辅助制作，数字为示意</div>
+</div>
+<script>
+var score = 0, answered = {};
+function showMod(k){
+  ['text','img','aud'].forEach(function(m){
+    document.getElementById('r-'+m).classList.remove('show');
+    document.getElementById('b-'+m).classList.remove('on');
+  });
+  document.getElementById('r-'+k).classList.add('show');
+  document.getElementById('b-'+k).classList.add('on');
+}
+function pick(k){
+  ['cat','dog','car'].forEach(function(m){
+    document.getElementById('p-'+m).classList.remove('show');
+    document.getElementById('o-'+m).classList.remove('on');
+  });
+  document.getElementById('p-'+k).classList.add('show');
+  document.getElementById('o-'+k).classList.add('on');
+}
+var explains = {
+  1: {t:'答对了 ✅ 多模态不是"拼模型"，而是一个模型、同一张地图、一起想。', f:'不对 ❌ 多模态不是"拼模型"，而是一个模型、同一张地图、一起想。'},
+  2: {t:'答对了 ✅ 2021 年的 CLIP，4 亿组图文对，配对的拉近、错配的推远。', f:'不对 ❌ CLIP 确实拿了 4 亿组图文对练，配对的拉近、错配的推远。'},
+  3: {t:'答对了 ✅ 2023 年就有研究这么干：图里藏几个字，就能骗过它。', f:'不对 ❌ 图里藏字真能骗过它，2023 年的研究已经验证过。'}
+};
+function quiz(n, correct, btn){
+  if(answered[n]) return;
+  answered[n] = true;
+  var fb = document.getElementById('f'+n);
+  fb.textContent = correct ? explains[n].t : explains[n].f;
+  fb.className = 'feedback show ' + (correct ? 'good' : 'bad');
+  if(correct) score++;
+  btn.parentNode.querySelectorAll('button').forEach(function(b){ b.disabled = true; });
+  if(Object.keys(answered).length === 3){
+    document.getElementById('score').textContent =
+      score === 3 ? '🎉 3 / 3，全对！你已经摸到多模态的门道了。' :
+      score === 2 ? '👍 3 道对了 2 道，不错！再看一眼实验一的地图。' :
+      '💪 3 道对了 ' + score + ' 道，别急，往上滑再玩一遍实验一。';
+  }
+}
+</script>
+</body>
+</html>

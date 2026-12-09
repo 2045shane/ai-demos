@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 聊天记录怎么导出？JSON、Markdown 与删除归档互动小实验 | AI替我说</title>
+<meta name="description" content="AI 聊天记录存在账号里，导出就是把它下载一份到自己电脑。动手把同一段对话切换成 JSON、Markdown、网页三种样子，再试试归档、删除、临时聊天之后对话去了哪。">
+<meta name="author" content="AI替我说">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"AI 聊天记录怎么导出？JSON、Markdown 与删除归档","author":{"@type":"Person","name":"AI替我说"},"datePublished":"2026-10-29","inLanguage":"zh-CN","about":"Exporting AI chat history: official data export (JSON/HTML), browser-extension export to Markdown, delete vs archive vs temporary chat"}
+</script>
+<style>
+:root{--bg:#F3F9EE;--card:#FFFFFF;--pale:#E2F2D8;--green:#3C9A2E;--light:#A8DC8F;--deep:#1E4D17;--sub:#6B7F63;--grape:#7B2CBF;--grapep:#F0E5FA;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--deep);font-family:-apple-system,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;line-height:1.7}
+.wrap{max-width:880px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:28px;margin:6px 0 4px;line-height:1.35}
+h2{font-size:21px;margin:30px 0 10px;color:var(--green)}
+.meta{color:var(--sub);font-size:14px}
+.def{background:var(--green);color:#fff;border-radius:16px;padding:16px 18px;font-size:17px;font-weight:700;margin:16px 0}
+.card{background:var(--card);border-radius:16px;padding:16px 18px;margin:12px 0;border:1px solid var(--pale)}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+button{background:var(--green);color:#fff;border:0;border-radius:999px;padding:8px 15px;font-size:15px;font-weight:700;cursor:pointer}
+button.alt{background:var(--pale);color:var(--deep)}
+button.grape{background:var(--grape);color:#fff}
+button.on{outline:3px solid var(--light)}
+button:disabled{opacity:.4;cursor:default}
+select{font-size:15px;padding:6px 10px;border-radius:10px;border:1px solid var(--light);background:#fff;color:var(--deep)}
+pre{background:var(--deep);color:#DCF0D2;border-radius:12px;padding:14px;font-size:13.5px;white-space:pre-wrap;word-break:break-all;margin:8px 0;min-height:180px}
+.view{border:2px dashed var(--light);border-radius:12px;padding:12px 14px;min-height:180px;background:#fff}
+.bubble{border-radius:12px;padding:8px 12px;margin:6px 0;max-width:85%}
+.u{background:var(--pale);margin-left:auto}.a{background:var(--grapep)}
+.who{font-size:12px;color:var(--sub)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:680px){.grid{grid-template-columns:1fr}}
+.col{background:#fff;border-radius:14px;padding:10px 12px;min-height:150px;border:2px solid var(--pale)}
+.col h3{margin:0 0 6px;font-size:16px}
+.item{background:var(--bg);border-radius:10px;padding:6px 8px;margin:6px 0;font-size:14px}
+.item .ctrl{margin:4px 0 0;gap:6px}.item button{padding:3px 10px;font-size:13px}
+.log{font-size:14px;color:var(--grape);min-height:22px;font-weight:700}
+.small{font-size:13px;color:var(--sub)}
+table{border-collapse:collapse;width:100%;font-size:15px;background:#fff;border-radius:12px;overflow:hidden}
+th{background:var(--green);color:#fff;padding:8px}td{padding:8px;border-bottom:1px solid var(--pale);text-align:center}td:first-child{text-align:left;font-weight:700}
+.g{color:var(--green);font-weight:700}.p{color:var(--grape);font-weight:700}
+.end{background:var(--grapep);border-radius:16px;padding:16px 18px;font-weight:700;color:var(--grape);margin-top:26px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>AI 聊天记录怎么导出？<br>一段对话的三种样子 + 删除归档去哪了</h1>
+<div class="meta">作者：AI替我说 · 2026-10-29 · 网页为简化模拟（示意）</div>
+<div class="def">导出 AI 聊天记录，就是把存在账号里的对话下载一份到自己电脑：官方导出给整包，插件能把单段对话转成 Markdown。</div>
+
+<h2>① 格式切换机：同一段对话，三种样子</h2>
+<div class="card">
+<div class="ctrl">选一段示例对话：
+<select id="pick"></select>
+</div>
+<div class="ctrl" id="tabs">
+<button data-t="json">JSON（给程序读）</button>
+<button data-t="md" class="alt">Markdown（给笔记软件）</button>
+<button data-t="html" class="alt">网页（给人看）</button>
+</div>
+<div id="out"></div>
+<div class="ctrl"><button class="grape" id="dl">把这段下载成 .md 文件</button><span class="small">文件在你浏览器本地生成，不上传任何地方</span></div>
+<div class="small">JSON 字段名为示意，真实导出文件的字段更多、结构更复杂。</div>
+</div>
+
+<h2>② 归档、删除、临时聊天：对话去了哪？</h2>
+<div class="card">
+<div class="ctrl"><button id="tmp" class="alt">＋ 开一个临时聊天</button><button id="exp">模拟「导出数据」</button><button class="alt" id="reset">重来</button></div>
+<div class="log" id="log">点每条对话下面的按钮试试。</div>
+<div class="grid">
+<div class="col"><h3 class="g">聊天列表</h3><div id="c-list"></div></div>
+<div class="col"><h3>已归档（设置里能找到）</h3><div id="c-arch"></div></div>
+<div class="col"><h3 class="p">已删除 / 临时</h3><div id="c-del"></div></div>
+</div>
+<div class="small">规则按 ChatGPT 官方帮助中心的说明简化：删除后立刻从列表消失，30 天内从系统永久删除（有法律、安全例外），找不回；归档只是藏起来，还在账号里；临时聊天不进历史、不用于训练模型，出于安全原因最多可能保留 30 天。其他 AI 产品规则可能不同。</div>
+</div>
+
+<h2>③ 官方导出怎么点？</h2>
+<div class="card">
+<table>
+<tr><th></th><th>ChatGPT</th><th>Claude</th></tr>
+<tr><td>入口</td><td>设置 → 数据控制 → 导出数据 → 确认导出</td><td>设置 → 隐私 → 导出数据</td></tr>
+<tr><td>拿到方式</td><td>邮件（或短信）里的下载链接</td><td>邮件里的下载链接</td></tr>
+<tr><td>链接有效期</td><td>收到后 24 小时</td><td>发出后 24 小时</td></tr>
+<tr><td>包里常见文件</td><td>chat.html + conversations.json</td><td>conversations.json 等 JSON 文件</td></tr>
+<tr><td>能找回已删的吗</td><td colspan="2">不能：导出只包含账号里还在的对话</td></tr>
+</table>
+<p class="small">ChatGPT 官方说明准备时间最长可能要 7 天；Claude 导出需在网页版或电脑客户端操作。界面会更新，以各家帮助中心为准。</p>
+</div>
+
+<h2>④ 浏览器插件导出是什么原理？</h2>
+<div class="card">
+<p>官方导出是「整个账号打包」。很多导出插件走的是另一条路：读取你正在看的这页上<b>已经显示出来</b>的对话文字，在你自己的电脑上转成 Markdown 或 PDF。所以它适合「只存这一段」。</p>
+<p><b>Markdown</b> 大白话：一种带 <code>#</code>、<code>**</code> 小符号的纯文本，Notion、Obsidian 这类笔记软件能直接读，排版不会乱。</p>
+<p>聊天记录里常有隐私，选插件时看两点：是不是在本地处理、要的权限多不多。</p>
+</div>
+
+<div class="end">📌 一句话总结：聊天记录存在账号里，导出一份才算在自己手里。想一想：哪段和 AI 的对话，你最不想弄丢？</div>
+<p class="small">本页由 AI 辅助制作。原理参考 OpenAI 帮助中心《Exporting your ChatGPT history and data》《How to Delete and Archive Chats》《Temporary chat》与 Claude 帮助中心《Export your Claude data》公开说明；示例对话与 JSON 字段为示意。</p>
+</div>
+<script>
+const convs=[
+ {title:"周末去哪玩",time:"2026-10-29 09:10",msgs:[["user","周末带爸妈出门，推荐个不累的公园？"],["assistant","可以选有平路环线和长椅的城市公园，提前查好开放时间和停车位置。"],["user","再给个半天的路线"],["assistant","上午入园走湖边环线，中午附近吃饭，下午找个茶室歇脚就回家。"]]},
+ {title:"Excel 公式求助",time:"2026-10-28 21:40",msgs:[["user","怎么把 A 列和 B 列的文字拼在一起？"],["assistant","可以用 =A1&B1，或者 =CONCAT(A1,B1)，再往下拖填充。"]]},
+ {title:"读书笔记整理",time:"2026-10-27 15:05",msgs:[["user","帮我把这三条笔记归成两个主题"],["assistant","可以分成「习惯养成」和「时间管理」两类，每类下面列出对应的笔记。"],["user","每类加一句总结"],["assistant","习惯养成：小步开始、天天重复；时间管理：先做最重要的一件事。"]]}
+];
+const pick=document.getElementById('pick');convs.forEach((c,i)=>{const o=document.createElement('option');o.value=i;o.textContent=c.title;pick.appendChild(o)});
+let tab='json';
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toJSON(c){return JSON.stringify({title:c.title,create_time:c.time,messages:c.msgs.map(([r,t])=>({author:r,text:t}))},null,2)}
+function toMD(c){return `# ${c.title}\n\n_${c.time}_\n\n`+c.msgs.map(([r,t])=>`**${r==='user'?'我':'AI'}：** ${t}`).join('\n\n')+'\n'}
+function render(){const c=convs[pick.value],out=document.getElementById('out');
+ document.querySelectorAll('#tabs button').forEach(b=>b.className=b.dataset.t===tab?'':'alt');
+ if(tab==='json')out.innerHTML='<pre>'+esc(toJSON(c))+'</pre>';
+ else if(tab==='md')out.innerHTML='<pre>'+esc(toMD(c))+'</pre>';
+ else out.innerHTML='<div class="view"><b>'+esc(c.title)+'</b> <span class="who">'+c.time+'</span>'+c.msgs.map(([r,t])=>`<div class="bubble ${r==='user'?'u':'a'}"><div class="who">${r==='user'?'我':'AI'}</div>${esc(t)}</div>`).join('')+'</div>'}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
+pick.onchange=render;
+document.getElementById('dl').onclick=()=>{const c=convs[pick.value];const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([toMD(c)],{type:'text/markdown'}));a.download=c.title+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+render();
+// ② 去哪了
+let items,tcount;
+function init(){items=[{t:"周末去哪玩",s:"list"},{t:"Excel 公式求助",s:"list"},{t:"读书笔记整理",s:"list"},{t:"旅行清单",s:"list"}];tcount=0;draw();say('点每条对话下面的按钮试试。')}
+function say(m){document.getElementById('log').textContent=m}
+function draw(){const L=document.getElementById('c-list'),A=document.getElementById('c-arch'),D=document.getElementById('c-del');L.innerHTML=A.innerHTML=D.innerHTML='';
+ items.forEach((it,i)=>{const d=document.createElement('div');d.className='item';
+  if(it.s==='list'){d.innerHTML=`${it.t}<div class="ctrl"><button class="alt" data-a="arch">归档</button><button class="grape" data-a="del">删除</button></div>`;L.appendChild(d)}
+  else if(it.s==='arch'){d.innerHTML=`${it.t}<div class="ctrl"><button class="alt" data-a="back">取消归档</button><button class="grape" data-a="del">删除</button></div>`;A.appendChild(d)}
+  else if(it.s==='del'){d.innerHTML=`🗑️ ${it.t}<div class="small">30 天内从系统永久删除 · 找不回</div>`;D.appendChild(d)}
+  else if(it.s==='tmp'){d.innerHTML=`⏳ ${it.t}<div class="small">不进历史、不用于训练 · 离开后找不回</div>`;D.appendChild(d)}
+  d.querySelectorAll('button').forEach(b=>b.onclick=()=>act(i,b.dataset.a))});
+ if(!L.innerHTML)L.innerHTML='<div class="small">列表空了</div>'}
+function act(i,a){const it=items[i];
+ if(a==='arch'){it.s='arch';say(`「${it.t}」归档了：从列表藏起来，但还在账号里，导出时也还在。`)}
+ if(a==='back'){it.s='list';say(`「${it.t}」回到了聊天列表。`)}
+ if(a==='del'){it.s='del';say(`「${it.t}」删除了：马上从列表消失，导出也救不回来。`)}
+ draw()}
+document.getElementById('tmp').onclick=()=>{tcount++;items.push({t:`临时聊天 ${tcount}`,s:'tmp'});draw();say('临时聊天：聊完不进聊天列表，安全原因最多可能保留 30 天。')};
+document.getElementById('exp').onclick=()=>{const keep=items.filter(x=>x.s==='list'||x.s==='arch').map(x=>x.t),lost=items.filter(x=>x.s==='del'||x.s==='tmp').map(x=>x.t);
+ say(`账号里还在、能导出的：${keep.join('、')||'没有了'}。` + (lost.length?` 导不出来的：${lost.join('、')}。`:''))};
+document.getElementById('reset').onclick=init;
+init();
+</script>
+</body>
+</html>

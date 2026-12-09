@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>同一个 AI，为啥越用越像你？ | AI替我说</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;background:#FAF7F0;color:#292524;line-height:1.6;}
+.wrap{max-width:720px;margin:0 auto;padding:28px 20px 48px;}
+.badge{display:inline-block;background:#65A30D;color:#FAF7F0;font-size:13px;font-weight:700;padding:5px 14px;border-radius:999px;letter-spacing:1px;}
+h1{font-size:30px;line-height:1.3;font-weight:900;margin:16px 0 12px;}
+h1 .hl{background:#65A30D;color:#FAF7F0;padding:0 8px;border-radius:8px;}
+.def{font-size:17px;line-height:1.75;background:#F7FEE7;border:2px solid #65A30D;border-radius:16px;padding:18px 20px;}
+.def b{color:#3F6212;}
+.meta{margin-top:12px;font-size:14px;color:#78716C;}
+section{background:#fff;border:1px solid #D9F99D;border-radius:18px;padding:22px 20px;margin-top:22px;box-shadow:0 4px 16px rgba(101,163,13,.08);}
+h2{font-size:21px;font-weight:900;margin-bottom:6px;}
+h2 .n{display:inline-block;background:#292524;color:#A3E635;border-radius:10px;padding:1px 10px;margin-right:6px;font-size:18px;}
+.desc{font-size:15px;color:#78716C;margin-bottom:16px;}
+.slider-row{margin-top:16px;}
+.slider-row label{display:flex;justify-content:space-between;font-size:15px;font-weight:700;margin-bottom:8px;}
+input[type=range]{width:100%;accent-color:#65A30D;height:28px;cursor:pointer;}
+.score-big{margin-top:14px;background:#292524;border-radius:16px;padding:18px 20px;color:#FAF7F0;display:flex;align-items:center;gap:18px;}
+.score-big .n{font-size:52px;font-weight:900;line-height:1;color:#A3E635;white-space:nowrap;}
+.score-big .t{font-size:15px;line-height:1.5;font-weight:700;color:#ECFCCB;}
+.bar{height:18px;border-radius:999px;background:#F5F5F4;border:1px solid #E7E5E4;margin-top:14px;overflow:hidden;}
+.bar .fill{height:100%;background:#65A30D;border-radius:999px;transition:width .2s;}
+.flow{display:flex;flex-direction:column;gap:10px;margin-top:8px;}
+.step-btn{display:block;width:100%;text-align:left;background:#F7FEE7;border:2px solid #D9F99D;border-radius:12px;padding:14px 16px;font-size:16px;font-weight:900;cursor:pointer;font-family:inherit;color:#292524;}
+.step-btn:hover{border-color:#65A30D;}
+.step-btn.open{background:#292524;border-color:#292524;color:#A3E635;}
+.step-detail{display:none;font-size:15px;line-height:1.7;color:#57534E;background:#F7FEE7;border:2px solid #D9F99D;border-top:none;border-radius:0 0 12px 12px;padding:14px 16px;margin-top:-10px;}
+.step-detail.show{display:block;}
+.quiz-q{font-size:17px;font-weight:900;margin:18px 0 10px;}
+.quiz-q:first-of-type{margin-top:4px;}
+.opt{display:block;width:100%;text-align:left;background:#FAFAF9;border:2px solid #E7E5E4;border-radius:12px;padding:12px 16px;font-size:15px;font-weight:700;margin-top:8px;cursor:pointer;font-family:inherit;color:#292524;}
+.opt:hover{border-color:#65A30D;}
+.opt.correct{background:#F7FEE7;border-color:#65A30D;color:#3F6212;}
+.opt.wrong{background:#FEF2F2;border-color:#F87171;color:#991B1B;}
+.opt:disabled{cursor:default;opacity:.85;}
+.feedback{font-size:14px;margin-top:8px;display:none;font-weight:700;}
+.feedback.show{display:block;}
+.score{margin-top:18px;border-radius:14px;padding:16px 18px;font-size:16px;font-weight:900;background:#ECFCCB;border:2px solid #65A30D;display:none;}
+.score.show{display:block;}
+.note{font-size:13px;color:#78716C;margin-top:10px;}
+.end{margin-top:22px;background:#292524;color:#FAF7F0;border-radius:18px;padding:22px 20px;}
+.end h2{color:#A3E635;}
+.end p{font-size:16px;line-height:1.75;margin-top:8px;}
+.end p b{color:#A3E635;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<span class="badge">🧪 AI替我说 · 每天一个 AI 知识点</span>
+<h1>同一个 AI，为啥<span class="hl">越用越像你</span>？🍵</h1>
+<div class="def">AI 微调，就是用成对的问答例子继续训练通用大模型，让它学会固定口音、格式和套路——<b>练的是行为，不是往脑子里塞新知识</b>。</div>
+<div class="meta">作者：AI替我说 · 2026-11-23 · 滑块与分数为示意</div>
+
+<section>
+<h2><span class="n">1</span>拖滑块：例子越多，口音越稳？</h2>
+<p class="desc">微调的例子越多，AI 的口吻通常越稳。下面是示意：拖动滑块，看看“稳不稳”怎么变。</p>
+<div class="slider-row">
+<label><span>训练例子数量</span><span id="lenVal">10 条</span></label>
+<input type="range" id="len" min="0" max="3" value="0" step="1">
+</div>
+<div class="bar"><div class="fill" id="simBar" style="width:35%;"></div></div>
+<div class="score-big"><span class="n" id="simNum">35%</span><span class="t" id="simText">10 条：刚有点口音，换个问法就跑偏（示意）。</span></div>
+<p class="note">示意演示：数值是画出来帮你理解趋势的，不是实测数据。官方指南建议起步用 50 条以上高质量例子；例子太多、反复练同一批，还可能背答案、越练越死板。</p>
+</section>
+
+<section>
+<h2><span class="n">2</span>点一点：模型怎么从通识课到上岗？</h2>
+<p class="desc">大模型是两步做出来的，点每一步看看它在干什么。</p>
+<div class="flow">
+<button class="step-btn" data-s="0">① 预训练 📚 —— 上通识课，学会语言本身</button>
+<div class="step-detail" id="sd0">模型读海量文字，任务只有一个：猜下一个字最可能是什么。读得够多，它就学会了语法、常识和说话的方式——但还不知道“该怎么跟人聊天”。</div>
+<button class="step-btn" data-s="1">② 微调 🎓 —— 岗前培训，练出口音和套路</button>
+<div class="step-detail" id="sd1">拿几十到上百条“问题 → 好答案”的成对例子接着练。最常用的是 SFT（监督微调）：模型照着好答案的样子，调整自己回答的习惯。练完还是同一个模型，但开口就像你们家的人了。</div>
+<button class="step-btn" data-s="2">③ 省钱版 🔧 —— LoRA：只练两个瘦矩阵</button>
+<div class="step-detail" id="sd2">全量微调要动全部参数，1750 亿参数的 GPT-3 又贵又占地方。LoRA 把原模型冻住不动，只在旁边练两个很“瘦”的小矩阵，再把学到的变化合并回去——论文里只训 470 万参数，效果和全量微调差不多，检查点从 350GB 缩到 35MB。</div>
+</div>
+</section>
+
+<section>
+<h2><span class="n">3</span>3 道题：这事该微调，还是该翻书？</h2>
+<p class="desc">每题选一个答案，选完马上告诉你对不对。</p>
+<div class="quiz-q">Q1 · 公司新价格表每周都变，AI 总按旧价回答，怎么办？</div>
+<button class="opt" data-q="1" data-a="0">A · 微调一次，管它半年</button>
+<button class="opt" data-q="1" data-a="1">B · 用 RAG，让它每次现查最新的价格表</button>
+<button class="opt" data-q="1" data-a="0">C · 多给它几条价格例子，接着微调</button>
+<div class="feedback" id="fb1"></div>
+
+<div class="quiz-q">Q2 · 客服回复总不按“先道歉、再给方案”的固定格式，怎么办？</div>
+<button class="opt" data-q="2" data-a="0">A · 每次在提示词里把格式再写一遍</button>
+<button class="opt" data-q="2" data-a="1">B · 拿几百条标准回复做微调，把格式练进模型里</button>
+<button class="opt" data-q="2" data-a="0">C · 换个更大的模型，问题就没了</button>
+<div class="feedback" id="fb2"></div>
+
+<div class="quiz-q">Q3 · 只想让 AI 回答时先说一句“在的”，最省事的办法？</div>
+<button class="opt" data-q="3" data-a="0">A · 马上做一次全量微调</button>
+<button class="opt" data-q="3" data-a="1">B · 直接写进提示词，提示词能解决就别动模型</button>
+<button class="opt" data-q="3" data-a="0">C · 重新预训练一个模型</button>
+<div class="feedback" id="fb3"></div>
+
+<div class="score" id="quizScore"></div>
+</section>
+
+<section>
+<h2><span class="n">4</span>记住这张小卡片</h2>
+<p class="desc">下次有人说“微调一下就好了”，先想起它。</p>
+<div style="font-size:16px;line-height:1.9;font-weight:700;">
+📋 <b style="color:#3F6212;">SFT 监督微调</b>：成对问答例子接着练，改行为；起步建议 50 条以上<br>
+🔧 <b style="color:#3F6212;">LoRA</b>：GPT-3 175B 只训 470 万参数，检查点 350GB → 35MB，约 1 万倍<br>
+📖 <b style="color:#3F6212;">缺知识 → RAG</b>：翻书，现查；缺行为 → 微调：练口音；两者可一起用<br>
+⚠️ <b style="color:#3F6212;">两个坑</b>：学新忘旧、例子太少会背答案
+</div>
+<p class="note">数字来源：LoRA 论文（arXiv:2106.09685）；大模型公开资料。滑块分数为示意。</p>
+</section>
+
+<div class="end">
+<h2>💡 一句话总结</h2>
+<p>微调是给大模型做岗前培训：<b>练口音、练格式、练套路</b>。想让它知道新事实，先翻书；想让它说话像你们家，再微调。</p>
+<p>🤔 你最想把 AI 练成什么口音？客服、老师，还是你们行业的行家？</p>
+</div>
+</div>
+
+<script>
+var steps=[
+ {len:"10 条",sim:35,text:"10 条：刚有点口音，换个问法就跑偏（示意）。"},
+ {len:"50 条",sim:62,text:"50 条：开始像样了，官方建议的起步量（示意）。"},
+ {len:"200 条",sim:84,text:"200 条：口吻挺稳了，格式也守得住（示意）。"},
+ {len:"1000 条",sim:92,text:"1000 条：更稳了，但提升变小，练太多还可能背答案（示意）。"}
+];
+var lenInput=document.getElementById("len");
+function updateSlider(){
+ var s=steps[parseInt(lenInput.value,10)];
+ document.getElementById("lenVal").textContent=s.len;
+ document.getElementById("simNum").textContent=s.sim+"%";
+ document.getElementById("simText").textContent=s.text;
+ document.getElementById("simBar").style.width=s.sim+"%";
+}
+lenInput.addEventListener("input",updateSlider);
+updateSlider();
+
+document.querySelectorAll(".step-btn").forEach(function(btn){
+ btn.addEventListener("click",function(){
+   var d=document.getElementById("sd"+btn.getAttribute("data-s"));
+   var open=d.classList.contains("show");
+   document.querySelectorAll(".step-detail").forEach(function(x){x.classList.remove("show");});
+   document.querySelectorAll(".step-btn").forEach(function(x){x.classList.remove("open");});
+   if(!open){d.classList.add("show");btn.classList.add("open");}
+ });
+});
+
+var answers={1:"B · 价格总在变，微调冻住的是旧知识——让它现查（RAG）才跟得上。",2:"B · 固定格式、统一口吻，正是微调最擅长的事：把行为练进模型里。",3:"B · 一句话能写进提示词就别动模型：先提示词，再考虑微调。"};
+var done={};
+document.querySelectorAll(".opt").forEach(function(btn){
+ btn.addEventListener("click",function(){
+   var q=btn.getAttribute("data-q");
+   if(done[q])return;
+   done[q]=true;
+   var correct=btn.getAttribute("data-a")==="1";
+   document.querySelectorAll('.opt[data-q="'+q+'"]').forEach(function(b){b.disabled=true;});
+   if(correct){btn.classList.add("correct");}else{
+     btn.classList.add("wrong");
+     document.querySelector('.opt[data-q="'+q+'"][data-a="1"]').classList.add("correct");
+   }
+   var fb=document.getElementById("fb"+q);
+   fb.textContent=(correct?"✅ 答对了！":"❌ 不对。")+answers[q];
+   fb.classList.add("show");
+   var n=Object.keys(done).length;
+   if(n===3){
+     var c=document.querySelectorAll(".opt.correct").length;
+     var sc=document.getElementById("quizScore");
+     sc.textContent="你答对了 "+c+" / 3 道。" + (c===3?"满分——微调和 RAG 的分工已经分清了。":"记住口诀：缺知识翻书，缺行为微调。");
+     sc.classList.add("show");
+   }
+ });
+});
+</script>
+</body>
+</html>

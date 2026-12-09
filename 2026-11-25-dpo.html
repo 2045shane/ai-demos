@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>人类标注员 · DPO · AI替我说</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;background:#FFFBEB;color:#451A03;line-height:1.6;}
+.wrap{max-width:760px;margin:0 auto;padding:36px 22px 64px;}
+.tag{display:inline-block;background:rgba(180,83,9,.08);border:2px solid rgba(180,83,9,.55);color:#92400E;font-size:15px;font-weight:700;padding:6px 16px;border-radius:999px;}
+h1{font-size:34px;line-height:1.3;font-weight:900;margin-top:18px;letter-spacing:1px;}
+h1 .hl{background:#B45309;color:#FFFBEB;padding:0 10px;border-radius:10px;}
+.def{margin-top:18px;font-size:19px;line-height:1.75;background:#FFFFFF;border:2px solid #E7D9C4;border-left:8px solid #B45309;border-radius:14px;padding:18px 20px;}
+.meta{margin-top:14px;font-size:14px;color:#78716C;}
+.sec{margin-top:36px;}
+.sec h2{font-size:24px;font-weight:900;}
+.sec .hint{font-size:16px;color:#78716C;margin-top:6px;}
+.round{background:#FFFFFF;border:2px solid #E7D9C4;border-radius:16px;padding:20px;margin-top:16px;}
+.round.done{border-color:#B45309;}
+.round .q{font-size:19px;font-weight:800;line-height:1.6;}
+.opts{margin-top:14px;display:flex;flex-direction:column;gap:10px;}
+.opt{border:2px solid #E7D9C4;border-radius:12px;padding:14px 16px;font-size:16px;cursor:pointer;background:#FFFBEB;text-align:left;line-height:1.6;color:#451A03;}
+.opt:hover{border-color:#B45309;}
+.opt.picked{border-color:#B45309;background:#FEF3C7;}
+.opt.other{opacity:.55;}
+.opt:disabled{cursor:default;}
+.bars{margin-top:16px;display:none;}
+.bars.show{display:block;}
+.bar{margin-top:10px;}
+.bar .row{display:flex;justify-content:space-between;font-size:15px;font-weight:800;}
+.bar .track{height:14px;background:#E7D9C4;border-radius:999px;margin-top:6px;overflow:hidden;}
+.bar .fill{height:100%;border-radius:999px;transition:width .5s;}
+.bar .fill.up{background:#B45309;}
+.bar .fill.down{background:#A8A29E;}
+.why{margin-top:12px;font-size:15px;line-height:1.6;color:#92400E;display:none;}
+.why.show{display:block;}
+.meter{margin-top:18px;background:#FFFFFF;border:2px solid #E7D9C4;border-radius:16px;padding:18px 20px;}
+.meter .row{display:flex;justify-content:space-between;font-size:17px;font-weight:800;}
+.meter .val{color:#B45309;font-size:22px;}
+.meter .bar2{height:16px;background:#E7D9C4;border-radius:999px;margin-top:10px;overflow:hidden;}
+.meter .bar2 i{display:block;height:100%;background:linear-gradient(90deg,#D97706,#B45309);border-radius:999px;transition:width .4s;}
+.meter .note{font-size:13px;color:#78716C;margin-top:8px;}
+.quiz{margin-top:14px;background:#FFFFFF;border:2px solid #E7D9C4;border-radius:16px;padding:20px;}
+.quiz .q{font-size:18px;font-weight:800;line-height:1.6;}
+.quiz .opts{margin-top:14px;display:flex;flex-direction:column;gap:10px;}
+.fb{margin-top:12px;font-size:16px;line-height:1.6;display:none;}
+.fb.show{display:block;}
+.end{margin-top:36px;background:#B45309;color:#FFFBEB;border-radius:16px;padding:22px;}
+.end .t{font-size:20px;font-weight:900;}
+.end .d{font-size:16px;line-height:1.75;margin-top:8px;}
+.foot{margin-top:28px;font-size:13px;color:#A8A29E;text-align:center;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<span class="tag">✍️ AI替我说 · DPO 直接偏好优化</span>
+<h1>人类<span class="hl">标注员</span>：<br>你的 3 次选择，就是 DPO 的训练数据</h1>
+<div class="def">直接偏好优化（DPO）：用「选 A 不选 B」的偏好对子训练，提高好答案概率、压低差答案概率，不用奖励模型和强化学习。</div>
+<div class="meta">作者：AI替我说 · 2026-11-25 · 结论来自 DPO 论文与 Llama 3 论文</div>
+
+<div class="sec">
+<h2>🧪 第一步：当 3 次人类标注员</h2>
+<div class="hint">每组两个回答，点一个你更喜欢的，看模型怎么跟着你的口味变。概率为示意。</div>
+<div id="rounds"></div>
+<div class="meter">
+<div class="row"><span>🎯 模型的口音，像你靠拢了多少</span><span class="val" id="meterVal">0%</span></div>
+<div class="bar2"><i id="meterBar" style="width:0%"></i></div>
+<div class="note">示意刻度：你每标一次，模型就往你的偏好靠一分；3 次标完，你的口味就写进了它的概率里。</div>
+</div>
+</div>
+
+<div class="sec">
+<h2>✅ 第二步：测 3 道题，DPO 到底怎么学？</h2>
+<div class="hint">点一个选项，马上告诉你为什么。</div>
+<div id="quizBox"></div>
+</div>
+
+<div class="end">
+<div class="t">📌 一句话总结</div>
+<div class="d">DPO 不训打分员、不用强化学习，直接拿人类的「二选一」当选择题练：好答案概率往上提，差答案往下压。但它只教「怎么说话」，不教新知识——新知识还得靠翻书（RAG）或岗前培训（微调）。</div>
+</div>
+<p class="foot">🤔 如果让你给 AI 的回答打分，你最看重什么：准确、简短，还是有礼貌？</p>
+</div>
+<script>
+var ROUNDS=[
+{q:"1️⃣ 怎么安慰失恋的朋友？",
+ a:"A：别难过了，天涯何处无芳草",
+ b:"B：这几天肯定不好受，想聊聊我都在，你已经做得很好了",
+ good:"b",
+ why:"✅ 人类更喜欢具体、有温度的安慰，而不是一句空话。DPO 记下：B 的概率往上提，A 的往下压。"},
+{q:"2️⃣ 怎么给小朋友解释「下雨」？",
+ a:"A：因为云里的水蒸气遇冷凝结成水滴，达到一定重量就落下来了",
+ b:"B：云朵喝饱了水，变重了，就把水倒下来啦，下次下雨你可以看看云有多黑",
+ good:"b",
+ why:"✅ 对小朋友来说，比喻比术语更好懂。DPO 学的是「对谁说话」，不是「谁更正确」。"},
+{q:"3️⃣ 怎么回老板的深夜消息？",
+ a:"A：收到",
+ b:"B：收到，我明天上午 10 点前把修改版发您",
+ good:"b",
+ why:"✅ 有时间、有行动的回复更让人放心。人类选了 B，DPO 就让模型以后多说这种话。"}
+];
+var QUIZ=[
+{q:"1️⃣ 人类选了 A、没选 B，DPO 会怎么做？",
+ a:"A：把 A 的全文背下来",b:"B：提高 A 的概率、压低 B 的概率",
+ right:"b",why:"✅ 选 B：DPO 不背答案，它调的是概率——好答案以后更容易被说出来，差答案更难。"},
+{q:"2️⃣ DPO 还需要奖励模型给回答打分吗？",
+ a:"A：需要，先打分再训练",b:"B：不需要，模型自己就是打分员",
+ right:"b",why:"✅ 选 B：打分高低能从新旧模型的概率差别里算出来，所以奖励模型这步可以省掉。"},
+{q:"3️⃣ DPO 能教 AI 新知识吗？",
+ a:"A：能，偏好数据里有什么就学什么",b:"B：不能，新知识要翻书（RAG）或微调",
+ right:"b",why:"✅ 选 B：DPO 只对齐「说话方式」，模型不知道的事，它还是不知道——新知识得靠别的办法。"}
+];
+var done=0;
+var box=document.getElementById("rounds");
+ROUNDS.forEach(function(r,i){
+  var d=document.createElement("div");
+  d.className="round"; d.id="round"+i;
+  d.innerHTML='<div class="q">'+r.q+'</div>'
+    +'<div class="opts"><button class="opt" data-v="a">'+r.a+'</button><button class="opt" data-v="b">'+r.b+'</button></div>'
+    +'<div class="bars"><div class="bar"><div class="row"><span>🅰️ 回答 A</span><span class="vA">50%</span></div><div class="track"><div class="fill down" style="width:50%"></div></div></div>'
+    +'<div class="bar"><div class="row"><span>🅱️ 回答 B</span><span class="vB">50%</span></div><div class="track"><div class="fill up" style="width:50%"></div></div></div></div>'
+    +'<div class="why"></div>';
+  box.appendChild(d);
+  var btns=d.querySelectorAll(".opt");
+  btns.forEach(function(b){
+    b.onclick=function(){
+      if(d.classList.contains("done"))return;
+      d.classList.add("done");
+      var v=b.getAttribute("data-v");
+      btns.forEach(function(x){x.disabled=true; if(x!==b)x.classList.add("other");});
+      b.classList.add("picked");
+      var bars=d.querySelector(".bars"); bars.classList.add("show");
+      var vA=d.querySelector(".vA"), vB=d.querySelector(".vB");
+      var fA=d.querySelectorAll(".fill")[0], fB=d.querySelectorAll(".fill")[1];
+      if(v==="a"){vA.textContent="78% ⬆️";vB.textContent="22% ⬇️";fA.style.width="78%";fB.style.width="22%";fA.className="fill up";fB.className="fill down";}
+      else{vA.textContent="22% ⬇️";vB.textContent="78% ⬆️";fA.style.width="22%";fB.style.width="78%";fA.className="fill down";fB.className="fill up";}
+      var w=d.querySelector(".why"); w.textContent=r.why; w.classList.add("show");
+      done++;
+      var pct=Math.round(done/ROUNDS.length*100);
+      document.getElementById("meterVal").textContent=pct+"%";
+      document.getElementById("meterBar").style.width=pct+"%";
+    };
+  });
+});
+var qb=document.getElementById("quizBox");
+QUIZ.forEach(function(q){
+  var d=document.createElement("div");
+  d.className="quiz";
+  d.innerHTML='<div class="q">'+q.q+'</div><div class="opts"><button class="opt">'+q.a+'</button><button class="opt">'+q.b+'</button></div><div class="fb"></div>';
+  qb.appendChild(d);
+  var btns=d.querySelectorAll(".opt"), fb=d.querySelector(".fb");
+  btns.forEach(function(b,idx){
+    b.onclick=function(){
+      if(fb.classList.contains("show"))return;
+      var right=(idx===0?"a":"b")===q.right;
+      b.style.borderColor=right?"#15803D":"#B91C1C";
+      b.style.background=right?"#F0FDF4":"#FEF2F2";
+      btns.forEach(function(x){x.disabled=true;});
+      fb.textContent=q.why; fb.classList.add("show");
+    };
+  });
+});
+</script>
+</body>
+</html>

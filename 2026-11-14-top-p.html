@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>top-p 圈词实验室 · AI替我说</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;background:#F7F2FA;color:#241533;padding:28px 20px 60px;}
+.wrap{max-width:720px;margin:0 auto;}
+header{text-align:center;padding:26px 0 8px;}
+header .tag{display:inline-block;background:#7B1FA2;color:#fff;font-size:15px;font-weight:700;padding:7px 18px;border-radius:999px;letter-spacing:1px;}
+h1{font-size:34px;line-height:1.3;margin-top:16px;font-weight:900;}
+h1 span{color:#7B1FA2;}
+.def{margin-top:16px;font-size:17px;line-height:1.7;color:#4A3A5A;background:#fff;border-left:6px solid #7B1FA2;border-radius:12px;padding:16px 18px;text-align:left;}
+.byline{margin-top:12px;font-size:14px;color:#9A8AA8;}
+.card{background:#fff;border-radius:20px;padding:22px 20px;margin-top:22px;box-shadow:0 6px 20px rgba(45,10,62,.08);}
+.card h2{font-size:21px;font-weight:900;}
+.card .hint{font-size:15px;color:#8A7A99;line-height:1.6;margin-top:6px;}
+.scene{display:flex;gap:10px;margin-top:14px;}
+.scene button{flex:1;border:2px solid #E1BEE7;background:#FBF7FD;color:#7B1FA2;font-size:16px;font-weight:700;padding:12px 6px;border-radius:14px;cursor:pointer;}
+.scene button.on{background:#7B1FA2;border-color:#7B1FA2;color:#fff;}
+.slider-row{margin-top:18px;display:flex;align-items:center;gap:14px;}
+.slider-row output{font-size:30px;font-weight:900;color:#7B1FA2;min-width:86px;text-align:center;}
+input[type=range]{flex:1;accent-color:#7B1FA2;height:8px;}
+.bars{margin-top:18px;display:flex;flex-direction:column;gap:12px;}
+.bar-row{display:grid;grid-template-columns:64px 1fr 52px;align-items:center;gap:10px;font-size:16px;font-weight:700;}
+.bar-track{height:26px;background:#EDE7F0;border-radius:999px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:999px;background:#B9B0C4;transition:width .25s, background .25s;}
+.bar-row.in .bar-fill{background:#7B1FA2;}
+.bar-row.in .word{color:#7B1FA2;}
+.bar-row.out .word,.bar-row.out .pct{color:#B9B0C4;}
+.status{margin-top:16px;background:#F3EAF7;border-radius:14px;padding:14px 16px;font-size:16px;line-height:1.6;font-weight:700;color:#4A148C;}
+.status b{color:#7B1FA2;font-size:19px;}
+.dice-btn{width:100%;margin-top:16px;background:#7B1FA2;color:#fff;border:none;font-size:18px;font-weight:900;padding:15px;border-radius:14px;cursor:pointer;}
+.dice-btn:active{transform:scale(.98);}
+.results{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;min-height:44px;}
+.chip{background:#7B1FA2;color:#fff;font-size:17px;font-weight:700;padding:8px 16px;border-radius:999px;}
+.counts{margin-top:10px;font-size:15px;line-height:1.8;color:#4A3A5A;font-weight:700;}
+.q{margin-top:18px;border-top:2px dashed #E1BEE7;padding-top:16px;}
+.q:first-of-type{border-top:none;padding-top:0;margin-top:14px;}
+.q p{font-size:17px;font-weight:700;line-height:1.55;}
+.opts{margin-top:10px;display:flex;flex-direction:column;gap:8px;}
+.opts button{text-align:left;background:#FBF7FD;border:2px solid #E1BEE7;color:#241533;font-size:16px;font-weight:700;padding:11px 14px;border-radius:12px;cursor:pointer;}
+.opts button.right{border-color:#7B1FA2;background:#EDE0F5;}
+.opts button.wrong{border-color:#D8D0DE;background:#F5F2F7;color:#9A8AA8;}
+.feedback{margin-top:8px;font-size:15px;line-height:1.6;font-weight:700;color:#7B1FA2;display:none;}
+footer{margin-top:26px;background:#2D0A3E;color:#E1BEE7;border-radius:20px;padding:22px 20px;font-size:16px;line-height:1.8;}
+footer b{color:#CE93D8;}
+footer .q2{margin-top:10px;color:#fff;font-weight:900;font-size:17px;}
+.note{font-size:13px;color:#9A8AA8;text-align:center;margin-top:18px;line-height:1.6;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<span class="tag">🎯 AI替我说 · 互动小实验</span>
+<h1>top-p <span>圈词实验室</span> ⭕</h1>
+<p class="def">top-p（核采样）是 AI 选词的「概率预算」：候选词按概率从高到低累加到 p 就停，只在圈里掷骰子，p 越小越稳。</p>
+<p class="byline">作者：AI替我说 · 2026-11-14</p>
+</header>
+
+<div class="card">
+<h2>🎚️ 拖动滑块，看圈子怎么变</h2>
+<p class="hint">先选一句，再拖 p：紫色是在圈里的词，灰色是被切掉的长尾。概率数字为示意。</p>
+<div class="scene">
+<button id="btnA" class="on" onclick="setScene('A')">🌤️ 开放句：今天天气真 ___</button>
+<button id="btnB" onclick="setScene('B')">🏛️ 确定句：中国的首都是 ___</button>
+</div>
+<div class="slider-row">
+<input type="range" id="pSlider" min="0.1" max="1" step="0.05" value="0.9" oninput="render()">
+<output id="pVal">p = 0.9</output>
+</div>
+<div class="bars" id="bars"></div>
+<div class="status" id="status"></div>
+<button class="dice-btn" onclick="rollDice()">🎲 在圈里掷 10 次骰子，看看会抽到谁</button>
+<div class="results" id="results"></div>
+<div class="counts" id="counts"></div>
+</div>
+
+<div class="card">
+<h2>🧠 3 道小测验</h2>
+<div class="q">
+<p>1️⃣ p = 0.1 时，圈里通常有几个词？</p>
+<div class="opts">
+<button onclick="answer(this,false,'p 很小，累加一点点概率就停，圈里常常只剩 1 个词')">A. 很多词，圈子很大</button>
+<button onclick="answer(this,true,'对啦 ✅ p 越小，预算越少，圈里词越少，答案越固定')">B. 很少，常常只剩 1 个词</button>
+<button onclick="answer(this,false,'不对哦，p=0.1 和 p=0.9 圈出来的词数差很多')">C. 和 p=0.9 时一样多</button>
+</div>
+<p class="feedback"></p>
+</div>
+<div class="q">
+<p>2️⃣ 模型对下一个词很有把握时，top-p 的圈子会怎么样？</p>
+<div class="opts">
+<button onclick="answer(this,false,'反了：把握大，一个词就占了绝大部分概率，圈子很小')">A. 变大，能装更多词</button>
+<button onclick="answer(this,true,'对啦 ✅ 比如「首都是 ___」，北京一个词就占约 98%，圈里只有它')">B. 变小，常常只剩 1 个词</button>
+<button onclick="answer(this,false,'圈子大小跟着把握走，不是固定的')">C. 不变，永远一样大</button>
+</div>
+<p class="feedback"></p>
+</div>
+<div class="q">
+<p>3️⃣ OpenAI 官方建议，温度和 top-p 应该怎么调？</p>
+<div class="opts">
+<button onclick="answer(this,false,'官方建议二选一，同时调两个容易互相干扰')">A. 两个一起调，效果更好</button>
+<button onclick="answer(this,true,'对啦 ✅ 官方原话：一般建议改其中一个，而不是两个都改')">B. 只调一个，另一个保持默认</button>
+<button onclick="answer(this,false,'两个都不动也行，但想调的时候只调一个')">C. 两个都不能动</button>
+</div>
+<p class="feedback"></p>
+</div>
+</div>
+
+<footer>
+<b>📌 一句话记住：</b>p 是预算，圈是范围——圈越小越稳，越大越敢想；要准就调小，要脑洞就调大。<br>
+<div class="q2">🤔 你平时用 AI，是更怕它「跑偏」，还是更怕它「死板」？</div>
+</footer>
+<p class="note">本页由 AI 辅助制作 · 概率数字为示意 · 原理参考 Holtzman 等 2020 年论文及 OpenAI 公开文档</p>
+</div>
+
+<script>
+const SCENES = {
+  A: {sentence: "今天天气真 ___", words: [["好",40],["不错",30],["糟糕",15],["晴朗",8],["诡异",4],["其他",3]]},
+  B: {sentence: "中国的首都是 ___", words: [["北京",98],["南京",1],["西安",0.5],["其他",0.5]]}
+};
+let scene = "A";
+function setScene(s){
+  scene = s;
+  document.getElementById("btnA").className = s==="A" ? "on" : "";
+  document.getElementById("btnB").className = s==="B" ? "on" : "";
+  document.getElementById("results").innerHTML = "";
+  document.getElementById("counts").innerHTML = "";
+  render();
+}
+function nucleus(p){
+  const ws = SCENES[scene].words;
+  let cum = 0, keep = [];
+  for (const [w, prob] of ws){
+    keep.push([w, prob]);
+    cum += prob;
+    if (cum >= p * 100) break;
+  }
+  return {keep, cum};
+}
+function render(){
+  const p = parseFloat(document.getElementById("pSlider").value);
+  document.getElementById("pVal").textContent = "p = " + p.toFixed(2).replace(/0$/,"");
+  const ws = SCENES[scene].words;
+  const {keep, cum} = nucleus(p);
+  const kept = new Set(keep.map(x => x[0]));
+  const maxP = ws[0][1];
+  document.getElementById("bars").innerHTML = ws.map(([w, prob]) => {
+    const inn = kept.has(w);
+    return `<div class="bar-row ${inn ? "in" : "out"}"><span class="word">${w}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.max(prob / maxP * 100, 4)}%"></div></div><span class="pct">${prob}%</span></div>`;
+  }).join("");
+  document.getElementById("status").innerHTML =
+    `「${SCENES[scene].sentence}」· p = ${p.toFixed(2).replace(/0$/,"")} → 圈里 <b>${keep.length} 个词</b>（${keep.map(x=>x[0]).join("、")}），累计概率 <b>${cum}%</b>；圈外 ${ws.length - keep.length} 个词出局 ✂️`;
+}
+function rollDice(){
+  const p = parseFloat(document.getElementById("pSlider").value);
+  const {keep} = nucleus(p);
+  const total = keep.reduce((s, x) => s + x[1], 0);
+  const picks = [], tally = {};
+  for (let i = 0; i < 10; i++){
+    let r = Math.random() * total, acc = 0, pick = keep[keep.length-1][0];
+    for (const [w, prob] of keep){ acc += prob; if (r <= acc){ pick = w; break; } }
+    picks.push(pick);
+    tally[pick] = (tally[pick] || 0) + 1;
+  }
+  document.getElementById("results").innerHTML = picks.map(w => `<span class="chip">${w}</span>`).join("");
+  document.getElementById("counts").innerHTML = "10 次结果统计：" + Object.entries(tally).map(([w, n]) => `${w} × ${n}`).join(" · ") + "（每次都在圈里抽，圈外永远抽不到）";
+}
+function answer(btn, ok, msg){
+  const q = btn.closest(".q");
+  q.querySelectorAll(".opts button").forEach(b => { b.disabled = true; });
+  btn.className = ok ? "right" : "wrong";
+  if (!ok){ q.querySelectorAll(".opts button").forEach(b => { if (b.getAttribute("onclick").includes("true")) b.className = "right"; }); }
+  const fb = q.querySelector(".feedback");
+  fb.style.display = "block";
+  fb.textContent = msg;
+}
+render();
+</script>
+</body>
+</html>

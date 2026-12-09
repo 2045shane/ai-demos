@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 怎么把文字切成 token？BPE 合并小实验 | AI替我说</title>
+<meta name="description" content="Token 是大模型读写文字的基本单位，主流切法 BPE 反复把最常挨着的两块合成一块，所以字数不等于 token 数。">
+<meta name="author" content="AI替我说">
+<style>
+:root{--bg:#FAFBEF;--card:#fff;--pale:#EEF3D2;--mn:#5E7010;--light:#C8D67A;--deep:#2F3A06;--sub:#7A7D62;--acc:#4338CA;--accp:#E0DEFC}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--deep);font-family:-apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif;line-height:1.7}
+.wrap{max-width:760px;margin:0 auto;padding:24px 18px 60px}
+h1{font-size:28px;margin:8px 0 4px}h2{font-size:21px;color:var(--mn);margin:28px 0 8px}
+.def{background:var(--mn);color:#fff;border-radius:16px;padding:16px 18px;font-size:17px;font-weight:600}
+.meta{color:var(--sub);font-size:14px;margin:6px 0 18px}
+.box{background:var(--card);border:3px solid var(--light);border-radius:18px;padding:16px;margin:12px 0}
+textarea{width:100%;font-size:17px;padding:10px;border-radius:12px;border:2px solid var(--light);font-family:inherit;resize:vertical}
+button{background:var(--mn);color:#fff;border:0;border-radius:12px;padding:10px 16px;font-size:16px;font-weight:600;margin:8px 8px 0 0;cursor:pointer}
+button.alt{background:var(--acc)}button.ghost{background:var(--pale);color:var(--deep)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{padding:4px 9px;border-radius:9px;color:#fff;font-weight:700;font-size:17px;white-space:pre}
+.stat{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}.stat div{background:var(--pale);border-radius:12px;padding:8px 14px}
+.stat b{font-size:22px;color:var(--mn)}
+.log{font-size:15px;color:var(--sub);max-height:180px;overflow:auto;margin-top:8px}
+.new{outline:3px solid var(--acc);outline-offset:1px}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{border-bottom:1px solid var(--light);padding:8px 4px;text-align:left;vertical-align:top}
+.note{background:var(--accp);border-radius:14px;padding:12px 14px;font-size:15px}
+footer{color:var(--sub);font-size:14px;margin-top:30px}
+</style>
+</head>
+<body><div class="wrap">
+<h1>AI 怎么把文字切成 token？</h1>
+<p class="def">Token 是大模型读写文字的基本单位，主流切法 BPE 反复把最常挨着的两块合成一块，所以字数不等于 token 数。</p>
+<p class="meta">作者：AI替我说 ｜ 日期：2026-11-05</p>
+
+<h2>🧪 动手玩：一步步合并</h2>
+<div class="box">
+<p style="margin:0 0 8px">输入一段话（多重复几个词效果更明显），先拆成单个字符，再按「哪两块最常挨着就合并」一步步走。</p>
+<textarea id="txt" rows="3">我爱学习，学习使我快乐。人工智能爱学习，我也爱人工智能。</textarea>
+<div>
+<button class="ghost" onclick="pick(0)">例子：中文</button>
+<button class="ghost" onclick="pick(1)">例子：英文</button>
+</div>
+<div>
+<button onclick="reset()">① 拆成最小的块</button>
+<button class="alt" onclick="step()">② 合并一步</button>
+<button onclick="runAll()">一直合并到底</button>
+</div>
+<div class="stat"><div>字符数 <b id="nc">0</b></div><div>当前块数 <b id="nt">0</b></div><div>已合并 <b id="nm">0</b> 次</div></div>
+<div class="chips" id="out"></div>
+<div class="log" id="log"></div>
+</div>
+<p class="note">说明：真实的分词器是在海量文本上提前学好合并规则（还会先把文字变成字节），这里只用你输入的这一段来演示同一个思路，所以切出来的块是示意。</p>
+
+<h2>📏 真实切法对照（tiktoken 实测）</h2>
+<div class="box">
+<table>
+<tr><th>文字</th><th>GPT-4o 用的 o200k</th><th>GPT-4 用的 cl100k</th></tr>
+<tr><td>Hello, how are you today?（25 个字符）</td><td>7 块：Hello | , | how | are | you | today | ?</td><td>7 块</td></tr>
+<tr><td>strawberry</td><td>3 块：st | raw | berry</td><td>3 块：str | aw | berry</td></tr>
+<tr><td>我爱学习人工智能（8 个字）</td><td>5 块：我 | 爱 | 学习 | 人工 | 智能</td><td>11 块（部分汉字被拆成字节碎片）</td></tr>
+<tr><td>今天天气真不错，我们去公园散步吧。（17 个字符）</td><td>13 块</td><td>20 块</td></tr>
+</table>
+<p style="font-size:14px;color:var(--sub);margin:8px 0 0">用 OpenAI 开源的 tiktoken 库在 2026-11-05 实测；o200k 词表大小 200019。</p>
+</div>
+
+<h2>📌 为什么值得知道</h2>
+<div class="box">
+<p style="margin:0">● 大模型接口按 token 计费，上下文窗口也按 token 算，而不是按字数。<br>
+● OpenAI 的经验值：英文 1 token 约等于 4 个字母、约 3/4 个单词；其他语言没有固定比例。<br>
+● 同一段话，换一个模型、换一种语言，切出的块数都可能不同。<br>
+● 模型看到的是块而不是单个字母，这常被用来解释它为什么数字母容易出错。</p>
+</div>
+<p><b>想一想：</b>如果一种语言的常用词在词表里都有现成的块，用它写同样的意思，会更省 token 吗？</p>
+<footer>本页由 AI 辅助制作（vibe coding）。参考：OpenAI 帮助中心《Understanding and counting tokens》、openai/tiktoken。作者：AI替我说 · 2026-11-05</footer>
+</div>
+<script>
+const EX=["我爱学习，学习使我快乐。人工智能爱学习，我也爱人工智能。","low lower lowest slow slower slowest newer newest"];
+const COL=["#5E7010","#4338CA","#8CA028","#6E64DC","#2F3A06"];
+let toks=[],merges=0,newSet=new Set();
+const $=id=>document.getElementById(id);
+function pick(i){$("txt").value=EX[i];reset()}
+function reset(){toks=Array.from($("txt").value);merges=0;newSet=new Set();$("log").innerHTML="";render()}
+function step(){
+ if(!toks.length)reset();
+ const cnt=new Map();
+ for(let i=0;i<toks.length-1;i++){const k=toks[i]+"\u0000"+toks[i+1];cnt.set(k,(cnt.get(k)||0)+1)}
+ let best=null,bc=1;for(const [k,c] of cnt){if(c>bc){bc=c;best=k}}
+ if(!best){$("log").innerHTML="没有出现 2 次以上的相邻对了，合并结束。<br>"+$("log").innerHTML;return false}
+ const [a,b]=best.split("\u0000"),m=a+b,nt=[];
+ for(let i=0;i<toks.length;i++){if(i<toks.length-1&&toks[i]===a&&toks[i+1]===b){nt.push(m);i++}else nt.push(toks[i])}
+ toks=nt;merges++;newSet=new Set([m]);
+ $("log").innerHTML=`第 ${merges} 步：「${a}」+「${b}」挨着出现 ${bc} 次 → 合成「${m}」<br>`+$("log").innerHTML;
+ render();return true}
+function runAll(){let n=0;while(step()&&n<200)n++}
+function render(){
+ $("nc").textContent=Array.from($("txt").value).length;$("nt").textContent=toks.length;$("nm").textContent=merges;
+ $("out").innerHTML=toks.map((t,i)=>`<span class="chip${newSet.has(t)?" new":""}" style="background:${COL[i%COL.length]}">${t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/ /g,"␣")}</span>`).join("")}
+reset();
+</script>
+</body></html>

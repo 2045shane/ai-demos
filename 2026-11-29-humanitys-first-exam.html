@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Humanity's First Exam：你来当考官 🧪 | AI替我说</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;background:#ECFEFF;color:#0F172A;line-height:1.6;}
+.wrap{max-width:720px;margin:0 auto;padding:28px 20px 48px;}
+.tag{display:inline-block;background:rgba(14,116,144,.07);border:2px solid rgba(14,116,144,.5);color:#0E7490;font-size:14px;font-weight:700;padding:6px 14px;border-radius:999px;}
+h1{font-size:30px;line-height:1.35;font-weight:900;margin:16px 0 8px;letter-spacing:1px;}
+h1 .hl{background:#0E7490;color:#fff;padding:0 10px;border-radius:10px;transform:rotate(-1.5deg);display:inline-block;}
+.def{background:#fff;border:2px solid #A5F3FC;border-radius:18px;padding:18px 20px;font-size:17px;font-weight:700;line-height:1.7;margin:18px 0;}
+.def b{color:#0E7490;}
+.meta{color:#475569;font-size:14px;}
+.card{background:#fff;border:2px solid #A5F3FC;border-radius:18px;padding:20px;margin-top:20px;}
+.card h2{font-size:20px;margin-bottom:6px;}
+.card p{font-size:15px;color:#475569;}
+.stars{font-size:44px;letter-spacing:6px;text-align:center;background:#ECFEFF;border-radius:14px;padding:18px 10px;margin:14px 0;line-height:1.4;}
+.stars .row{display:block;}
+.var-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;}
+.var{border:2px solid #A5F3FC;border-radius:16px;padding:14px 12px;text-align:center;cursor:pointer;background:#fff;font-family:inherit;}
+.var .vlab{font-size:15px;font-weight:800;color:#0E7490;}
+.var .vstars{font-size:30px;letter-spacing:2px;margin:8px 0 4px;line-height:1.3;}
+.var .vstars .row{display:block;}
+.var .vans{font-size:15px;font-weight:700;color:#475569;min-height:24px;}
+.var .vans .ok{color:#15803D;}
+.var .vans .no{color:#B91C1C;}
+.var.done{border-color:#0E7490;background:#F0FDFA;}
+.var.fail.done{border-color:#FCA5A5;background:#FFF1F2;}
+.score{margin-top:20px;}
+.score .row{display:flex;justify-content:space-between;font-size:16px;font-weight:700;padding:8px 0;border-bottom:1px dashed #CBD5E1;}
+.score .row:last-child{border-bottom:none;}
+.score .big{font-size:22px;color:#0E7490;font-weight:900;}
+.score .zero{font-size:22px;color:#B91C1C;font-weight:900;}
+.note{font-size:14px;color:#475569;margin-top:14px;}
+.btns{display:flex;gap:12px;margin-top:14px;}
+button{flex:1;border:2px solid #0E7490;background:#fff;color:#0E7490;font-size:16px;font-weight:800;padding:12px 8px;border-radius:14px;cursor:pointer;font-family:inherit;}
+button.on{background:#0E7490;color:#fff;}
+.fact{background:#155E75;color:#ECFEFF;border-radius:18px;padding:20px;margin-top:20px;font-size:16px;line-height:1.8;}
+.fact b{color:#FACC15;}
+.end{margin-top:24px;background:#0F172A;color:#F1F5F9;border-radius:18px;padding:20px;font-size:16px;line-height:1.8;}
+.end b{color:#FACC15;}
+.foot{margin-top:20px;font-size:13px;color:#94A3B8;text-align:center;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="tag">AI替我说 · 模型评测 📝</div>
+<h1>你来当考官，数一数<span class="hl">星星</span></h1>
+<div class="def">新考卷 Humanity's First Exam：同一道题出 4 个变体，4 个全对才得分，考的是模型「<b>每次都答对</b>」的可靠性，而不是「答对一次」的运气。</div>
+<div class="meta">作者：AI替我说 · 2026-11-29 · 网页内演示数值为示意</div>
+
+<div class="card">
+<h2>⭐ 一道基础题：图里有几颗星星？</h2>
+<p>点开 4 个变体，看 AI（示意）怎么答。变体只换样子不换逻辑：换个数、换个排法、混进一个月亮。</p>
+<div class="var-grid" id="grid"></div>
+<div class="score" id="score"></div>
+<p class="note">💡 family pass⁴ 的规矩：4 个变体全对才得分，错 1 个，整组 0 分。点「再出一组题」，翻车的变体可能换一个——这就是「不稳定」。</p>
+<div class="btns"><button id="again">🔄 再出一组题</button></div>
+</div>
+
+<div class="fact">📊 <b>真实成绩：</b>Humanity's First Exam 上，最强的 5 个模型单次答题 96%–98%，4 个变体全对平均只剩 <b>85.6%</b>，最高 92.4%。约 73% 的错出在「看错」上：看错位置或路径 31%，数错东西 23%。</div>
+
+<div class="end">记住一句话：<b>单次满分是运气，次次答对是实力。</b>下次看到「AI 考了 98 分」，先问一句：换个问法，它还稳吗？<br>🤔 AI 连基础题都不能次次答对，你敢把它用在重要的事上吗？</div>
+<div class="foot">AI替我说 · 2026-11-29 · 原理参考 Google DeepMind Humanity's First Exam 技术报告公开资料</div>
+</div>
+<script>
+var VARIANTS = [
+  {label:"变体 1 · 一排 5 颗", stars:"⭐⭐⭐⭐⭐", rows:["⭐⭐⭐⭐⭐"], correct:5, wrong:4, note:"换个数"},
+  {label:"变体 2 · 一排 6 颗", stars:"⭐⭐⭐⭐⭐⭐", rows:["⭐⭐⭐⭐⭐⭐"], correct:6, wrong:5, note:"换个数"},
+  {label:"变体 3 · 两排 5 颗", stars:"⭐⭐⭐ ⭐⭐", rows:["⭐⭐⭐","⭐⭐"], correct:5, wrong:4, note:"换个排法"},
+  {label:"变体 4 · 5 颗星 + 月亮", stars:"⭐⭐⭐⭐⭐🌙", rows:["⭐⭐⭐⭐⭐","🌙"], correct:5, wrong:6, note:"混进干扰项"}
+];
+var failIdx = 2, revealed = [false,false,false,false];
+function render(){
+  var g = document.getElementById("grid");
+  g.innerHTML = "";
+  VARIANTS.forEach(function(v, i){
+    var d = document.createElement("button");
+    d.className = "var" + (revealed[i] ? " done" : "") + (revealed[i] && i === failIdx ? " fail" : "");
+    var rows = v.rows.map(function(r){ return '<span class="row">' + r + '</span>'; }).join("");
+    var ans = "";
+    if(revealed[i]){
+      ans = i === failIdx
+        ? '<span class="no">AI 答：' + v.wrong + ' ❌（正确答案 ' + v.correct + '）</span>'
+        : '<span class="ok">AI 答：' + v.correct + ' ✅</span>';
+    } else {
+      ans = "点我看 AI 怎么答";
+    }
+    d.innerHTML = '<div class="vlab">' + v.label + '</div><div class="vstars">' + rows + '</div><div class="vans">' + ans + '</div>';
+    d.onclick = function(){ revealed[i] = true; render(); };
+    g.appendChild(d);
+  });
+  var n = revealed.filter(Boolean).length;
+  var ok = 0;
+  revealed.forEach(function(r, i){ if(r && i !== failIdx) ok++; });
+  var s = document.getElementById("score");
+  var verdict = "";
+  if(n === 4){
+    verdict = '<div class="row"><span>family pass⁴（4 变体全对才得分）</span><span class="zero">0 分</span></div>' +
+      '<div class="row"><span>结论</span><span>错 1 个变体，整组 0 分</span></div>';
+  }
+  s.innerHTML = '<div class="row"><span>已揭晓</span><span>' + n + ' / 4 个变体</span></div>' +
+    '<div class="row"><span>单次得分</span><span class="big">' + (n === 0 ? '待揭晓' : ok + ' / 4（' + Math.round(ok/4*100) + '%）') + '</span></div>' + verdict;
+}
+document.getElementById("again").onclick = function(){
+  failIdx = Math.floor(Math.random()*4);
+  revealed = [false,false,false,false];
+  render();
+};
+render();
+</script>
+</body>
+</html>

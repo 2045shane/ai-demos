@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>工具调用是什么？同一问题开关工具对照 | AI替我说</title>
+<meta name="description" content="工具调用（Function Calling）是模型向应用发出「点菜」请求的机制：模型不自己执行，应用执行工具后再把结果送回，模型才组织最终回答。">
+<meta name="author" content="AI替我说">
+<style>
+:root{--bg:#ECFEFF;--card:#fff;--pale:#CFFAFE;--mn:#0891B2;--light:#67E8F9;--deep:#083344;--sub:#5E7A84;--acc:#D97706;--accp:#FEF3C7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--deep);font-family:-apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif;line-height:1.7}
+.wrap{max-width:760px;margin:0 auto;padding:24px 18px 60px}
+h1{font-size:28px;margin:8px 0 4px}h2{font-size:21px;color:var(--mn);margin:28px 0 8px}
+.def{background:var(--mn);color:#fff;border-radius:16px;padding:16px 18px;font-size:17px;font-weight:600}
+.meta{color:var(--sub);font-size:14px;margin:6px 0 18px}
+.box{background:var(--card);border:3px solid var(--light);border-radius:18px;padding:16px;margin:12px 0}
+label{display:block;font-size:14px;color:var(--sub);margin:10px 0 4px}
+textarea,input[type=text],select{width:100%;font-size:16px;padding:10px;border-radius:12px;border:2px solid var(--light);font-family:inherit;resize:vertical}
+button{background:var(--mn);color:#fff;border:0;border-radius:12px;padding:10px 16px;font-size:16px;font-weight:600;margin:8px 8px 0 0;cursor:pointer}
+button.alt{background:var(--acc)}button.ghost{background:var(--pale);color:var(--deep)}
+.toggle{display:flex;align-items:center;gap:12px;background:var(--pale);border-radius:14px;padding:12px 14px;margin:8px 0}
+.toggle input{width:22px;height:22px}
+.out{white-space:pre-wrap;background:var(--accp);border-radius:14px;padding:14px;margin-top:12px;min-height:80px;font-size:15px}
+.step{background:var(--card);border-left:6px solid var(--mn);border-radius:8px;padding:10px 12px;margin:8px 0;font-size:14px}
+.step.acc{border-left-color:var(--acc)}
+.tag{display:inline-block;background:var(--mn);color:#fff;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;margin-bottom:8px}
+.note{background:var(--pale);border-radius:14px;padding:12px 14px;font-size:15px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.presets button{background:var(--pale);color:var(--deep);font-size:14px;padding:8px 12px}
+footer{color:var(--sub);font-size:14px;margin-top:30px}
+code{background:var(--pale);padding:1px 6px;border-radius:6px;font-size:13px}
+</style>
+</head>
+<body><div class="wrap">
+<h1>工具调用是什么？</h1>
+<p class="def">工具调用是模型向应用发出「点菜」请求的机制：它不自己执行，只给出工具名和参数；应用真正去查、去做，再把结果送回，模型才组织最终回答。</p>
+<p class="meta">作者：AI替我说 ｜ 日期：2026-11-07</p>
+
+<h2>🧪 动手玩：同一问题，开关工具</h2>
+<div class="box">
+<p style="margin:0 0 8px">下面全是<strong>本地示意</strong>，不是真实天气 API，也不是真实大模型调用。用来体会「有没有菜单」时回答从哪来。</p>
+<div class="toggle">
+  <input type="checkbox" id="toolOn" checked>
+  <label for="toolOn" style="margin:0;font-size:16px;color:var(--deep);font-weight:700">提供天气工具 get_weather（开=有菜单）</label>
+</div>
+<label>预设问题（点一下填入）</label>
+<div class="presets">
+  <button type="button" onclick="setQ('明天北京天气怎么样？')">明天北京天气</button>
+  <button type="button" onclick="setQ('上海今天适合户外吗？')">上海适不适合户外</button>
+  <button type="button" onclick="setQ('查一下示意快递 SF123456789 到哪了')">示意查快递</button>
+</div>
+<label>用户问题</label>
+<input type="text" id="q" value="明天北京天气怎么样？">
+<div>
+<button onclick="run()">生成示意流程</button>
+<button class="ghost" onclick="resetAll()">重置</button>
+</div>
+<div class="out" id="out"><span style="color:var(--sub)">打开或关掉工具，再点「生成示意流程」→</span></div>
+</div>
+<p class="note">说明：真实产品里，模型会根据工具清单决定是否发出 tool call；这里用固定模板演示「关工具就瞎编 / 开工具就先点菜」的差别。</p>
+
+<h2>📌 知识点小结</h2>
+<div class="box">
+<p style="margin:0">● 工具调用（Function Calling / tool calling）= 模型发出请求，应用执行。<br>
+● 典型五步：给菜单 → 模型点菜 → 应用执行 → 结果回传 → 模型说话。<br>
+● 官方文档写明：API 不会替你执行函数，要由你的代码执行。<br>
+● 和智能体：工具调用是「打电话」机制；Agent 通常还要记忆与循环。<br>
+● 工具结果也可能错或过时，重要信息仍要核对。</p>
+</div>
+<p><b>想一想：</b>如果你只能给常用 AI 挂 3 个工具，你会挂哪 3 个？为什么？</p>
+<footer>本页由 AI 辅助制作（vibe coding）。参考：OpenAI 公开文档《Function calling》《Using tools》。作者：AI替我说 · 2026-11-07</footer>
+</div>
+<script>
+const WEATHER={
+  "北京":{temp:12,unit:"C",cond:"多云",wind:"北风 2 级",note:"示意数据，非实时"},
+  "上海":{temp:18,unit:"C",cond:"小雨",wind:"东风 3 级",note:"示意数据，非实时"},
+  "默认":{temp:15,unit:"C",cond:"晴间多云",wind:"微风",note:"示意数据，非实时"}
+};
+const EXPRESS={id:"SF123456789",status:"运输中",city:"武汉转运中心",note:"示意数据"};
+function setQ(t){document.getElementById("q").value=t}
+function resetAll(){
+  document.getElementById("toolOn").checked=true;
+  document.getElementById("q").value="明天北京天气怎么样？";
+  document.getElementById("out").innerHTML='<span style="color:var(--sub)">打开或关掉工具，再点「生成示意流程」→</span>';
+}
+function cityOf(q){
+  if(q.includes("北京"))return "北京";
+  if(q.includes("上海"))return "上海";
+  return "默认";
+}
+function run(){
+  const q=document.getElementById("q").value.trim()||"明天北京天气怎么样？";
+  const on=document.getElementById("toolOn").checked;
+  const out=document.getElementById("out");
+  if(q.includes("快递")||q.includes("SF")){
+    if(!on){
+      out.innerHTML=`<span class="tag">工具关闭 · 示意瞎编</span>\n「您的快递已经到了楼下，请尽快取件。」\n\n⚠️ 没有查单工具时，模型只能猜——语气可能很稳，内容可能全错。`;
+      return;
+    }
+    out.innerHTML=`<span class="tag">工具开启 · 示意流程</span>
+<div class="step"><b>① 菜单里有</b> get_express(tracking_id)</div>
+<div class="step acc"><b>② 模型点菜（tool call 示意）</b>\n<code>{"name":"get_express","arguments":{"tracking_id":"SF123456789"}}</code></div>
+<div class="step"><b>③ 应用执行</b> → 返回示意 JSON\n<code>${JSON.stringify(EXPRESS)}</code></div>
+<div class="step"><b>④⑤ 回传后模型回答</b>\n根据回传：运单 ${EXPRESS.id} 目前「${EXPRESS.status}」，最新节点在「${EXPRESS.city}」。（${EXPRESS.note}）</div>`;
+    return;
+  }
+  const city=cityOf(q);
+  const w=WEATHER[city];
+  if(!on){
+    out.innerHTML=`<span class="tag">工具关闭 · 示意瞎编</span>\n「${city==="默认"?"当地":city}明天大概 28°C，万里无云，特别适合出门。」\n\n⚠️ 没给天气工具时，模型可能用训练记忆里的「典型好天气」拼一句——听着专业，未必是今天。`;
+    return;
+  }
+  out.innerHTML=`<span class="tag">工具开启 · 示意流程</span>
+<div class="step"><b>① 菜单里有</b> get_weather(location)</div>
+<div class="step acc"><b>② 模型点菜（tool call 示意）</b>\n<code>{"name":"get_weather","arguments":{"location":"${city==="默认"?"用户所在地":city}"}}</code></div>
+<div class="step"><b>③ 应用执行</b> → 返回示意 JSON\n<code>${JSON.stringify(w)}</code></div>
+<div class="step"><b>④⑤ 回传后模型回答</b>\n根据回传：${city==="默认"?"当地":city}示意天气 ${w.cond}，气温约 ${w.temp}°${w.unit}，${w.wind}。${city==="上海"?"有小雨的话，户外记得带伞。":"整体还算温和。"}\n（${w.note}）</div>`;
+}
+</script>
+</body>
+</html>

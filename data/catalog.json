@@ -91,6 +91,375 @@
       "cover": "film"
     },
     {
+      "title": "AI 聊天记录怎么导出？",
+      "description": "AI 聊天记录存在账号里，导出就是把它下载一份到自己电脑。动手把同一段对话切换成 JSON、Markdown、网页三种样子，并模拟删除后只剩归档。",
+      "date": "2026-10-29",
+      "category": "系统与应用",
+      "url": "2026-10-29-ai-chat-export.html",
+      "type": "experiment",
+      "cover": "stack"
+    },
+    {
+      "title": "AI「深度思考」是什么？推理模型先想再答",
+      "description": "深度思考（推理模型）就是让 AI 回答前先写一段思考草稿：拆小步、验算、换思路；难题更准，但更慢、更费 token。",
+      "date": "2026-10-30",
+      "category": "基础概念",
+      "url": "2026-10-30-reasoning-models.html",
+      "type": "experiment",
+      "cover": "loop"
+    },
+    {
+      "title": "AI 图生图「重绘强度」是什么？",
+      "description": "重绘强度是 AI 图生图里决定改动多少的参数：先给原图加噪点，再按文字描述去噪重画，强度越高原图线索越少、越不像原图。",
+      "date": "2026-10-31",
+      "category": "系统与应用",
+      "url": "2026-10-31-image-to-image-strength.html",
+      "type": "experiment",
+      "cover": "film"
+    },
+    {
+      "title": "AI 怎么看懂图片？把图切成小方块来读",
+      "description": "多模态 AI 看图时，先把图片缩放，再切成固定大小的小方块，每块转成一串数字，像文字 token 一样和问题一起读。",
+      "date": "2026-11-01",
+      "category": "基础概念",
+      "url": "2026-11-01-how-ai-sees-images.html",
+      "type": "experiment",
+      "cover": "window"
+    },
+    {
+      "title": "大模型量化是什么？把数字存粗一点",
+      "description": "量化是把大模型的参数用更少的位数存储，比如从 16 位压到 4 位，权重体积约变为四分之一。",
+      "date": "2026-11-02",
+      "category": "基础概念",
+      "url": "2026-11-02-model-quantization.html",
+      "type": "experiment",
+      "cover": "bars"
+    },
+    {
+      "title": "向量（Embedding）是什么？AI 怎么按意思搜东西",
+      "description": "向量（Embedding）是把一句话变成一长串数字，意思越像数字越接近。对比按字面搜和按意思搜，看意思地图。",
+      "date": "2026-11-03",
+      "category": "基础概念",
+      "url": "2026-11-03-text-embeddings.html",
+      "type": "experiment",
+      "cover": "quote"
+    },
+    {
+      "title": "AI 怎么把文字切成 token？BPE 合并小实验",
+      "description": "Token 是大模型读写文字的基本单位，主流切法 BPE 反复把最常挨着的两块合成一块，所以字数不等于 token 数。",
+      "date": "2026-11-05",
+      "category": "基础概念",
+      "url": "2026-11-05-ai-tokenization.html",
+      "type": "experiment",
+      "cover": "stack"
+    },
+    {
+      "title": "系统提示词是什么？同一问题三种人设对照",
+      "description": "系统提示词是对话开始前给模型的站立说明书：角色、语气、规则、输出格式。同一用户问题换人设，回答气质会完全不同。",
+      "date": "2026-11-06",
+      "category": "基础概念",
+      "url": "2026-11-06-system-prompt.html",
+      "type": "experiment",
+      "cover": "tag"
+    },
+    {
+      "title": "工具调用是什么？同一问题开关工具对照",
+      "description": "工具调用（Function Calling）是模型向应用发出请求的机制：模型不自己执行，应用执行工具后再把结果送回模型。",
+      "date": "2026-11-07",
+      "category": "系统与应用",
+      "url": "2026-11-07-function-calling.html",
+      "type": "experiment",
+      "cover": "plug"
+    },
+    {
+      "title": "MCP 模型上下文协议：AI 应用接工具的统一插头",
+      "description": "MCP（Model Context Protocol）是让 AI 应用用同一套约定去接外部工具和数据源的开放协议，像统一的插头。",
+      "date": "2026-11-08",
+      "category": "系统与应用",
+      "url": "2026-11-08-model-context-protocol.html",
+      "type": "experiment",
+      "cover": "plug"
+    },
+    {
+      "title": "机器翻译为什么不是查词典",
+      "description": "机器翻译不是逐词查词典：它先读完整句话，再根据上下文挑选词义，所以同一个英文词在不同句子里会翻成不同意思。",
+      "date": "2026-11-09",
+      "category": "基础概念",
+      "url": "2026-11-09-machine-translation-context.html",
+      "type": "experiment",
+      "cover": "book"
+    },
+    {
+      "title": "混合专家 MoE：路由器怎么给每个词派专家",
+      "description": "混合专家（MoE）是一个大模型里住着多个专家网络：路由器给每个词打分，只叫醒最对口的几个专家干活，其他人休息。",
+      "date": "2026-11-10",
+      "category": "基础概念",
+      "url": "2026-11-10-mixture-of-experts.html",
+      "type": "experiment",
+      "cover": "loop"
+    },
+    {
+      "title": "AI 幻觉：一本正经地编",
+      "description": "AI 幻觉，就是大模型一本正经地编出看似合理、实则错误的内容，它只求「说得像」不求「说得对」，目前无法彻底消除。",
+      "date": "2026-11-11",
+      "category": "安全与风险",
+      "url": "2026-11-11-ai-hallucination.html",
+      "type": "experiment",
+      "cover": "shield"
+    },
+    {
+      "title": "PDF 涂黑≠删除：黑块扒一扒",
+      "description": "盖住不等于删掉：许多 PDF「涂黑」只是盖了一层黑块，底下文字还能被复制或提取出来。",
+      "date": "2026-11-12",
+      "category": "安全与风险",
+      "url": "2026-11-12-pdf-redaction.html",
+      "type": "experiment",
+      "cover": "shield"
+    },
+    {
+      "title": "温度滑块：AI 说话有多随性",
+      "description": "温度是控制大模型回答随机性的参数，范围大约 0 到 2：越低回答越固定，越高越发散。",
+      "date": "2026-11-13",
+      "category": "基础概念",
+      "url": "2026-11-13-ai-temperature.html",
+      "type": "experiment",
+      "cover": "bars"
+    },
+    {
+      "title": "top-p 圈词：概率预算怎么用",
+      "description": "top-p（核采样）是 AI 选词的「概率预算」：候选词按概率从高到低累加到 p 就停，只在圈里掷骰子，p 越小越稳。",
+      "date": "2026-11-14",
+      "category": "基础概念",
+      "url": "2026-11-14-top-p.html",
+      "type": "experiment",
+      "cover": "bars"
+    },
+    {
+      "title": "RAG 开卷考试：先翻书再答题",
+      "description": "RAG（检索增强生成）指大模型回答前，先从资料库检索相关片段，再交给模型作答，像开卷考试。",
+      "date": "2026-11-15",
+      "category": "系统与应用",
+      "url": "2026-11-15-rag.html",
+      "type": "experiment",
+      "cover": "book"
+    },
+    {
+      "title": "注意力机制：AI 读句子时眼睛在看谁",
+      "description": "注意力机制让每个词带上查询、键、值，互相打分后再加权混合，算出句子里谁和谁关系近。",
+      "date": "2026-11-16",
+      "category": "基础概念",
+      "url": "2026-11-16-attention.html",
+      "type": "experiment",
+      "cover": "window"
+    },
+    {
+      "title": "KV 缓存：AI 的草稿本有多厚",
+      "description": "KV 缓存是大模型写字时的草稿本：每个词算好的键值先存起来，新词只算自己那份，不用把旧词全重算一遍。",
+      "date": "2026-11-17",
+      "category": "基础概念",
+      "url": "2026-11-17-kv-cache.html",
+      "type": "experiment",
+      "cover": "stack"
+    },
+    {
+      "title": "RLHF：AI 是怎么学会说人话的",
+      "description": "RLHF（人类反馈强化学习）用三步让模型更像人话：人类示范、给回答排序训练打分器、再按分数反复练习。",
+      "date": "2026-11-18",
+      "category": "系统与应用",
+      "url": "2026-11-18-rlhf.html",
+      "type": "experiment",
+      "cover": "loop"
+    },
+    {
+      "title": "思维链：让 AI 先想再答",
+      "description": "思维链是让 AI 先把推理过程一步步写出来再给答案的方法：给带步骤的例题，或只加一句「一步一步想」。",
+      "date": "2026-11-19",
+      "category": "基础概念",
+      "url": "2026-11-19-chain-of-thought.html",
+      "type": "experiment",
+      "cover": "loop"
+    },
+    {
+      "title": "扩散模型：从雪花里洗出一张图",
+      "description": "扩散模型从一团噪点开始，一步步按提示词去噪，画面逐渐浮现；拖动滑块就能亲手「洗」出一张图。",
+      "date": "2026-11-20",
+      "category": "系统与应用",
+      "url": "2026-11-20-diffusion-model.html",
+      "type": "experiment",
+      "cover": "film"
+    },
+    {
+      "title": "AI 跑分：分数越高就越厉害？",
+      "description": "基准测试分数会被「泄题」抬高：模型提前见过考题时分数会虚高，换个问法可能立刻翻车。",
+      "date": "2026-11-21",
+      "category": "可见与引用",
+      "url": "2026-11-21-ai-benchmark.html",
+      "type": "experiment",
+      "cover": "check"
+    },
+    {
+      "title": "声音克隆：几秒录音能复制音色吗",
+      "description": "录音越长，AI 拿到的音色信息越多；克隆用短音频拟合说话人特征，再合成新句子。",
+      "date": "2026-11-22",
+      "category": "系统与应用",
+      "url": "2026-11-22-voice-cloning.html",
+      "type": "experiment",
+      "cover": "wave"
+    },
+    {
+      "title": "微调：同一个 AI，为啥越用越像你",
+      "description": "微调是用你的示例继续训练模型，让口吻、格式或领域知识更贴近你的用法；例子越多通常越稳。",
+      "date": "2026-11-23",
+      "category": "系统与应用",
+      "url": "2026-11-23-fine-tuning.html",
+      "type": "experiment",
+      "cover": "loop"
+    },
+    {
+      "title": "提示词工程：换个问法，答案差多少",
+      "description": "提示词写得越清楚，模型越容易答对：角色、约束、示例和输出格式，都能把回答靠谱度往上推。",
+      "date": "2026-11-24",
+      "category": "基础概念",
+      "url": "2026-11-24-prompt-engineering.html",
+      "type": "experiment",
+      "cover": "quote"
+    },
+    {
+      "title": "DPO：教 AI 说人话少走弯路",
+      "description": "DPO（直接偏好优化）用「更好/更差」成对回答直接更新模型，少掉单独训练奖励模型的那一步。",
+      "date": "2026-11-25",
+      "category": "系统与应用",
+      "url": "2026-11-25-dpo.html",
+      "type": "experiment",
+      "cover": "loop"
+    },
+    {
+      "title": "预训练：AI 是怎么读书学会语言的",
+      "description": "预训练是大模型上岗前的通识课：用海量文字做猜下一个词的填空题，练出语言规律与常识。",
+      "date": "2026-11-26",
+      "category": "基础概念",
+      "url": "2026-11-26-pretraining.html",
+      "type": "experiment",
+      "cover": "book"
+    },
+    {
+      "title": "智能体：AI 怎么自己动手干活",
+      "description": "智能体是会自己动手干活的 AI：给它一个目标，它自己拆步骤、挑工具、看结果、再调整，直到办完。",
+      "date": "2026-11-27",
+      "category": "系统与应用",
+      "url": "2026-11-27-ai-agent.html",
+      "type": "experiment",
+      "cover": "loop"
+    },
+    {
+      "title": "知识蒸馏：大模型瘦身，本事怎么留",
+      "description": "知识蒸馏让小模型模仿大模型的输出分布；温度旋钮能把老师「不太肯定」的细节也露出来给学生学。",
+      "date": "2026-11-28",
+      "category": "基础概念",
+      "url": "2026-11-28-knowledge-distillation.html",
+      "type": "experiment",
+      "cover": "bars"
+    },
+    {
+      "title": "Humanity's First Exam：换个问法就翻车？",
+      "description": "高分基准也可能经不起变体：只换数字排法或混进无关项，模型就可能答错——考的是泛化，不是背题。",
+      "date": "2026-11-29",
+      "category": "可见与引用",
+      "url": "2026-11-29-humanitys-first-exam.html",
+      "type": "experiment",
+      "cover": "check"
+    },
+    {
+      "title": "上下文窗口：重要信息放哪儿记得最牢",
+      "description": "上下文窗口是模型一次能看到的内容上限；同样的重要信息放在开头、中间或结尾，被记住的概率不一样。",
+      "date": "2026-11-30",
+      "category": "基础概念",
+      "url": "2026-11-30-context-window.html",
+      "type": "experiment",
+      "cover": "window"
+    },
+    {
+      "title": "多智能体辩论：吵一架，答案更靠谱？",
+      "description": "多个智能体各自作答再互相挑错，有时能纠正单人幻觉；也不是万能，共识仍可能一起错。",
+      "date": "2026-12-01",
+      "category": "系统与应用",
+      "url": "2026-12-01-multi-agent-debate.html",
+      "type": "experiment",
+      "cover": "loop"
+    },
+    {
+      "title": "CAG 还是 RAG？给 AI 喂知识的两种办法",
+      "description": "CAG 把资料预先塞进上下文「背全本」，RAG 是答题时再检索「现翻书」；场景不同，合适的办法也不同。",
+      "date": "2026-12-02",
+      "category": "系统与应用",
+      "url": "2026-12-02-cag-vs-rag.html",
+      "type": "experiment",
+      "cover": "book"
+    },
+    {
+      "title": "AI 记忆：换个窗口还记得你吗",
+      "description": "AI 的「记忆」可以是短纸条、对话摘要或关系图；不同结构适合不同场景，换窗口后哪些还在取决于怎么存。",
+      "date": "2026-12-03",
+      "category": "系统与应用",
+      "url": "2026-12-03-ai-memory.html",
+      "type": "experiment",
+      "cover": "stack"
+    },
+    {
+      "title": "AI 没眼睛，怎么会看图",
+      "description": "AI 看图先切块：视觉编码器把图切成小块再变成向量，再和文字对齐到同一张意思地图上。",
+      "date": "2026-12-04",
+      "category": "基础概念",
+      "url": "2026-12-04-how-ai-sees.html",
+      "type": "experiment",
+      "cover": "window"
+    },
+    {
+      "title": "强化学习：没人教，靠试错学会",
+      "description": "强化学习让智能体在环境里试错：做对加分、做错扣分，试多了就记住好招；奖励定错也会学歪。",
+      "date": "2026-12-05",
+      "category": "基础概念",
+      "url": "2026-12-05-reinforcement-learning.html",
+      "type": "experiment",
+      "cover": "loop"
+    },
+    {
+      "title": "AI 视频生成：从噪点里「洗」出一段片",
+      "description": "视频生成把扩散模型加上时间轴：压成时空小块、按提示去噪，再解码成连贯画面；难在时间不闪、物理别翻车。",
+      "date": "2026-12-06",
+      "category": "系统与应用",
+      "url": "2026-12-06-video-generation.html",
+      "type": "experiment",
+      "cover": "film"
+    },
+    {
+      "title": "词向量：AI 不识字，却会算词语",
+      "description": "词向量把每个词变成一串数字，意思越像离得越近，方向还能做加减法；是检索、推荐和 RAG 的地基。",
+      "date": "2026-12-07",
+      "category": "基础概念",
+      "url": "2026-12-07-word-embeddings.html",
+      "type": "experiment",
+      "cover": "quote"
+    },
+    {
+      "title": "混合专家 MoE：560B 只用 25B 干活",
+      "description": "MoE 是一个专家团加分诊台：每句话只叫醒几个最对口的专家，所以总参数很大、每次实际计算可以小很多。",
+      "date": "2026-12-08",
+      "category": "基础概念",
+      "url": "2026-12-08-mixture-of-experts.html",
+      "type": "experiment",
+      "cover": "loop"
+    },
+    {
+      "title": "多模态 AI：不止会读字，还会看会听",
+      "description": "多模态不是拼了几个模型，而是把图、文、声翻成同一种向量语言，放在同一张意思地图上一起推理。",
+      "date": "2026-12-09",
+      "category": "系统与应用",
+      "url": "2026-12-09-multimodal-ai.html",
+      "type": "experiment",
+      "cover": "window"
+    },
+    {
       "title": "你的职业还剩几年？AI 替代倒计时",
       "description": "挑一个常见职业，看浏览器里算出的倒计时，也可以截一张竖卡。这是一份估计，拿来好奇看看就好。",
       "date": "2026-10-28",
@@ -266,6 +635,50 @@
       "cover": "plug",
       "external": true,
       "label": "独立项目 · 浏览器扩展"
+    },
+    {
+      "title": "AI 聊天导出",
+      "description": "Chrome 扩展：把当前打开的 Grok 或 Gemini 对话导出成 Markdown；可勾选侧栏已显示的多条打成 zip。内容只在浏览器本地读取，不上传。",
+      "date": "2026-11-10",
+      "category": "独立项目",
+      "url": "https://github.com/2045shane/ai-chat-export",
+      "type": "project",
+      "cover": "plug",
+      "external": true,
+      "label": "独立项目 · 浏览器扩展"
+    },
+    {
+      "title": "本地 PDF 涂黑和去密码",
+      "description": "Chrome 扩展：PDF 只在本机处理。可用已知打开密码导出无密码副本；涂黑会从内容流删除选区文字/图片/矢量后再盖黑块。",
+      "date": "2026-11-10",
+      "category": "独立项目",
+      "url": "https://github.com/2045shane/pdf-local-redact",
+      "type": "project",
+      "cover": "plug",
+      "external": true,
+      "label": "独立项目 · 浏览器扩展"
+    },
+    {
+      "title": "图片转矢量图",
+      "description": "浏览器本地把 PNG / JPG 转成 SVG。图片不上传，不需要账号；更适合 logo、图标等高对比图片。",
+      "date": "2026-11-10",
+      "category": "独立项目",
+      "url": "https://2045shane.github.io/image-vectorize/",
+      "type": "project",
+      "cover": "check",
+      "external": true,
+      "label": "独立项目 · 网页工具"
+    },
+    {
+      "title": "出游记账",
+      "description": "本地网页账本：按行程记谁垫了、谁参与、每人该摊多少。数据只在本机浏览器，可导出 JSON 备份。",
+      "date": "2026-10-28",
+      "category": "独立项目",
+      "url": "https://2045shane.github.io/travel-ledger/",
+      "type": "project",
+      "cover": "check",
+      "external": true,
+      "label": "独立项目 · 网页工具"
     },
     {
       "title": "语言学习",
