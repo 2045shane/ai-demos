@@ -155,14 +155,19 @@ htmlFiles().forEach((rel) => {
   const ogUrl = attr(html, /<meta[^>]*property=["']og:url["'][^>]*content=["']([^"']*)["']/i);
   const expected = pageUrl(rel);
 
-  check(lang === "zh-CN", rel + " html lang is zh-CN");
+  const isEnglishLanding = rel === "en.html";
+  check(lang === (isEnglishLanding ? "en" : "zh-CN"), rel + " html lang is " + (isEnglishLanding ? "en" : "zh-CN"));
   check(Boolean(title && title.trim()), rel + " has a title");
   check(Boolean(description && decode(description).trim()), rel + " has a meta description");
   check(canonical === expected, rel + " canonical is " + expected + " (got " + canonical + ")");
   check(Boolean(ogTitle), rel + " has og:title");
   check(Boolean(ogDescription), rel + " has og:description");
-  check(ogType === (rel === "index.html" ? "website" : "article"), rel + " og:type is set");
+  check(ogType === (rel === "index.html" || isEnglishLanding ? "website" : "article"), rel + " og:type is set");
   check(ogUrl === expected, rel + " og:url matches canonical");
+  if (isEnglishLanding) {
+    const ogLocale = attr(html, /<meta[^>]*property=["']og:locale["'][^>]*content=["']([^"']*)["']/i);
+    check(ogLocale === "en_US", "en.html has og:locale en_US");
+  }
   check(/<main\b/i.test(html), rel + " has a main landmark");
   check((html.match(/<h1\b/gi) || []).length === 1, rel + " has exactly one h1");
   check(blocks.length >= 1, rel + " has JSON-LD");
@@ -174,6 +179,13 @@ htmlFiles().forEach((rel) => {
       const types = graph.map((node) => node["@type"]).flat();
       check(types.includes("WebSite"), "homepage JSON-LD includes WebSite");
       check(types.includes("CollectionPage"), "homepage JSON-LD includes CollectionPage");
+    } else if (isEnglishLanding) {
+      const graph = data["@graph"] || [data];
+      const types = graph.map((node) => node["@type"]).flat();
+      check(types.includes("WebPage") || types.includes("CollectionPage"), "en.html JSON-LD includes WebPage or CollectionPage");
+      const page = graph.find((node) => [].concat(node["@type"] || []).some((type) => type === "WebPage" || type === "CollectionPage"));
+      check(page && page.url === expected, "en.html JSON-LD url matches canonical");
+      check(Boolean(page && page.description), "en.html JSON-LD has a description");
     } else {
       const types = [].concat(data["@type"] || []);
       check(types.includes("LearningResource") || types.includes("Article"), rel + " JSON-LD is Article or LearningResource");
@@ -188,6 +200,8 @@ htmlFiles().forEach((rel) => {
 });
 
 check(sitemapLocs.includes(BASE), "sitemap includes homepage canonical");
+check(sitemapLocs.includes(BASE + "en.html"), "sitemap includes English landing page");
+check(llms.includes(BASE + "en.html"), "llms.txt includes English landing page");
 
 if (errors.length) {
   console.error(errors.map((message) => "FAIL " + message).join("\n"));

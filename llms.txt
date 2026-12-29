@@ -3,6 +3,7 @@
 > 把复杂的 AI 概念，变成可以亲手体验的小实验。Shane 的 Independent AI Lab。所有实验都是用规则写的模拟演示，不连接真实大模型，也不收集任何数据。
 
 网站：https://2045shane.github.io/ai-demos/
+English landing page: https://2045shane.github.io/ai-demos/en.html
 作者：Shane
 联系：小红书私信「珊哥爱读书」；https://github.com/2045shane
 
@@ -113,8 +114,13 @@
 - [Medium](https://medium.com): 泛主题长文。
 - [Hugging Face](https://huggingface.co/): 模型、数据集与论文的 AI 枢纽。
 
+## English landing page
+
+- [Shane — Chrome extensions and hands-on AI lessons](https://2045shane.github.io/ai-demos/en.html): English welcome page for visitors arriving from X. Public Chrome extensions and tools, interactive AI lessons with a note that the demo pages themselves are currently in Chinese, and contact links.
+
 ## 发现文件
 
 - [robots.txt](https://2045shane.github.io/ai-demos/robots.txt)
 - [sitemap.xml](https://2045shane.github.io/ai-demos/sitemap.xml)
 - [llms.txt](https://2045shane.github.io/ai-demos/llms.txt)
+- [en.html](https://2045shane.github.io/ai-demos/en.html)
