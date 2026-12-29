@@ -2,6 +2,6 @@
   "name": "ai-demos",
   "private": true,
   "scripts": {
-    "test": "node tests/ia-check.mjs"
+    "test": "node tests/ia-check.mjs && node tests/geo-check.mjs"
   }
 }

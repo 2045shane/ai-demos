@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>预训练：AI 是怎么读书学会语言的？· AI替我说</title>
+<meta name="description" content="预训练是大模型上岗前的通识课：用海量文字做猜下一个词的填空题，练出语言规律与常识。">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
 body{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;background:#F5F3FF;color:#4C1D95;min-height:100vh;}
@@ -42,8 +43,17 @@ input[type=range]{width:100%;margin-top:12px;accent-color:#7C3AED;}
 .end b{color:#C4B5FD;}
 footer{margin-top:26px;text-align:center;font-size:13px;color:#9CA3AF;line-height:1.8;}
 </style>
+<link rel="canonical" href="https://2045shane.github.io/ai-demos/2026-11-26-pretraining.html">
+<meta property="og:title" content="预训练：AI 是怎么读书学会语言的？· AI替我说">
+<meta property="og:description" content="预训练是大模型上岗前的通识课：用海量文字做猜下一个词的填空题，练出语言规律与常识。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://2045shane.github.io/ai-demos/2026-11-26-pretraining.html">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":["LearningResource","Article"],"name":"AI 没上学，怎么会聊天？","headline":"AI 没上学，怎么会聊天？","description":"预训练是大模型上岗前的通识课：用海量文字做猜下一个词的填空题，练出语言规律与常识。","url":"https://2045shane.github.io/ai-demos/2026-11-26-pretraining.html","inLanguage":"zh-CN","learningResourceType":"互动小实验","author":{"@type":"Person","name":"AI替我说"},"isPartOf":{"@type":"WebSite","name":"Shane的AI奇怪研究","url":"https://2045shane.github.io/ai-demos/"},"mainEntityOfPage":"https://2045shane.github.io/ai-demos/2026-11-26-pretraining.html","datePublished":"2026-11-26"}
+</script>
 </head>
 <body>
+<main>
 <div class="wrap">
   <span class="badge">📚 AI替我说 · 预训练 Pretraining</span>
   <h1>AI 没上学，<span class="hl">怎么会聊天？</span></h1>
@@ -106,6 +116,7 @@ footer{margin-top:26px;text-align:center;font-size:13px;color:#9CA3AF;line-heigh
 
   <footer>作者：AI替我说 · 2026-11-26<br>原理参考 Hoffmann 等人 2022 年 Chinchilla 论文 arXiv:2203.15556 · 网页内数值为示意</footer>
 </div>
+</main>
 <script>
 let answered = 0, correct = 0;
 function pick(btn, idx, prob){

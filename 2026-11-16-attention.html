@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>注意力可视化：AI 读句子时，眼睛在看谁？| AI替我说</title>
+<meta name="description" content="注意力机制让每个词带上查询、键、值，互相打分后再加权混合，算出句子里谁和谁关系近。">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
 body{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;background:#FBF3E4;color:#2B1A1A;line-height:1.6;}
@@ -50,8 +51,17 @@ header h1 .hl{background:#C9A24B;color:#2B1A1A;border-radius:10px;padding:0 10px
 footer{margin-top:32px;font-size:15px;color:#8A6D5C;text-align:center;line-height:1.9;}
 footer .q{font-size:17px;font-weight:900;color:#6E1423;}
 </style>
+<link rel="canonical" href="https://2045shane.github.io/ai-demos/2026-11-16-attention.html">
+<meta property="og:title" content="注意力可视化：AI 读句子时，眼睛在看谁？| AI替我说">
+<meta property="og:description" content="注意力机制让每个词带上查询、键、值，互相打分后再加权混合，算出句子里谁和谁关系近。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://2045shane.github.io/ai-demos/2026-11-16-attention.html">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":["LearningResource","Article"],"name":"AI 读句子时，眼睛在看谁？注意力可视化","headline":"AI 读句子时，眼睛在看谁？注意力可视化","description":"注意力机制让每个词带上查询、键、值，互相打分后再加权混合，算出句子里谁和谁关系近。","url":"https://2045shane.github.io/ai-demos/2026-11-16-attention.html","inLanguage":"zh-CN","learningResourceType":"互动小实验","author":{"@type":"Person","name":"AI替我说"},"isPartOf":{"@type":"WebSite","name":"Shane的AI奇怪研究","url":"https://2045shane.github.io/ai-demos/"},"mainEntityOfPage":"https://2045shane.github.io/ai-demos/2026-11-16-attention.html","datePublished":"2026-11-16"}
+</script>
 </head>
 <body>
+<main>
 <div class="wrap">
 <header>
 <h1>AI 读句子时，眼睛在看谁？<span class="hl">注意力</span>可视化</h1>
@@ -94,7 +104,7 @@ footer .q{font-size:17px;font-weight:900;color:#6E1423;}
 <p>作者：AI替我说 · 2026-11-16</p>
 </footer>
 </div>
-
+</main>
 <script>
 const WORDS = ["小猫","追着","毛线球","跑","因为","它","很","调皮"];
 // 示意权重：每行加起来 = 100

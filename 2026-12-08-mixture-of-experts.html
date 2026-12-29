@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>专家团分诊台 · 混合专家模型</title>
+<meta name="description" content="MoE 是一个专家团加分诊台：每句话只叫醒几个最对口的专家，所以总参数很大、每次实际计算可以小很多。">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
 body{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;background:#FAF7F0;color:#141414;line-height:1.6;}
@@ -46,8 +47,17 @@ h1 .red{display:inline-block;background:#DC2626;color:#fff;padding:0 10px;border
 .end b{color:#FCA5A5;}
 .note{margin-top:16px;font-size:13px;color:#A3A3A3;}
 </style>
+<link rel="canonical" href="https://2045shane.github.io/ai-demos/2026-12-08-mixture-of-experts.html">
+<meta property="og:title" content="专家团分诊台 · 混合专家模型">
+<meta property="og:description" content="MoE 是一个专家团加分诊台：每句话只叫醒几个最对口的专家，所以总参数很大、每次实际计算可以小很多。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://2045shane.github.io/ai-demos/2026-12-08-mixture-of-experts.html">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":["LearningResource","Article"],"name":"一个 AI 里，住着几十个专家","headline":"一个 AI 里，住着几十个专家","description":"MoE 是一个专家团加分诊台：每句话只叫醒几个最对口的专家，所以总参数很大、每次实际计算可以小很多。","url":"https://2045shane.github.io/ai-demos/2026-12-08-mixture-of-experts.html","inLanguage":"zh-CN","learningResourceType":"互动小实验","author":{"@type":"Person","name":"AI替我说"},"isPartOf":{"@type":"WebSite","name":"Shane的AI奇怪研究","url":"https://2045shane.github.io/ai-demos/"},"mainEntityOfPage":"https://2045shane.github.io/ai-demos/2026-12-08-mixture-of-experts.html","datePublished":"2026-12-08"}
+</script>
 </head>
 <body>
+<main>
 <div class="wrap">
   <span class="tag">AI替我说 · 互动小实验 🧑‍⚕️</span>
   <h1>一个 AI 里，住着几十个<span class="red">专家</span></h1>
@@ -79,7 +89,7 @@ h1 .red{display:inline-block;background:#DC2626;color:#fff;padding:0 10px;border
   </div>
   <div class="note">数字来源：公开论文与技术报告（1991 年 Jacobs 等；2021 年 Switch；Mixtral 8×7B；DeepSeek-V3 技术报告；今日简报 Ling-3.2-flash）。路由器打分与分诊演示为教学示意。</div>
 </div>
-
+</main>
 <script>
 var EXPERTS = [
   {id:'math', name:'🧮 数学专家'},

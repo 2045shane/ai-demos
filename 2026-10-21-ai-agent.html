@@ -10,7 +10,16 @@ label{display:block;margin:8px 0;font-size:16px}button{font-size:17px;padding:10
 .step.on{opacity:1;transform:none}.t{background:#e6eeff}.a{background:#fff0e1}.o{background:#e1f5eb}.fin{background:#ffecec;font-weight:bold}.warn{background:#fff6cc}
 .tag{display:inline-block;min-width:34px;text-align:center;border-radius:6px;color:#fff;font-weight:bold;margin-right:6px}
 .tt{background:#466ee6}.ta{background:#dc781e}.to{background:#28a06e}.tf{background:#ff5252}.tw{background:#c9a000}
-.note{color:#6e6e78;font-size:13px;margin-top:16px}input[type=range]{width:60%}</style></head><body>
+.note{color:#6e6e78;font-size:13px;margin-top:16px}input[type=range]{width:60%}</style><link rel="canonical" href="https://2045shane.github.io/ai-demos/2026-10-21-ai-agent.html">
+<meta property="og:title" content="AI 智能体是个啥？想→做→看 小实验">
+<meta property="og:description" content="AI 智能体是让大模型在“想 → 做 → 看”的循环里自己调用工具、根据结果决定下一步，直到完成任务的程序。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://2045shane.github.io/ai-demos/2026-10-21-ai-agent.html">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":["LearningResource","Article"],"name":"AI 智能体是个啥？🤖","headline":"AI 智能体是个啥？🤖","description":"AI 智能体是让大模型在“想 → 做 → 看”的循环里自己调用工具、根据结果决定下一步，直到完成任务的程序。","url":"https://2045shane.github.io/ai-demos/2026-10-21-ai-agent.html","inLanguage":"zh-CN","learningResourceType":"互动小实验","author":{"@type":"Person","name":"AI替我说"},"isPartOf":{"@type":"WebSite","name":"Shane的AI奇怪研究","url":"https://2045shane.github.io/ai-demos/"},"mainEntityOfPage":"https://2045shane.github.io/ai-demos/2026-10-21-ai-agent.html","datePublished":"2026-10-21"}
+</script>
+</head><body>
+<main>
 <p style="margin:0 0 12px"><a href="index.html" style="color:#ff5252;font-size:14px;text-decoration:none">← 返回展厅</a></p>
 <h1>AI 智能体是个啥？🤖</h1>
 <p>智能体 = 大模型（大脑🧠）+ 工具（手脚🛠️）+ 一轮轮「想 → 做 → 看」的循环🔁。选个任务，开关工具，看看它会怎么干活。</p>
@@ -26,6 +35,7 @@ label{display:block;margin:8px 0;font-size:16px}button{font-size:17px;padding:10
 <div class="card" id="log">（点“让智能体开工”开始）</div>
 <div class="card"><p><b>AI 智能体是让大模型在“想 → 做 → 看”的循环里自己调用工具、根据结果决定下一步，直到完成任务的程序。</b></p><p>作者：AI替我说 ｜ 日期：2026-10-21</p></div>
 <p class="note">说明：这是一个用规则写的模拟演示，不是真的大模型；天气结果、日历都是示意数据，不连接任何真实服务。真实智能体每一步由大模型自己决定，结果带随机性，也可能出错。原理参考 Yao 等人的 ReAct 论文（推理 + 行动交替进行）和 Anthropic《Building effective agents》（智能体就是大模型在循环里根据环境反馈使用工具）。</p>
+</main>
 <script>
 const $=id=>document.getElementById(id);
 $("max").oninput=()=>$("mv").textContent=$("max").value;
@@ -56,4 +66,5 @@ $("go").onclick=()=>{
  timer=setInterval(()=>{if(i<els.length)els[i++].classList.add("on");else clearInterval(timer)},700);
 };
 $("reset").onclick=()=>{clearInterval(timer);["weather","calc","cal","ask"].forEach(i=>$(i).checked=true);$("max").value=4;$("mv").textContent=4;$("task").value="umbrella";$("log").textContent="（点“让智能体开工”开始）"};
-</script></body></html>
+</script>
+</body></html>

@@ -7,7 +7,7 @@
 <meta name="description" content="多模态 AI 看图时，先把图片缩放，再切成固定大小的小方块，每块转成一串数字，像文字 token 一样和问题一起读。拖动方块数量看细节何时糊掉，按文档规则算一张图能切多少块。">
 <meta name="author" content="AI替我说">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"AI 怎么看懂图片？把图切成小方块来读","author":{"@type":"Person","name":"AI替我说"},"datePublished":"2026-11-01","inLanguage":"zh-CN","about":"Multimodal vision: image resizing, patch tokenization (Vision Transformer, 32px patches), image tokens count toward context and cost, known limitations such as small text, rotation, counting and spatial reasoning"}
+{"@context":"https://schema.org","@type":["LearningResource","Article"],"name":"AI 怎么看懂图片？把图切成小方块来读","headline":"AI 怎么看懂图片？把图切成小方块来读","description":"多模态 AI 看图时，先把图片缩放，再切成固定大小的小方块，每块转成一串数字，像文字 token 一样和问题一起读。拖动方块数量看细节何时糊掉，按文档规则算一张图能切多少块。","url":"https://2045shane.github.io/ai-demos/2026-11-01-how-ai-sees-images.html","inLanguage":"zh-CN","learningResourceType":"互动小实验","author":{"@type":"Person","name":"AI替我说"},"isPartOf":{"@type":"WebSite","name":"Shane的AI奇怪研究","url":"https://2045shane.github.io/ai-demos/"},"mainEntityOfPage":"https://2045shane.github.io/ai-demos/2026-11-01-how-ai-sees-images.html","datePublished":"2026-11-01","about":"Multimodal vision: image resizing, patch tokenization (Vision Transformer, 32px patches), image tokens count toward context and cost, known limitations such as small text, rotation, counting and spatial reasoning"}
 </script>
 <style>
 :root{--bg:#FFF4EA;--card:#FFFFFF;--pale:#FDE3CC;--or:#E2620E;--light:#F7B27A;--deep:#4A2208;--sub:#8A7466;--acc:#1F3B73;--accp:#DDE5F5;}
@@ -38,8 +38,14 @@ canvas{width:100%;height:auto;border-radius:12px;border:2px solid var(--pale);ba
 ul{padding-left:20px}
 .end{background:var(--accp);border-radius:16px;padding:16px 18px;font-weight:700;color:var(--acc);margin-top:26px}
 </style>
+<link rel="canonical" href="https://2045shane.github.io/ai-demos/2026-11-01-how-ai-sees-images.html">
+<meta property="og:title" content="AI 怎么看懂图片？把图切成小方块来读 | 多模态互动小实验 | AI替我说">
+<meta property="og:description" content="多模态 AI 看图时，先把图片缩放，再切成固定大小的小方块，每块转成一串数字，像文字 token 一样和问题一起读。拖动方块数量看细节何时糊掉，按文档规则算一张图能切多少块。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://2045shane.github.io/ai-demos/2026-11-01-how-ai-sees-images.html">
 </head>
 <body>
+<main>
 <div class="wrap">
 <h1>AI 看图，其实在拼格子<br>多模态「看图」互动小实验</h1>
 <div class="meta">作者：AI替我说 · 2026-11-01</div>
@@ -91,6 +97,7 @@ ul{padding-left:20px}
 
 <div class="end">一句话：AI 把图切成小方块来读，方块里装不下的细节，它就看不清。想一想：你平时发给 AI 的截图，有多少字其实小到要放大才看得见？</div>
 </div>
+</main>
 <script>
 const C={bg:"#FFF4EA",pale:"#FDE3CC",or:"#E2620E",deep:"#4A2208",acc:"#1F3B73"};
 const src=document.getElementById('src'),sx=src.getContext('2d');

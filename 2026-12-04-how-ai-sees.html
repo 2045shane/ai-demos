@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>当一回 AI 的眼睛 👁️ | AI替我说</title>
+<meta name="description" content="AI 看图先切块：视觉编码器把图切成小块再变成向量，再和文字对齐到同一张意思地图上。">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
 body{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;background:#0F172A;color:#FFFFFF;line-height:1.6;}
@@ -41,8 +42,17 @@ button.big{flex:1;background:#67E8F9;border-color:#67E8F9;color:#0F172A;font-siz
 .end .q{color:#DBEAFE;font-weight:500;margin-top:8px;}
 .src{margin-top:18px;font-size:13px;color:#94A3B8;line-height:1.7;}
 </style>
+<link rel="canonical" href="https://2045shane.github.io/ai-demos/2026-12-04-how-ai-sees.html">
+<meta property="og:title" content="当一回 AI 的眼睛 👁️ | AI替我说">
+<meta property="og:description" content="AI 看图先切块：视觉编码器把图切成小块再变成向量，再和文字对齐到同一张意思地图上。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://2045shane.github.io/ai-demos/2026-12-04-how-ai-sees.html">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":["LearningResource","Article"],"name":"当一回 AI 的眼睛","headline":"当一回 AI 的眼睛","description":"AI 看图先切块：视觉编码器把图切成小块再变成向量，再和文字对齐到同一张意思地图上。","url":"https://2045shane.github.io/ai-demos/2026-12-04-how-ai-sees.html","inLanguage":"zh-CN","learningResourceType":"互动小实验","author":{"@type":"Person","name":"AI替我说"},"isPartOf":{"@type":"WebSite","name":"Shane的AI奇怪研究","url":"https://2045shane.github.io/ai-demos/"},"mainEntityOfPage":"https://2045shane.github.io/ai-demos/2026-12-04-how-ai-sees.html","datePublished":"2026-12-04"}
+</script>
 </head>
 <body>
+<main>
 <div class="wrap">
 <div class="tag">AI替我说 · AI 怎么看图 👁️</div>
 <h1>当一回 AI 的<br><span class="hl">眼睛</span></h1>
@@ -97,6 +107,7 @@ button.big{flex:1;background:#67E8F9;border-color:#67E8F9;color:#0F172A;font-siz
 <div class="q">🤔 你最想让 AI 帮你看懂哪张图？拍图问它之前，你会先自己核对一遍吗？</div></div>
 <div class="src">来源：ViT 论文 2020《An Image is Worth 16x16 Words》（224×224 的图切 16×16 像素小块，共 196 个）；CLIP 论文 arXiv:2103.00020（2021，4 亿对图文对比学习）；FigStep 论文 arXiv:2311.05608（2023，图里藏字可绕过文字安全对齐，论文自述开源模型平均成功率 82.5%）；Molmo 3（Ai2，2026-12-03，深度估计 83.6%）；HFE 新考卷（约 73% 的错出在「看错」）。演示与适合度为示意。</div>
 </div>
+</main>
 <script>
 function drawCat(ctx, s){
   ctx.clearRect(0,0,s,s);

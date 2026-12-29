@@ -20,7 +20,16 @@ input[type=range]{width:62%;accent-color:var(--acc)}
 .pos div.key{background:var(--acc);color:#fff;font-weight:bold}
 .note{color:var(--sub);font-size:13px}
 article p{margin:8px 0}
-</style></head><body>
+</style><link rel="canonical" href="https://2045shane.github.io/ai-demos/2026-10-22-context-window.html">
+<meta property="og:title" content="上下文窗口是什么？AI 为什么聊着聊着就忘了 · 互动小实验 | AI替我说">
+<meta property="og:description" content="上下文窗口是大模型一次能看到并参考的全部内容上限，用 token 计量。拖动窗口大小，亲手看看 AI 为什么会忘掉开头说过的话。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://2045shane.github.io/ai-demos/2026-10-22-context-window.html">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":["LearningResource","Article"],"name":"AI 聊着聊着就忘了？🤔 上下文窗口小实验","headline":"AI 聊着聊着就忘了？🤔 上下文窗口小实验","description":"上下文窗口是大模型一次能看到并参考的全部内容上限，用 token 计量。拖动窗口大小，亲手看看 AI 为什么会忘掉开头说过的话。","url":"https://2045shane.github.io/ai-demos/2026-10-22-context-window.html","inLanguage":"zh-CN","learningResourceType":"互动小实验","author":{"@type":"Person","name":"AI替我说"},"isPartOf":{"@type":"WebSite","name":"Shane的AI奇怪研究","url":"https://2045shane.github.io/ai-demos/"},"mainEntityOfPage":"https://2045shane.github.io/ai-demos/2026-10-22-context-window.html","datePublished":"2026-10-22"}
+</script>
+</head><body>
+<main>
 <p style="margin:0 0 12px"><a href="index.html" style="color:#ff5252;font-size:14px;text-decoration:none">← 返回展厅</a></p>
 <h1>AI 聊着聊着就忘了？🤔 上下文窗口小实验</h1>
 <p>AI 每次回答，只能看“桌面上”摊开的内容——这张桌子就叫<b>上下文窗口</b>🗂️。拖一拖窗口大小，一句句往下聊，看看最早那句话什么时候被挤出去。</p>
@@ -53,7 +62,7 @@ article p{margin:8px 0}
 <p>💡 想一想：下次和 AI 聊长内容时，你最想让它记住的那句话，现在放在“桌面”的哪个位置？</p>
 <p class="note">说明：本页是用规则写的模拟演示，不是真的大模型；token 数按“1 个字≈1 token”粗略示意，真实换算因模型和语言而异。原理参考 Anthropic 文档《Context windows》、IBM《What is a context window?》、Liu 等《Lost in the Middle: How Language Models Use Long Contexts》（2023）。本页由 AI 辅助制作。</p>
 </article>
-
+</main>
 <script>
 const $=id=>document.getElementById(id);
 const script=[
@@ -103,4 +112,5 @@ document.querySelectorAll("#pos div").forEach(d=>d.onclick=()=>{
  const i=+d.dataset.i,dist=Math.abs(i-3);
  $("pans").textContent=dist===3?"✅ 放在两头：最容易被注意到":dist===2?"🙂 靠近两头：还算稳":dist===1?"😐 偏中间：有点容易被漏看":"😵 正中间：最容易被忽略";
 });
-</script></body></html>
+</script>
+</body></html>

@@ -7,7 +7,7 @@
 <meta name="description" content="向量（Embedding）是把一句话变成一长串数字，意思越像数字越接近。对比按字面搜和按意思搜，看意思地图，拖动箭头看余弦相似度。">
 <meta name="author" content="AI替我说">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"向量（Embedding）是什么？AI 怎么按意思搜东西","author":{"@type":"Person","name":"AI替我说"},"datePublished":"2026-11-03","inLanguage":"zh-CN","about":"Text embeddings: turning text into vectors, semantic search vs keyword search, cosine similarity, vector database, hybrid search"}
+{"@context":"https://schema.org","@type":["LearningResource","Article"],"name":"向量（Embedding）是什么？AI 怎么按意思搜东西","headline":"向量（Embedding）是什么？AI 怎么按意思搜东西","description":"向量（Embedding）是把一句话变成一长串数字，意思越像数字越接近。对比按字面搜和按意思搜，看意思地图，拖动箭头看余弦相似度。","url":"https://2045shane.github.io/ai-demos/2026-11-03-text-embeddings.html","inLanguage":"zh-CN","learningResourceType":"互动小实验","author":{"@type":"Person","name":"AI替我说"},"isPartOf":{"@type":"WebSite","name":"Shane的AI奇怪研究","url":"https://2045shane.github.io/ai-demos/"},"mainEntityOfPage":"https://2045shane.github.io/ai-demos/2026-11-03-text-embeddings.html","datePublished":"2026-11-03","about":"Text embeddings: turning text into vectors, semantic search vs keyword search, cosine similarity, vector database, hybrid search"}
 </script>
 <style>
 :root{--bg:#FDF2FB;--card:#FFFFFF;--pale:#F9DDF3;--mn:#B0249B;--light:#E9A3DD;--deep:#4A0B40;--sub:#8A6A84;--acc:#0E7490;--accp:#DDF3F7;}
@@ -42,8 +42,14 @@ canvas{width:100%;height:auto;border-radius:12px;border:2px solid var(--pale);ba
 table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:6px 8px;border-bottom:1px solid var(--pale);text-align:left}
 .end{background:var(--deep);color:#fff;border-radius:16px;padding:16px 18px;margin-top:26px}
 </style>
+<link rel="canonical" href="https://2045shane.github.io/ai-demos/2026-11-03-text-embeddings.html">
+<meta property="og:title" content="向量（Embedding）是什么？AI 怎么按意思搜东西 | 互动小实验 | AI替我说">
+<meta property="og:description" content="向量（Embedding）是把一句话变成一长串数字，意思越像数字越接近。对比按字面搜和按意思搜，看意思地图，拖动箭头看余弦相似度。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://2045shane.github.io/ai-demos/2026-11-03-text-embeddings.html">
 </head>
 <body>
+<main>
 <div class="wrap">
 <div class="meta">作者：AI替我说 · 2026-11-03 · 用 AI vibe coding 制作</div>
 <h1>🔎 换个说法也能搜到？一次看懂「向量」</h1>
@@ -103,6 +109,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:6px 8px;b
 <div style="margin-top:12px;font-size:13px;opacity:.8">本页由 AI 辅助制作。原理参考 OpenAI 官方文档《Vector embeddings》等公开资料；资料库、4 个数字、地图位置均为示意。</div>
 </div>
 </div>
+</main>
 <script>
 // 示意向量：[手机电池, 宠物, 理财, 吃饭]
 const DB=[

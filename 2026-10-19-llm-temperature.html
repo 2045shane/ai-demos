@@ -6,7 +6,16 @@
 h1{font-size:24px}.ctx{font-size:22px;background:#fff;border-radius:12px;padding:14px;min-height:40px}.ctx b{color:#ff5252}
 .row{display:flex;align-items:center;margin:8px 0}.w{width:60px;font-weight:bold}.bar{height:26px;background:#466ee6;border-radius:6px;transition:width .3s}.p{margin-left:8px;width:56px}
 button{font-size:17px;padding:10px 16px;border:0;border-radius:10px;background:#ff5252;color:#fff;margin:6px 6px 0 0}button.g{background:#1e1e28}
-.note{color:#6e6e78;font-size:13px;margin-top:16px}</style></head><body>
+.note{color:#6e6e78;font-size:13px;margin-top:16px}</style><link rel="canonical" href="https://2045shane.github.io/ai-demos/2026-10-19-llm-temperature.html">
+<meta property="og:title" content="AI 是怎么说话的？温度小实验">
+<meta property="og:description" content="温度是控制大模型按概率挑选下一个词时有多“随机”的参数：温度越低回答越保守稳定，越高越多样，也越容易跑偏。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://2045shane.github.io/ai-demos/2026-10-19-llm-temperature.html">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":["LearningResource","Article"],"name":"AI 是怎么“说话”的？","headline":"AI 是怎么“说话”的？","description":"温度是控制大模型按概率挑选下一个词时有多“随机”的参数：温度越低回答越保守稳定，越高越多样，也越容易跑偏。","url":"https://2045shane.github.io/ai-demos/2026-10-19-llm-temperature.html","inLanguage":"zh-CN","learningResourceType":"互动小实验","author":{"@type":"Person","name":"AI替我说"},"isPartOf":{"@type":"WebSite","name":"Shane的AI奇怪研究","url":"https://2045shane.github.io/ai-demos/"},"mainEntityOfPage":"https://2045shane.github.io/ai-demos/2026-10-19-llm-temperature.html","datePublished":"2026-10-19"}
+</script>
+</head><body>
+<main>
 <p style="margin:0 0 12px"><a href="index.html" style="color:#ff5252;font-size:14px;text-decoration:none">← 返回展厅</a></p>
 <h1>AI 是怎么“说话”的？</h1>
 <p>AI 每次只猜下一个词。拖动“温度”，看看候选词的概率怎么变，再点“生成下一个词”。</p>
@@ -16,6 +25,7 @@ button{font-size:17px;padding:10px 16px;border:0;border-radius:10px;background:#
 <button id="go">生成下一个词</button><button class="g" id="reset">重来</button>
 <div class="card"><p><b>温度是控制大模型按概率挑选下一个词时有多“随机”的参数：温度越低回答越保守稳定，越高越多样，也越容易跑偏。</b></p><p>作者：AI替我说 ｜ 日期：2026-10-19</p></div>
 <p class="note">说明：候选词和分数是为演示编的示意数据；真实模型的词表有几万到十几万个 token，原理相同：分数经过“除以温度再做 softmax”变成概率，然后按概率抽一个。</p>
+</main>
 <script>
 const tree={"今天天气真":[["好",3.0],["不错",1.9],["热",1.1],["冷",0.5],["糟糕",-0.2]],
 "好":[["！",2.5],["，",1.8],["啊",1.2],["呀",0.6]],"不错":[["！",2.2],["，",1.9],["呢",0.8]],
@@ -30,4 +40,5 @@ $("bars").innerHTML=probs(c,T).map(([w,p])=>`<div class="row"><span class="w">${
 $("t").oninput=draw;
 $("go").onclick=()=>{const c=tree[key];if(!c)return;let r=Math.random();for(const [w,p] of probs(c,+$("t").value)){if((r-=p)<=0){words.push(w);key=w;break}}if(r>0){const w=c[0][0];words.push(w);key=w}draw()};
 $("reset").onclick=()=>{words=[];key="今天天气真";draw()};draw();
-</script></body></html>
+</script>
+</body></html>

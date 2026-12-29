@@ -7,7 +7,7 @@
 <meta name="description" content="AI 聊天记录存在账号里，导出就是把它下载一份到自己电脑。动手把同一段对话切换成 JSON、Markdown、网页三种样子，再试试归档、删除、临时聊天之后对话去了哪。">
 <meta name="author" content="AI替我说">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"AI 聊天记录怎么导出？JSON、Markdown 与删除归档","author":{"@type":"Person","name":"AI替我说"},"datePublished":"2026-10-29","inLanguage":"zh-CN","about":"Exporting AI chat history: official data export (JSON/HTML), browser-extension export to Markdown, delete vs archive vs temporary chat"}
+{"@context":"https://schema.org","@type":["LearningResource","Article"],"name":"AI 聊天记录怎么导出？JSON、Markdown 与删除归档","headline":"AI 聊天记录怎么导出？JSON、Markdown 与删除归档","description":"AI 聊天记录存在账号里，导出就是把它下载一份到自己电脑。动手把同一段对话切换成 JSON、Markdown、网页三种样子，再试试归档、删除、临时聊天之后对话去了哪。","url":"https://2045shane.github.io/ai-demos/2026-10-29-ai-chat-export.html","inLanguage":"zh-CN","learningResourceType":"互动小实验","author":{"@type":"Person","name":"AI替我说"},"isPartOf":{"@type":"WebSite","name":"Shane的AI奇怪研究","url":"https://2045shane.github.io/ai-demos/"},"mainEntityOfPage":"https://2045shane.github.io/ai-demos/2026-10-29-ai-chat-export.html","datePublished":"2026-10-29","about":"Exporting AI chat history: official data export (JSON/HTML), browser-extension export to Markdown, delete vs archive vs temporary chat"}
 </script>
 <style>
 :root{--bg:#F3F9EE;--card:#FFFFFF;--pale:#E2F2D8;--green:#3C9A2E;--light:#A8DC8F;--deep:#1E4D17;--sub:#6B7F63;--grape:#7B2CBF;--grapep:#F0E5FA;}
@@ -44,8 +44,14 @@ th{background:var(--green);color:#fff;padding:8px}td{padding:8px;border-bottom:1
 .g{color:var(--green);font-weight:700}.p{color:var(--grape);font-weight:700}
 .end{background:var(--grapep);border-radius:16px;padding:16px 18px;font-weight:700;color:var(--grape);margin-top:26px}
 </style>
+<link rel="canonical" href="https://2045shane.github.io/ai-demos/2026-10-29-ai-chat-export.html">
+<meta property="og:title" content="AI 聊天记录怎么导出？JSON、Markdown 与删除归档互动小实验 | AI替我说">
+<meta property="og:description" content="AI 聊天记录存在账号里，导出就是把它下载一份到自己电脑。动手把同一段对话切换成 JSON、Markdown、网页三种样子，再试试归档、删除、临时聊天之后对话去了哪。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://2045shane.github.io/ai-demos/2026-10-29-ai-chat-export.html">
 </head>
 <body>
+<main>
 <div class="wrap">
 <h1>AI 聊天记录怎么导出？<br>一段对话的三种样子 + 删除归档去哪了</h1>
 <div class="meta">作者：AI替我说 · 2026-10-29 · 网页为简化模拟（示意）</div>
@@ -101,6 +107,7 @@ th{background:var(--green);color:#fff;padding:8px}td{padding:8px;border-bottom:1
 <div class="end">📌 一句话总结：聊天记录存在账号里，导出一份才算在自己手里。想一想：哪段和 AI 的对话，你最不想弄丢？</div>
 <p class="small">本页由 AI 辅助制作。原理参考 OpenAI 帮助中心《Exporting your ChatGPT history and data》《How to Delete and Archive Chats》《Temporary chat》与 Claude 帮助中心《Export your Claude data》公开说明；示例对话与 JSON 字段为示意。</p>
 </div>
+</main>
 <script>
 const convs=[
  {title:"周末去哪玩",time:"2026-10-29 09:10",msgs:[["user","周末带爸妈出门，推荐个不累的公园？"],["assistant","可以选有平路环线和长椅的城市公园，提前查好开放时间和停车位置。"],["user","再给个半天的路线"],["assistant","上午入园走湖边环线，中午附近吃饭，下午找个茶室歇脚就回家。"]]},

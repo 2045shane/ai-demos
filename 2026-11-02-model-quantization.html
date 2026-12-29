@@ -7,7 +7,7 @@
 <meta name="description" content="量化是把大模型的参数用更少的位数存储，比如从 16 位压到 4 位，权重体积约变为四分之一。选参数量和位数算内存，拖动刻度看四舍五入误差。">
 <meta name="author" content="AI替我说">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"大模型量化是什么？把数字存粗一点，模型瘦身到约 1/4","author":{"@type":"Person","name":"AI替我说"},"datePublished":"2026-11-02","inLanguage":"zh-CN","about":"LLM quantization: parameters, bytes per parameter (fp32/fp16/int8/4-bit), memory estimate = parameters x bytes, rounding to fewer levels, accuracy trade-offs"}
+{"@context":"https://schema.org","@type":["LearningResource","Article"],"name":"大模型量化是什么？把数字存粗一点，模型瘦身到约 1/4","headline":"大模型量化是什么？把数字存粗一点，模型瘦身到约 1/4","description":"量化是把大模型的参数用更少的位数存储，比如从 16 位压到 4 位，权重体积约变为四分之一。选参数量和位数算内存，拖动刻度看四舍五入误差。","url":"https://2045shane.github.io/ai-demos/2026-11-02-model-quantization.html","inLanguage":"zh-CN","learningResourceType":"互动小实验","author":{"@type":"Person","name":"AI替我说"},"isPartOf":{"@type":"WebSite","name":"Shane的AI奇怪研究","url":"https://2045shane.github.io/ai-demos/"},"mainEntityOfPage":"https://2045shane.github.io/ai-demos/2026-11-02-model-quantization.html","datePublished":"2026-11-02","about":"LLM quantization: parameters, bytes per parameter (fp32/fp16/int8/4-bit), memory estimate = parameters x bytes, rounding to fewer levels, accuracy trade-offs"}
 </script>
 <style>
 :root{--bg:#FAF5FF;--card:#FFFFFF;--pale:#EFE3FC;--mn:#7E22CE;--light:#C9A6F2;--deep:#3B0764;--sub:#7A6A8C;--acc:#3F6212;--accb:#84CC16;--accp:#ECF8D6;}
@@ -36,8 +36,14 @@ canvas{width:100%;height:auto;border-radius:12px;border:2px solid var(--pale);ba
 table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:6px 8px;border-bottom:1px solid var(--pale);text-align:left}
 .end{background:var(--deep);color:#fff;border-radius:16px;padding:16px 18px;margin-top:26px}
 </style>
+<link rel="canonical" href="https://2045shane.github.io/ai-demos/2026-11-02-model-quantization.html">
+<meta property="og:title" content="大模型量化是什么？把数字存粗一点，模型瘦身到约 1/4 | 互动小实验 | AI替我说">
+<meta property="og:description" content="量化是把大模型的参数用更少的位数存储，比如从 16 位压到 4 位，权重体积约变为四分之一。选参数量和位数算内存，拖动刻度看四舍五入误差。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://2045shane.github.io/ai-demos/2026-11-02-model-quantization.html">
 </head>
 <body>
+<main>
 <div class="wrap">
 <div class="meta">作者：AI替我说 · 2026-11-02 · 用 AI vibe coding 制作</div>
 <h1>🧩 大模型怎么「瘦身」？一次看懂量化</h1>
@@ -86,6 +92,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:6px 8px;b
 </div>
 <p class="meta">原理参考：Hugging Face 文档《Optimizing LLMs for Speed and Memory》《Bitsandbytes》与 Evaluation Guidebook 推理排错章节。本页数字为按公式估算的示意值。</p>
 </div>
+</main>
 <script>
 const Ps=[1.5,3,7,14,32,70],Bs=[32,16,8,4];let P=7,Bi=16;
 function mk(id,arr,unit,get,set){const el=document.getElementById(id);el.innerHTML='';arr.forEach(v=>{const b=document.createElement('button');b.textContent=v+unit;if(v===get())b.className='on';b.onclick=()=>{set(v);render()};el.appendChild(b)})}

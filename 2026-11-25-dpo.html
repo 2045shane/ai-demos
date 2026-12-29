@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>人类标注员 · DPO · AI替我说</title>
+<meta name="description" content="DPO（直接偏好优化）用「更好/更差」成对回答直接更新模型，少掉单独训练奖励模型的那一步。">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
 body{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;background:#FFFBEB;color:#451A03;line-height:1.6;}
@@ -51,8 +52,17 @@ h1 .hl{background:#B45309;color:#FFFBEB;padding:0 10px;border-radius:10px;}
 .end .d{font-size:16px;line-height:1.75;margin-top:8px;}
 .foot{margin-top:28px;font-size:13px;color:#A8A29E;text-align:center;}
 </style>
+<link rel="canonical" href="https://2045shane.github.io/ai-demos/2026-11-25-dpo.html">
+<meta property="og:title" content="人类标注员 · DPO · AI替我说">
+<meta property="og:description" content="DPO（直接偏好优化）用「更好/更差」成对回答直接更新模型，少掉单独训练奖励模型的那一步。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://2045shane.github.io/ai-demos/2026-11-25-dpo.html">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":["LearningResource","Article"],"name":"人类标注员：你的 3 次选择，就是 DPO 的训练数据","headline":"人类标注员：你的 3 次选择，就是 DPO 的训练数据","description":"DPO（直接偏好优化）用「更好/更差」成对回答直接更新模型，少掉单独训练奖励模型的那一步。","url":"https://2045shane.github.io/ai-demos/2026-11-25-dpo.html","inLanguage":"zh-CN","learningResourceType":"互动小实验","author":{"@type":"Person","name":"AI替我说"},"isPartOf":{"@type":"WebSite","name":"Shane的AI奇怪研究","url":"https://2045shane.github.io/ai-demos/"},"mainEntityOfPage":"https://2045shane.github.io/ai-demos/2026-11-25-dpo.html","datePublished":"2026-11-25"}
+</script>
 </head>
 <body>
+<main>
 <div class="wrap">
 <span class="tag">✍️ AI替我说 · DPO 直接偏好优化</span>
 <h1>人类<span class="hl">标注员</span>：<br>你的 3 次选择，就是 DPO 的训练数据</h1>
@@ -82,6 +92,7 @@ h1 .hl{background:#B45309;color:#FFFBEB;padding:0 10px;border-radius:10px;}
 </div>
 <p class="foot">🤔 如果让你给 AI 的回答打分，你最看重什么：准确、简短，还是有礼貌？</p>
 </div>
+</main>
 <script>
 var ROUNDS=[
 {q:"1️⃣ 怎么安慰失恋的朋友？",

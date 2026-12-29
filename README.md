@@ -29,7 +29,8 @@
 | `2026-10-28-text-to-video.html` | 文字怎么变成视频？两条路一次看懂 |
 | `temperature.html`、`agent.html`、`Prompt Injection Mini-Experiment.html` | 仓库里原有的旧网址，现在是跳转页，会自动跳到新文件名，旧链接不会失效 |
 | `sitemap.xml` | 站点地图，给 Google / Bing 用 |
-| `robots.txt` | 允许抓取，并指向站点地图 |
+| `robots.txt` | 允许搜索引擎和常见 AI 爬虫抓取，并指向站点地图 |
+| `llms.txt` | 给 AI 代理和爬虫看的站点目录：插件、教学互动页、好玩页 |
 | `.nojekyll` | 让 GitHub Pages 直接发布原文件，不走 Jekyll 主题 |
 | `13ee8bfde5e7821dfb1ff9dfb3065ae3.txt` | IndexNow 公钥文件。文件名和里面那一行都是密钥，必须放在网站根目录公开访问 |
 | `.github/workflows/indexnow.yml` | 推送到 `main` 时，把变更的 HTML（含首页）提交给 IndexNow |
@@ -81,9 +82,9 @@ sed -i '' 's#2045shane.github.io/ai-demos/#2045shane.github.io/新仓库名/#g' 
 3. 插件写在 `projects`：同样带 `title`、`description`、`url`、`type`（`project`）。公开仓库用完整 `https://github.com/...`，页面会新标签打开。现有地址不要改：GEO 检查器、YouTube 公开评论导出、网页表格导出、长页存档。还没公开、没有下载地址的（现在是「AI研究」），把 `url` 留空，并写上真实的 `contact`，不要编造邮箱。
 4. 小红书互动课：只有已经有站内页或真实外链时才加进 `works`。没有就不要造一条空卡。
 5. 在 `sitemap.xml` 加一行 `<url>`，`loc` 用 `https://2045shane.github.io/ai-demos/` 加上相对路径，`lastmod` 用发布日。首页改了的话，也把首页那条 `lastmod` 改成当天。
-6. `robots.txt` 已经指向这份 sitemap，一般不用改。首页 `<link rel="canonical">` 仍是 `https://2045shane.github.io/ai-demos/`。推到 `main` 后，IndexNow 工作流会把这次改过的 HTML（含首页）提交给 Bing 等，不用另配密钥。
+6. `robots.txt` 已经指向这份 sitemap，一般不用改。新页面也补进 `llms.txt`。首页 `<link rel="canonical">` 仍是 `https://2045shane.github.io/ai-demos/`。推到 `main` 后，IndexNow 工作流会把这次改过的 HTML（含首页）提交给 Bing 等，不用另配密钥。
 7. 新闻站点只改 `data/news.json`。现在固定 16 条，URL 和中文说明以 `docs/FEATURE-MAP.md` 为准。Hugging Face 用 `https://huggingface.co/`。
-8. 改完跑 `npm test`。它检查导航六项、区块顺序、新闻 16 条 URL，以及旧实验页还在。
+8. 改完跑 `npm test`。它检查导航六项、区块顺序、新闻 16 条 URL、旧实验页还在，以及 JSON-LD、canonical、sitemap 和 `llms.txt`。
 
 教学顶部最多 1 张大卡：从 `section` 不是 `play` 的实验里，按日期从新到旧取第一条；同一天按 `url` 倒序。这张卡仍留在自己的分类里。没有单独的 Latest 整段。
 
