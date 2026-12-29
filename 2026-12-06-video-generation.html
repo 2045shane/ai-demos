@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>去噪实验室 · AI 视频生成</title>
+<meta name="description" content="视频生成把扩散模型加上时间轴：压成时空小块、按提示去噪，再解码成连贯画面；难在时间不闪、物理别翻车。">
 <style>
   *{margin:0;padding:0;box-sizing:border-box;}
   body{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;background:#FFF7ED;color:#431407;line-height:1.6;}
@@ -37,8 +38,17 @@
   .end p{font-size:15px;}
   .foot{margin-top:18px;font-size:13px;color:#B8A99A;text-align:center;}
 </style>
+<link rel="canonical" href="https://2045shane.github.io/ai-demos/2026-12-06-video-generation.html">
+<meta property="og:title" content="去噪实验室 · AI 视频生成">
+<meta property="og:description" content="视频生成把扩散模型加上时间轴：压成时空小块、按提示去噪，再解码成连贯画面；难在时间不闪、物理别翻车。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://2045shane.github.io/ai-demos/2026-12-06-video-generation.html">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":["LearningResource","Article"],"name":"去噪实验室：视频是「洗」出来的","headline":"去噪实验室：视频是「洗」出来的","description":"视频生成把扩散模型加上时间轴：压成时空小块、按提示去噪，再解码成连贯画面；难在时间不闪、物理别翻车。","url":"https://2045shane.github.io/ai-demos/2026-12-06-video-generation.html","inLanguage":"zh-CN","learningResourceType":"互动小实验","author":{"@type":"Person","name":"AI替我说"},"isPartOf":{"@type":"WebSite","name":"Shane的AI奇怪研究","url":"https://2045shane.github.io/ai-demos/"},"mainEntityOfPage":"https://2045shane.github.io/ai-demos/2026-12-06-video-generation.html","datePublished":"2026-12-06"}
+</script>
 </head>
 <body>
+<main>
 <div class="wrap">
   <span class="tag">AI替我说 · 互动小实验 🧪</span>
   <h1>去噪实验室：<span class="hl">视频是「洗」出来的</span></h1>
@@ -99,7 +109,7 @@
   </div>
   <div class="foot">AI替我说 · 2026-12-06 · 原理参考公开技术资料</div>
 </div>
-
+</main>
 <script>
 // ---- 实验一：去噪滑块 ----
 (function(){

@@ -30,8 +30,18 @@ button.alt{background:var(--acc)}button.ghost{background:var(--pale);color:var(-
 footer{color:var(--sub);font-size:14px;margin-top:30px}
 code{background:var(--pale);padding:1px 6px;border-radius:6px;font-size:13px}
 </style>
+<link rel="canonical" href="https://2045shane.github.io/ai-demos/2026-11-07-function-calling.html">
+<meta property="og:title" content="工具调用是什么？同一问题开关工具对照 | AI替我说">
+<meta property="og:description" content="工具调用（Function Calling）是模型向应用发出「点菜」请求的机制：模型不自己执行，应用执行工具后再把结果送回，模型才组织最终回答。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://2045shane.github.io/ai-demos/2026-11-07-function-calling.html">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":["LearningResource","Article"],"name":"工具调用是什么？","headline":"工具调用是什么？","description":"工具调用（Function Calling）是模型向应用发出「点菜」请求的机制：模型不自己执行，应用执行工具后再把结果送回，模型才组织最终回答。","url":"https://2045shane.github.io/ai-demos/2026-11-07-function-calling.html","inLanguage":"zh-CN","learningResourceType":"互动小实验","author":{"@type":"Person","name":"AI替我说"},"isPartOf":{"@type":"WebSite","name":"Shane的AI奇怪研究","url":"https://2045shane.github.io/ai-demos/"},"mainEntityOfPage":"https://2045shane.github.io/ai-demos/2026-11-07-function-calling.html","datePublished":"2026-11-07"}
+</script>
 </head>
-<body><div class="wrap">
+<body>
+<main>
+<div class="wrap">
 <h1>工具调用是什么？</h1>
 <p class="def">工具调用是模型向应用发出「点菜」请求的机制：它不自己执行，只给出工具名和参数；应用真正去查、去做，再把结果送回，模型才组织最终回答。</p>
 <p class="meta">作者：AI替我说 ｜ 日期：2026-11-07</p>
@@ -70,6 +80,7 @@ code{background:var(--pale);padding:1px 6px;border-radius:6px;font-size:13px}
 <p><b>想一想：</b>如果你只能给常用 AI 挂 3 个工具，你会挂哪 3 个？为什么？</p>
 <footer>本页由 AI 辅助制作（vibe coding）。参考：OpenAI 公开文档《Function calling》《Using tools》。作者：AI替我说 · 2026-11-07</footer>
 </div>
+</main>
 <script>
 const WEATHER={
   "北京":{temp:12,unit:"C",cond:"多云",wind:"北风 2 级",note:"示意数据，非实时"},

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>当一回奖励设计师 🚤 | AI替我说</title>
+<meta name="description" content="强化学习让智能体在环境里试错：做对加分、做错扣分，试多了就记住好招；奖励定错也会学歪。">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
 body{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;background:#F5F3FF;color:#1E1B4B;line-height:1.6;}
@@ -50,8 +51,17 @@ button:disabled{opacity:.55;cursor:default;}
 .end .q{color:#EDE9FE;font-weight:500;margin-top:8px;}
 .src{margin-top:18px;font-size:13px;color:#9A94B0;line-height:1.7;}
 </style>
+<link rel="canonical" href="https://2045shane.github.io/ai-demos/2026-12-05-reinforcement-learning.html">
+<meta property="og:title" content="当一回奖励设计师 🚤 | AI替我说">
+<meta property="og:description" content="强化学习让智能体在环境里试错：做对加分、做错扣分，试多了就记住好招；奖励定错也会学歪。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://2045shane.github.io/ai-demos/2026-12-05-reinforcement-learning.html">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":["LearningResource","Article"],"name":"当一回奖励设计师","headline":"当一回奖励设计师","description":"强化学习让智能体在环境里试错：做对加分、做错扣分，试多了就记住好招；奖励定错也会学歪。","url":"https://2045shane.github.io/ai-demos/2026-12-05-reinforcement-learning.html","inLanguage":"zh-CN","learningResourceType":"互动小实验","author":{"@type":"Person","name":"AI替我说"},"isPartOf":{"@type":"WebSite","name":"Shane的AI奇怪研究","url":"https://2045shane.github.io/ai-demos/"},"mainEntityOfPage":"https://2045shane.github.io/ai-demos/2026-12-05-reinforcement-learning.html","datePublished":"2026-12-05"}
+</script>
 </head>
 <body>
+<main>
 <div class="wrap">
 <div class="tag">AI替我说 · 强化学习 🏆</div>
 <h1>当一回<span class="hl">奖励设计师</span></h1>
@@ -112,6 +122,7 @@ button:disabled{opacity:.55;cursor:default;}
 <div class="q">🤔 如果让你给 AI 定奖励，你会怎么定？奖励定得准，AI 才靠谱。</div></div>
 <div class="src">来源：DQN 论文 Nature 518, 529–533（2015，49 款 Atari 游戏）；AlphaGo 2016 年 3 月 4 比 1 胜李世石，第 37 手人类 1 万次才下 1 次；AlphaGo Zero 论文 Nature 550, 354–359（2017，3 天 490 万盘自我对弈，100 比 0）；CoastRunners 奖励黑客，OpenAI 博客《Faulty Reward Functions in the Wild》（2016，分数比人类高约 20%）；DeepSeek-R1-Zero 论文 arXiv:2501.12948（AIME 2024 从 15.6% 涨到 71.0%）；损失曲线与强化学习，见 2026-12-05 简报第 4 条。演示为示意：靶子 +2 分、每步 -0.1 分为演示参数。</div>
 </div>
+</main>
 <script>
 var W = 5, START = 20, GOAL = 4;
 var TARGETS = [12, 13, 17]; // (2,2),(3,2),(2,3)

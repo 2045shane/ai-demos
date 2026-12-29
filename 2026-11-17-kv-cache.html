@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KV 缓存：AI 的草稿本有多厚？| AI替我说</title>
+<meta name="description" content="KV 缓存是大模型写字时的草稿本：每个词算好的键值先存起来，新词只算自己那份，不用把旧词全重算一遍。">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
 body{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;background:#FFF6EC;color:#1E2A28;line-height:1.6;}
@@ -48,8 +49,17 @@ footer{margin-top:32px;font-size:15px;color:#5E716C;text-align:center;line-heigh
 footer .q{font-size:17px;font-weight:900;color:#0B4A44;}
 footer .q span{color:#FF6B4A;}
 </style>
+<link rel="canonical" href="https://2045shane.github.io/ai-demos/2026-11-17-kv-cache.html">
+<meta property="og:title" content="KV 缓存：AI 的草稿本有多厚？| AI替我说">
+<meta property="og:description" content="KV 缓存是大模型写字时的草稿本：每个词算好的键值先存起来，新词只算自己那份，不用把旧词全重算一遍。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://2045shane.github.io/ai-demos/2026-11-17-kv-cache.html">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":["LearningResource","Article"],"name":"KV 缓存：AI 的草稿本有多厚？","headline":"KV 缓存：AI 的草稿本有多厚？","description":"KV 缓存是大模型写字时的草稿本：每个词算好的键值先存起来，新词只算自己那份，不用把旧词全重算一遍。","url":"https://2045shane.github.io/ai-demos/2026-11-17-kv-cache.html","inLanguage":"zh-CN","learningResourceType":"互动小实验","author":{"@type":"Person","name":"AI替我说"},"isPartOf":{"@type":"WebSite","name":"Shane的AI奇怪研究","url":"https://2045shane.github.io/ai-demos/"},"mainEntityOfPage":"https://2045shane.github.io/ai-demos/2026-11-17-kv-cache.html","datePublished":"2026-11-17"}
+</script>
 </head>
 <body>
+<main>
 <div class="wrap">
 <header>
 <h1>KV 缓存：AI 的<span class="hl">草稿本</span>有多厚？</h1>
@@ -130,6 +140,7 @@ footer .q span{color:#FF6B4A;}
 <p>作者：AI替我说 · 2026-11-17</p>
 </footer>
 </div>
+</main>
 <script>
 function fmtMB(mb){
   if(mb>=1024) return (mb/1024).toFixed(1)+" GB";

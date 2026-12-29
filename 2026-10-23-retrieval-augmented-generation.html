@@ -22,7 +22,16 @@ input[type=range]{width:50%;accent-color:var(--acc)}
 .note{color:var(--sub);font-size:13px}
 .step{display:inline-block;background:var(--lem);color:var(--ink);border-radius:6px;padding:0 6px;font-size:12px;font-weight:bold;margin-right:4px}
 article p{margin:8px 0}
-</style></head><body>
+</style><link rel="canonical" href="https://2045shane.github.io/ai-demos/2026-10-23-retrieval-augmented-generation.html">
+<meta property="og:title" content="RAG 检索增强生成是什么？AI 的「开卷考试」互动小实验 | AI替我说">
+<meta property="og:description" content="RAG（检索增强生成）让大模型先从指定资料库里找出相关段落，再照着资料回答并标出处。切换闭卷/开卷、改一改资料，亲手看看 AI 怎么翻书答题。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://2045shane.github.io/ai-demos/2026-10-23-retrieval-augmented-generation.html">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":["LearningResource","Article"],"name":"AI 答题前先翻书？📚 RAG 开卷小实验","headline":"AI 答题前先翻书？📚 RAG 开卷小实验","description":"RAG（检索增强生成）让大模型先从指定资料库里找出相关段落，再照着资料回答并标出处。切换闭卷/开卷、改一改资料，亲手看看 AI 怎么翻书答题。","url":"https://2045shane.github.io/ai-demos/2026-10-23-retrieval-augmented-generation.html","inLanguage":"zh-CN","learningResourceType":"互动小实验","author":{"@type":"Person","name":"AI替我说"},"isPartOf":{"@type":"WebSite","name":"Shane的AI奇怪研究","url":"https://2045shane.github.io/ai-demos/"},"mainEntityOfPage":"https://2045shane.github.io/ai-demos/2026-10-23-retrieval-augmented-generation.html","datePublished":"2026-10-23"}
+</script>
+</head><body>
+<main>
 <p style="margin:0 0 12px"><a href="index.html" style="color:#ff5252;font-size:14px;text-decoration:none">← 返回展厅</a></p>
 <h1>AI 答题前先翻书？📚 RAG 开卷小实验</h1>
 <p>RAG 就是让 AI 来一场「开卷考试」✍️：先去资料库里翻出相关段落，再照着资料回答。下面是一家虚构的「云朵奶茶店」员工手册，你可以切换闭卷 / 开卷、调整翻几段、甚至改一改资料，看看答案怎么变 👀</p>
@@ -60,7 +69,7 @@ article p{margin:8px 0}
 <p>💡 想一想：如果给你自己做一个「开卷 AI」，你会往它的资料库里放哪些内容？哪些内容放进去之前要先确认是最新、准确的？</p>
 <p class="note">说明：本页是用规则写的模拟演示，不是真的大模型；奶茶店和手册内容都是虚构的，相似度数字为示意。原理参考 Lewis 等《Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks》（NeurIPS 2020）、IBM《What is retrieval-augmented generation?》、AWS《What is RAG?》、Magesh 等《Hallucination-Free? Assessing the Reliability of Leading AI Legal Research Tools》（斯坦福，2024）。本页由 AI 辅助制作。</p>
 </article>
-
+</main>
 <script>
 const $=id=>document.getElementById(id);
 const ORIG_HOURS={t:"营业时间：每天 10:00–22:00，每周一店休。",a:"周一店休，去了会扑空哦；其他日子 10:00–22:00 营业。"};
@@ -110,4 +119,5 @@ $("mOpen").onclick=()=>{open=true;$("mOpen").classList.add("on");$("mClosed").cl
 $("upd").onclick=()=>{Object.assign(KB[0],NEW_HOURS);$("updnote").textContent="✅ 已更新 #1：现在是全年无休。回到实验一再问一次周一的问题试试。";renderKB(null,null);if($("q").value)ask();};
 $("rev").onclick=()=>{Object.assign(KB[0],ORIG_HOURS);$("updnote").textContent="↩️ 已恢复：周一店休。";renderKB(null,null);if($("q").value)ask();};
 renderKB(null,null);
-</script></body></html>
+</script>
+</body></html>

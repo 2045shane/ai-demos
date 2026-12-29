@@ -7,7 +7,7 @@
 <meta name="description" content="文字转视频有两条路：模板路线把文字套进做好的版式逐帧渲染，生成路线用扩散模型从噪点里一步步画出画面。动手把一段会议纪要拆成分镜，再看一幅画从噪点里浮现。">
 <meta name="author" content="AI替我说">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"文字怎么变成视频？模板渲染 vs 扩散生成","author":{"@type":"Person","name":"AI替我说"},"datePublished":"2026-10-28","inLanguage":"zh-CN","about":"Text-to-video: template-based programmatic rendering vs diffusion-model generation"}
+{"@context":"https://schema.org","@type":["LearningResource","Article"],"name":"文字怎么变成视频？模板渲染 vs 扩散生成","headline":"文字怎么变成视频？模板渲染 vs 扩散生成","description":"文字转视频有两条路：模板路线把文字套进做好的版式逐帧渲染，生成路线用扩散模型从噪点里一步步画出画面。动手把一段会议纪要拆成分镜，再看一幅画从噪点里浮现。","url":"https://2045shane.github.io/ai-demos/2026-10-28-text-to-video.html","inLanguage":"zh-CN","learningResourceType":"互动小实验","author":{"@type":"Person","name":"AI替我说"},"isPartOf":{"@type":"WebSite","name":"Shane的AI奇怪研究","url":"https://2045shane.github.io/ai-demos/"},"mainEntityOfPage":"https://2045shane.github.io/ai-demos/2026-10-28-text-to-video.html","datePublished":"2026-10-28","about":"Text-to-video: template-based programmatic rendering vs diffusion-model generation"}
 </script>
 <style>
 :root{--bg:#0D1B22;--card:#15303A;--card2:#1E4652;--cyan:#19C3D1;--light:#8FE6EE;--txt:#EAF7F8;--sub:#7FA3AA;--coral:#FF7A59;}
@@ -40,8 +40,14 @@ th{background:var(--cyan);color:var(--bg);padding:8px}td{padding:8px;border-bott
 .c{color:var(--cyan);font-weight:700}.o{color:var(--coral);font-weight:700}
 footer{margin-top:36px;color:var(--sub);font-size:13px}
 </style>
+<link rel="canonical" href="https://2045shane.github.io/ai-demos/2026-10-28-text-to-video.html">
+<meta property="og:title" content="文字怎么变成视频？模板渲染 vs 扩散生成互动小实验 | AI替我说">
+<meta property="og:description" content="文字转视频有两条路：模板路线把文字套进做好的版式逐帧渲染，生成路线用扩散模型从噪点里一步步画出画面。动手把一段会议纪要拆成分镜，再看一幅画从噪点里浮现。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://2045shane.github.io/ai-demos/2026-10-28-text-to-video.html">
 </head>
 <body>
+<main>
 <div class="wrap">
 <p style="margin:0 0 12px"><a href="index.html" style="color:#ff5252;font-size:14px;text-decoration:none">← 返回展厅</a></p>
 <p class="meta">作者：AI替我说 · 2026-10-28</p>
@@ -94,6 +100,7 @@ footer{margin-top:36px;color:var(--sub);font-size:13px}
 
 <footer>作者：AI替我说 · 2026-10-28 · 本页由 AI 辅助制作，两个实验都是浏览器里的简化模拟，不连接任何 AI 服务，也不上传你输入的文字。原理参考：OpenAI《Video generation models as world simulators》技术报告与 Sora System Card、Remotion 官网（remotion.dev）公开资料。</footer>
 </div>
+</main>
 <script>
 const C={bg:'#0D1B22',card:'#15303A',card2:'#1E4652',cyan:'#19C3D1',light:'#8FE6EE',txt:'#EAF7F8',sub:'#7FA3AA',coral:'#FF7A59'};
 // ---------- 实验一：模板 ----------

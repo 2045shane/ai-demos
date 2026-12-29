@@ -1,0 +1,120 @@
+# Shane的AI奇怪研究
+
+> 把复杂的 AI 概念，变成可以亲手体验的小实验。Shane 的 Independent AI Lab。所有实验都是用规则写的模拟演示，不连接真实大模型，也不收集任何数据。
+
+网站：https://2045shane.github.io/ai-demos/
+作者：Shane
+联系：小红书私信「珊哥爱读书」；https://github.com/2045shane
+
+首页区块顺序：Hero、插件、教学、好玩、新闻、关于、联系我。
+
+## 插件
+
+这些不是教学小实验。公开的在各自的 GitHub 仓库或独立网页；还没公开的不提供下载。
+
+- [GEO 检查器](https://github.com/2045shane/geo-checker): 独立项目，不在本实验室仓库里，也不是教学里的 GEO 小实验。代码和说明在它自己的 GitHub 仓库。
+- [YouTube 公开评论导出](https://github.com/2045shane/social-comments-export): Chrome 扩展：导出 YouTube 公开视频/Shorts 已加载评论为 CSV；可选 BYOK 情绪分析。安装与用法见 GitHub README。
+- [网页表格导出](https://github.com/2045shane/web-table-export): Chrome 扩展：把页面可见表格（含常见后台表格 DOM）导出为 CSV / Excel（.xlsx）；本地每日免费 3 次；无 API key。有问题请联系我：小红书私信「珊哥爱读书」。安装与用法见 GitHub README。
+- [长页存档](https://github.com/2045shane/longpage-archive): 本地优先 Chrome 扩展：网页导出 PNG·PDF·Markdown·ZIP（长图、A4 PDF、Markdown 或离线 ZIP）；无 AI API。安装与用法见 GitHub README。A local-first Chrome extension that exports a full webpage as a PNG, paginated A4 PDF, editable Markdown, or an offline Markdown ZIP with local images.
+- [假职位检测](https://github.com/2045shane/ghost-job-detect): Chrome 扩展：在 LinkedIn 职位页标出可能的假职位/幽灵职位信号；本地每日免费 3 次；无 API key。安装与用法见 GitHub README。
+- [Gmail 附件打包](https://github.com/2045shane/gmail-attach-zip): Chrome 扩展：把当前 Gmail 邮件的附件打成 zip 下载；本地每日免费 3 次；无 API key。安装与用法见 GitHub README。
+- [日历批量改日程](https://github.com/2045shane/gcal-bulk-move): Chrome 扩展：在 Google Calendar 里批量改选中日程的时间；本地每日免费 3 次；无 API key。安装与用法见 GitHub README。
+- [酒店降价追踪](https://github.com/2045shane/hotel-price-watch): Chrome 扩展：在 Booking 酒店页加入追踪并检查是否降价；本地每日免费 3 次；无 API key。请自行核对取消政策与价格条款。安装与用法见 GitHub README。
+- [价格换算成工作小时数](https://github.com/2045shane/work-hours-price): Chrome 扩展：在商品页把价格换成大约多少小时工作；本地每日免费 3 次；无 API key。不做汇率换算，请核对原价。安装与用法见 GitHub README。
+- [面料成分检查](https://github.com/2045shane/fabric-score-check): Chrome 扩展：在 Amazon 商品页读面料成分，标出合成纤维占比和分数；本地每日免费 3 次；无 API key。评分为启发式，请核对原文。安装与用法见 GitHub README。
+- [招聘页查询签证担保](https://github.com/2045shane/employer-ratings-job): Chrome 扩展：在 LinkedIn 职位页查询雇主名称是否在英国 Skilled Worker 担保名册；本地每日免费 3 次；无 API key。这不是雇主评分。安装与用法见 GitHub README。
+- [Vinted 卖家工作台](https://github.com/2045shane/vinted-seller-workbench): Chrome 扩展：读取已登录 Vinted 的衣柜，预览百分比或固定金额改价后逐条写回，并导出 UTF-8 CSV；本地每日成功改价 25 件、CSV 100 行，不索取密码也不上传 cookie。
+- [房产工具](https://github.com/2045shane/property-listing-tools): Chrome 扩展：导出 Rightmove 当前可见房源为 CSV（本地每日最多 20 行），汇总 Zillow 页上已标明成交的对比，并在 homedetails 显示打包的 HUD FY2027 小区域公平市场租金；无网络请求，不作估价。
+- [能否投递](https://github.com/2045shane/remote-from): Chrome 扩展：在 LinkedIn 与 Indeed 职位页对照设置里的所在国家，把当前正文判成可投递、限地区（不含你所在地区）或无法判定，并附匹配证据和独立时区提示；本地每日免费 3 次，无网络请求。
+- [PHI Mask 本地脱敏](https://github.com/2045shane/phi-mask): Chrome 扩展：在本地按类型替换粘贴文本中的姓名、出生日期、SSN、病历号、邮箱、电话、地址和日期（含中文姓名、病历号与大陆手机号），显示计数并可复制；每天免费 3 次，不上传，需人工复核。
+- [AI 聊天导出](https://github.com/2045shane/ai-chat-export): Chrome 扩展：把当前打开的 Grok 或 Gemini 对话导出成 Markdown；可勾选侧栏已显示的多条打成 zip。内容只在浏览器本地读取，不上传。
+- [本地 PDF 涂黑和去密码](https://github.com/2045shane/pdf-local-redact): Chrome 扩展：PDF 只在本机处理。可用已知打开密码导出无密码副本；涂黑会从内容流删除选区文字/图片/矢量后再盖黑块。
+- [图片转矢量图](https://2045shane.github.io/image-vectorize/): 浏览器本地把 PNG / JPG 转成 SVG。图片不上传，不需要账号；更适合 logo、图标等高对比图片。
+- [出游记账](https://2045shane.github.io/travel-ledger/): 本地网页账本：按行程记谁垫了、谁参与、每人该摊多少。数据只在本机浏览器，可导出 JSON 备份。
+- 语言学习: 本机学习工具：导入 YouTube 或本地视频，边看边出中文译文，也可点词收藏。这一版还没有公开，页面上不提供下载。 联系我：小红书私信「珊哥爱读书」
+- AI研究: 浏览器扩展。这一版还没有公开，页面上不提供下载。 联系我：小红书私信「珊哥爱读书」
+
+## 教学
+
+- [AI 是怎么“说话”的？温度小实验](https://2045shane.github.io/ai-demos/2026-10-19-llm-temperature.html): 温度是控制大模型按概率挑选下一个词时有多“随机”的参数：温度越低回答越保守稳定，越高越多样，也越容易跑偏。
+- [AI 也会被“骗”？提示注入小实验](https://2045shane.github.io/ai-demos/2026-10-20-prompt-injection.html): 提示注入是把恶意指令藏进网页、邮件或文件里，让读取这些内容的 AI 把它当成命令去执行的一种攻击方式。
+- [AI 智能体是个啥？想→做→看 小实验](https://2045shane.github.io/ai-demos/2026-10-21-ai-agent.html): AI 智能体是让大模型在“想 → 做 → 看”的循环里自己调用工具、根据结果决定下一步，直到完成任务的程序。
+- [上下文窗口是什么？AI 为什么聊着聊着就忘了](https://2045shane.github.io/ai-demos/2026-10-22-context-window.html): 上下文窗口是大模型一次能看到并参考的全部内容上限，用 token 计量。拖动窗口大小，亲手看看 AI 为什么会忘掉开头说过的话。
+- [RAG 检索增强生成是什么？AI 的「开卷考试」](https://2045shane.github.io/ai-demos/2026-10-23-retrieval-augmented-generation.html): RAG（检索增强生成）让大模型先从指定资料库里找出相关段落，再照着资料回答并标出处。切换闭卷/开卷、改一改资料，亲手看看 AI 怎么翻书答题。
+- [GEO 生成式引擎优化：网页怎样才会被 AI 引用？](https://2045shane.github.io/ai-demos/2026-10-24-generative-engine-optimization.html): GEO（生成式引擎优化）是让网页内容更容易被 AI 搜索读懂、摘录并标为引用来源的写作和发布方法。动手给一段网页做 GEO 改造，看 AI 回答怎么变。
+- [AI 视频翻译配音是怎么做的？](https://2045shane.github.io/ai-demos/2026-10-25-ai-video-dubbing.html): AI 视频翻译配音是先分离人声，再用语音识别把话转成带时间轴的文字，翻译后用语音合成读出来并对齐时长的一条流水线。动手走一遍流程，看噪音和语速怎么影响结果。
+- [对话压缩（Compaction）是什么？长对话交接摘要](https://2045shane.github.io/ai-demos/2026-10-26-context-compaction.html): 对话压缩是把越来越长的聊天记录总结成交接摘要、替换旧消息，让 AI 在新的上下文里接着工作的方法。动手调压缩力度，看摘要留下了什么、丢了什么。
+- [AI 内容标识：明标给人看，暗标给机器查](https://2045shane.github.io/ai-demos/2026-10-27-ai-content-labeling.html): 截图、裁剪、压缩一张 AI 图，看角标、元数据、隐形水印哪层先丢；再模拟发布看平台怎么提示
+- [文字怎么变成视频？两条路一次看懂](https://2045shane.github.io/ai-demos/2026-10-28-text-to-video.html): 文字转视频有两条路：模板路线把文字套进做好的版式逐帧渲染，生成路线用扩散模型从噪点里一步步画出画面。
+- [AI 聊天记录怎么导出？](https://2045shane.github.io/ai-demos/2026-10-29-ai-chat-export.html): AI 聊天记录存在账号里，导出就是把它下载一份到自己电脑。动手把同一段对话切换成 JSON、Markdown、网页三种样子，并模拟删除后只剩归档。
+- [AI「深度思考」是什么？推理模型先想再答](https://2045shane.github.io/ai-demos/2026-10-30-reasoning-models.html): 深度思考（推理模型）就是让 AI 回答前先写一段思考草稿：拆小步、验算、换思路；难题更准，但更慢、更费 token。
+- [AI 图生图「重绘强度」是什么？](https://2045shane.github.io/ai-demos/2026-10-31-image-to-image-strength.html): 重绘强度是 AI 图生图里决定改动多少的参数：先给原图加噪点，再按文字描述去噪重画，强度越高原图线索越少、越不像原图。
+- [AI 怎么看懂图片？把图切成小方块来读](https://2045shane.github.io/ai-demos/2026-11-01-how-ai-sees-images.html): 多模态 AI 看图时，先把图片缩放，再切成固定大小的小方块，每块转成一串数字，像文字 token 一样和问题一起读。
+- [大模型量化是什么？把数字存粗一点](https://2045shane.github.io/ai-demos/2026-11-02-model-quantization.html): 量化是把大模型的参数用更少的位数存储，比如从 16 位压到 4 位，权重体积约变为四分之一。
+- [向量（Embedding）是什么？AI 怎么按意思搜东西](https://2045shane.github.io/ai-demos/2026-11-03-text-embeddings.html): 向量（Embedding）是把一句话变成一长串数字，意思越像数字越接近。对比按字面搜和按意思搜，看意思地图。
+- [AI 怎么把文字切成 token？BPE 合并小实验](https://2045shane.github.io/ai-demos/2026-11-05-ai-tokenization.html): Token 是大模型读写文字的基本单位，主流切法 BPE 反复把最常挨着的两块合成一块，所以字数不等于 token 数。
+- [系统提示词是什么？同一问题三种人设对照](https://2045shane.github.io/ai-demos/2026-11-06-system-prompt.html): 系统提示词是对话开始前给模型的站立说明书：角色、语气、规则、输出格式。同一用户问题换人设，回答气质会完全不同。
+- [工具调用是什么？同一问题开关工具对照](https://2045shane.github.io/ai-demos/2026-11-07-function-calling.html): 工具调用（Function Calling）是模型向应用发出请求的机制：模型不自己执行，应用执行工具后再把结果送回模型。
+- [MCP 模型上下文协议：AI 应用接工具的统一插头](https://2045shane.github.io/ai-demos/2026-11-08-model-context-protocol.html): MCP（Model Context Protocol）是让 AI 应用用同一套约定去接外部工具和数据源的开放协议，像统一的插头。
+- [机器翻译为什么不是查词典](https://2045shane.github.io/ai-demos/2026-11-09-machine-translation-context.html): 机器翻译不是逐词查词典：它先读完整句话，再根据上下文挑选词义，所以同一个英文词在不同句子里会翻成不同意思。
+- [混合专家 MoE：路由器怎么给每个词派专家](https://2045shane.github.io/ai-demos/2026-11-10-mixture-of-experts.html): 混合专家（MoE）是一个大模型里住着多个专家网络：路由器给每个词打分，只叫醒最对口的几个专家干活，其他人休息。
+- [AI 幻觉：一本正经地编](https://2045shane.github.io/ai-demos/2026-11-11-ai-hallucination.html): AI 幻觉，就是大模型一本正经地编出看似合理、实则错误的内容，它只求「说得像」不求「说得对」，目前无法彻底消除。
+- [PDF 涂黑≠删除：黑块扒一扒](https://2045shane.github.io/ai-demos/2026-11-12-pdf-redaction.html): 盖住不等于删掉：许多 PDF「涂黑」只是盖了一层黑块，底下文字还能被复制或提取出来。
+- [温度滑块：AI 说话有多随性](https://2045shane.github.io/ai-demos/2026-11-13-ai-temperature.html): 温度是控制大模型回答随机性的参数，范围大约 0 到 2：越低回答越固定，越高越发散。
+- [top-p 圈词：概率预算怎么用](https://2045shane.github.io/ai-demos/2026-11-14-top-p.html): top-p（核采样）是 AI 选词的「概率预算」：候选词按概率从高到低累加到 p 就停，只在圈里掷骰子，p 越小越稳。
+- [RAG 开卷考试：先翻书再答题](https://2045shane.github.io/ai-demos/2026-11-15-rag.html): RAG（检索增强生成）指大模型回答前，先从资料库检索相关片段，再交给模型作答，像开卷考试。
+- [注意力机制：AI 读句子时眼睛在看谁](https://2045shane.github.io/ai-demos/2026-11-16-attention.html): 注意力机制让每个词带上查询、键、值，互相打分后再加权混合，算出句子里谁和谁关系近。
+- [KV 缓存：AI 的草稿本有多厚](https://2045shane.github.io/ai-demos/2026-11-17-kv-cache.html): KV 缓存是大模型写字时的草稿本：每个词算好的键值先存起来，新词只算自己那份，不用把旧词全重算一遍。
+- [RLHF：AI 是怎么学会说人话的](https://2045shane.github.io/ai-demos/2026-11-18-rlhf.html): RLHF（人类反馈强化学习）用三步让模型更像人话：人类示范、给回答排序训练打分器、再按分数反复练习。
+- [思维链：让 AI 先想再答](https://2045shane.github.io/ai-demos/2026-11-19-chain-of-thought.html): 思维链是让 AI 先把推理过程一步步写出来再给答案的方法：给带步骤的例题，或只加一句「一步一步想」。
+- [扩散模型：从雪花里洗出一张图](https://2045shane.github.io/ai-demos/2026-11-20-diffusion-model.html): 扩散模型从一团噪点开始，一步步按提示词去噪，画面逐渐浮现；拖动滑块就能亲手「洗」出一张图。
+- [AI 跑分：分数越高就越厉害？](https://2045shane.github.io/ai-demos/2026-11-21-ai-benchmark.html): 基准测试分数会被「泄题」抬高：模型提前见过考题时分数会虚高，换个问法可能立刻翻车。
+- [声音克隆：几秒录音能复制音色吗](https://2045shane.github.io/ai-demos/2026-11-22-voice-cloning.html): 录音越长，AI 拿到的音色信息越多；克隆用短音频拟合说话人特征，再合成新句子。
+- [微调：同一个 AI，为啥越用越像你](https://2045shane.github.io/ai-demos/2026-11-23-fine-tuning.html): 微调是用你的示例继续训练模型，让口吻、格式或领域知识更贴近你的用法；例子越多通常越稳。
+- [提示词工程：换个问法，答案差多少](https://2045shane.github.io/ai-demos/2026-11-24-prompt-engineering.html): 提示词写得越清楚，模型越容易答对：角色、约束、示例和输出格式，都能把回答靠谱度往上推。
+- [DPO：教 AI 说人话少走弯路](https://2045shane.github.io/ai-demos/2026-11-25-dpo.html): DPO（直接偏好优化）用「更好/更差」成对回答直接更新模型，少掉单独训练奖励模型的那一步。
+- [预训练：AI 是怎么读书学会语言的](https://2045shane.github.io/ai-demos/2026-11-26-pretraining.html): 预训练是大模型上岗前的通识课：用海量文字做猜下一个词的填空题，练出语言规律与常识。
+- [智能体：AI 怎么自己动手干活](https://2045shane.github.io/ai-demos/2026-11-27-ai-agent.html): 智能体是会自己动手干活的 AI：给它一个目标，它自己拆步骤、挑工具、看结果、再调整，直到办完。
+- [知识蒸馏：大模型瘦身，本事怎么留](https://2045shane.github.io/ai-demos/2026-11-28-knowledge-distillation.html): 知识蒸馏让小模型模仿大模型的输出分布；温度旋钮能把老师「不太肯定」的细节也露出来给学生学。
+- [Humanity's First Exam：换个问法就翻车？](https://2045shane.github.io/ai-demos/2026-11-29-humanitys-first-exam.html): 高分基准也可能经不起变体：只换数字排法或混进无关项，模型就可能答错——考的是泛化，不是背题。
+- [上下文窗口：重要信息放哪儿记得最牢](https://2045shane.github.io/ai-demos/2026-11-30-context-window.html): 上下文窗口是模型一次能看到的内容上限；同样的重要信息放在开头、中间或结尾，被记住的概率不一样。
+- [多智能体辩论：吵一架，答案更靠谱？](https://2045shane.github.io/ai-demos/2026-12-01-multi-agent-debate.html): 多个智能体各自作答再互相挑错，有时能纠正单人幻觉；也不是万能，共识仍可能一起错。
+- [CAG 还是 RAG？给 AI 喂知识的两种办法](https://2045shane.github.io/ai-demos/2026-12-02-cag-vs-rag.html): CAG 把资料预先塞进上下文「背全本」，RAG 是答题时再检索「现翻书」；场景不同，合适的办法也不同。
+- [AI 记忆：换个窗口还记得你吗](https://2045shane.github.io/ai-demos/2026-12-03-ai-memory.html): AI 的「记忆」可以是短纸条、对话摘要或关系图；不同结构适合不同场景，换窗口后哪些还在取决于怎么存。
+- [AI 没眼睛，怎么会看图](https://2045shane.github.io/ai-demos/2026-12-04-how-ai-sees.html): AI 看图先切块：视觉编码器把图切成小块再变成向量，再和文字对齐到同一张意思地图上。
+- [强化学习：没人教，靠试错学会](https://2045shane.github.io/ai-demos/2026-12-05-reinforcement-learning.html): 强化学习让智能体在环境里试错：做对加分、做错扣分，试多了就记住好招；奖励定错也会学歪。
+- [AI 视频生成：从噪点里「洗」出一段片](https://2045shane.github.io/ai-demos/2026-12-06-video-generation.html): 视频生成把扩散模型加上时间轴：压成时空小块、按提示去噪，再解码成连贯画面；难在时间不闪、物理别翻车。
+- [词向量：AI 不识字，却会算词语](https://2045shane.github.io/ai-demos/2026-12-07-word-embeddings.html): 词向量把每个词变成一串数字，意思越像离得越近，方向还能做加减法；是检索、推荐和 RAG 的地基。
+- [混合专家 MoE：560B 只用 25B 干活](https://2045shane.github.io/ai-demos/2026-12-08-mixture-of-experts.html): MoE 是一个专家团加分诊台：每句话只叫醒几个最对口的专家，所以总参数很大、每次实际计算可以小很多。
+- [多模态 AI：不止会读字，还会看会听](https://2045shane.github.io/ai-demos/2026-12-09-multimodal-ai.html): 多模态不是拼了几个模型，而是把图、文、声翻成同一种向量语言，放在同一张意思地图上一起推理。
+
+## 好玩
+
+- [你的职业还剩几年？AI 替代倒计时](https://2045shane.github.io/ai-demos/job-countdown/): 挑一个常见职业，看浏览器里算出的倒计时，也可以截一张竖卡。这是一份估计，拿来好奇看看就好。
+
+## 新闻
+
+每天从这些站点看信息差。点进去会打开外站。
+
+- [Reddit](https://www.reddit.com): 社区讨论与趋势信号。
+- [Hacker News](https://news.ycombinator.com): 极客与创业技术头条。
+- [Product Hunt](https://www.producthunt.com): 新产品发布与发现。
+- [GitHub Trending](https://github.com/trending): 开源仓库热度榜。
+- [Indie Hackers](https://www.indiehackers.com): 独立开发者故事与变现。
+- [Substack](https://substack.com): 长文 newsletter 信息源。
+- [LinkedIn](https://www.linkedin.com): 职业圈动态与行业讨论。
+- [Threads](https://www.threads.com): 轻量公开短帖流。
+- [Telegram](https://telegram.org): 频道/群组信息聚合入口。
+- [arXiv](https://arxiv.org): 预印本论文。
+- [Google Scholar](https://scholar.google.com): 学术检索。
+- [Lobsters](https://lobste.rs): 技术社区精选链接。
+- [DEV Community](https://dev.to): 开发者文章与教程。
+- [Stack Overflow](https://stackoverflow.com): 编程问答。
+- [Medium](https://medium.com): 泛主题长文。
+- [Hugging Face](https://huggingface.co/): 模型、数据集与论文的 AI 枢纽。
+
+## 发现文件
+
+- [robots.txt](https://2045shane.github.io/ai-demos/robots.txt)
+- [sitemap.xml](https://2045shane.github.io/ai-demos/sitemap.xml)
+- [llms.txt](https://2045shane.github.io/ai-demos/llms.txt)

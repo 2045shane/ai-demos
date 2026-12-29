@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>top-p 圈词实验室 · AI替我说</title>
+<meta name="description" content="top-p（核采样）是 AI 选词的「概率预算」：候选词按概率从高到低累加到 p 就停，只在圈里掷骰子，p 越小越稳。">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
 body{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;background:#F7F2FA;color:#241533;padding:28px 20px 60px;}
@@ -50,8 +51,17 @@ footer b{color:#CE93D8;}
 footer .q2{margin-top:10px;color:#fff;font-weight:900;font-size:17px;}
 .note{font-size:13px;color:#9A8AA8;text-align:center;margin-top:18px;line-height:1.6;}
 </style>
+<link rel="canonical" href="https://2045shane.github.io/ai-demos/2026-11-14-top-p.html">
+<meta property="og:title" content="top-p 圈词实验室 · AI替我说">
+<meta property="og:description" content="top-p（核采样）是 AI 选词的「概率预算」：候选词按概率从高到低累加到 p 就停，只在圈里掷骰子，p 越小越稳。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://2045shane.github.io/ai-demos/2026-11-14-top-p.html">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":["LearningResource","Article"],"name":"top-p 圈词实验室 ⭕","headline":"top-p 圈词实验室 ⭕","description":"top-p（核采样）是 AI 选词的「概率预算」：候选词按概率从高到低累加到 p 就停，只在圈里掷骰子，p 越小越稳。","url":"https://2045shane.github.io/ai-demos/2026-11-14-top-p.html","inLanguage":"zh-CN","learningResourceType":"互动小实验","author":{"@type":"Person","name":"AI替我说"},"isPartOf":{"@type":"WebSite","name":"Shane的AI奇怪研究","url":"https://2045shane.github.io/ai-demos/"},"mainEntityOfPage":"https://2045shane.github.io/ai-demos/2026-11-14-top-p.html","datePublished":"2026-11-14"}
+</script>
 </head>
 <body>
+<main>
 <div class="wrap">
 <header>
 <span class="tag">🎯 AI替我说 · 互动小实验</span>
@@ -115,7 +125,7 @@ footer .q2{margin-top:10px;color:#fff;font-weight:900;font-size:17px;}
 </footer>
 <p class="note">本页由 AI 辅助制作 · 概率数字为示意 · 原理参考 Holtzman 等 2020 年论文及 OpenAI 公开文档</p>
 </div>
-
+</main>
 <script>
 const SCENES = {
   A: {sentence: "今天天气真 ___", words: [["好",40],["不错",30],["糟糕",15],["晴朗",8],["诡异",4],["其他",3]]},

@@ -7,7 +7,7 @@
 <meta name="description" content="重绘强度是 AI 图生图里决定改动多少的参数：先给原图加噪点，再按文字描述去噪重画，强度越高原图线索越少、越不像原图。拖动滑块看效果，对比整张重画和局部重绘。">
 <meta name="author" content="AI替我说">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"AI 图生图「重绘强度」是什么？为什么改完图不像了","author":{"@type":"Person","name":"AI替我说"},"datePublished":"2026-10-31","inLanguage":"zh-CN","about":"Image-to-image diffusion: denoising strength, adding noise then denoising with a prompt, inpainting, why identity details drift"}
+{"@context":"https://schema.org","@type":["LearningResource","Article"],"name":"AI 图生图「重绘强度」是什么？为什么改完图不像了","headline":"AI 图生图「重绘强度」是什么？为什么改完图不像了","description":"重绘强度是 AI 图生图里决定改动多少的参数：先给原图加噪点，再按文字描述去噪重画，强度越高原图线索越少、越不像原图。拖动滑块看效果，对比整张重画和局部重绘。","url":"https://2045shane.github.io/ai-demos/2026-10-31-image-to-image-strength.html","inLanguage":"zh-CN","learningResourceType":"互动小实验","author":{"@type":"Person","name":"AI替我说"},"isPartOf":{"@type":"WebSite","name":"Shane的AI奇怪研究","url":"https://2045shane.github.io/ai-demos/"},"mainEntityOfPage":"https://2045shane.github.io/ai-demos/2026-10-31-image-to-image-strength.html","datePublished":"2026-10-31","about":"Image-to-image diffusion: denoising strength, adding noise then denoising with a prompt, inpainting, why identity details drift"}
 </script>
 <style>
 :root{--bg:#F0FAF5;--card:#FFFFFF;--pale:#DDF4EA;--em:#12946B;--light:#8ED9BC;--deep:#0A3D2E;--sub:#5E7D72;--ber:#D63A5A;--berp:#FCE4E9;}
@@ -38,8 +38,14 @@ input[type=range]{width:100%;accent-color:var(--em)}
 ul{padding-left:20px}
 .end{background:var(--berp);border-radius:16px;padding:16px 18px;font-weight:700;color:var(--ber);margin-top:26px}
 </style>
+<link rel="canonical" href="https://2045shane.github.io/ai-demos/2026-10-31-image-to-image-strength.html">
+<meta property="og:title" content="AI 图生图「重绘强度」是什么？为什么改完图不像了 | 互动小实验 | AI替我说">
+<meta property="og:description" content="重绘强度是 AI 图生图里决定改动多少的参数：先给原图加噪点，再按文字描述去噪重画，强度越高原图线索越少、越不像原图。拖动滑块看效果，对比整张重画和局部重绘。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://2045shane.github.io/ai-demos/2026-10-31-image-to-image-strength.html">
 </head>
 <body>
+<main>
 <div class="wrap">
 <h1>AI 改完图不像了？<br>图生图「重绘强度」互动小实验</h1>
 <div class="meta">作者：AI替我说 · 2026-10-31</div>
@@ -89,7 +95,7 @@ ul{padding-left:20px}
 <div class="end">一句话总结：想像原图，强度调低；想大变样，才往高调。你最舍不得被 AI 改掉的，是照片里的哪个细节？</div>
 <p class="small">参考：Hugging Face Diffusers 文档《Image-to-image》中关于 strength 参数的说明。本页由 AI 辅助制作，图像为示意模拟。</p>
 </div>
-
+</main>
 <script>
 const C={deep:"#0A3D2E",em:"#12946B",light:"#8ED9BC",sub:"#5E7D72",ber:"#D63A5A",pale:"#DDF4EA"};
 let mode="whole";

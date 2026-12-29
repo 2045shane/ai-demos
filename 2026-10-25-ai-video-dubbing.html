@@ -7,7 +7,7 @@
 <meta name="description" content="AI 视频翻译配音是先分离人声，再用语音识别把话转成带时间轴的文字，翻译后用语音合成读出来并对齐时长的一条流水线。动手走一遍流程，看噪音和语速怎么影响结果。">
 <meta name="author" content="AI替我说">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"AI 视频翻译配音是怎么做的？","author":{"@type":"Person","name":"AI替我说"},"datePublished":"2026-10-25","inLanguage":"zh-CN","about":"AI video dubbing: speech recognition, machine translation, text-to-speech"}
+{"@context":"https://schema.org","@type":["LearningResource","Article"],"name":"AI 视频翻译配音是怎么做的？","headline":"AI 视频翻译配音是怎么做的？","description":"AI 视频翻译配音是先分离人声，再用语音识别把话转成带时间轴的文字，翻译后用语音合成读出来并对齐时长的一条流水线。动手走一遍流程，看噪音和语速怎么影响结果。","url":"https://2045shane.github.io/ai-demos/2026-10-25-ai-video-dubbing.html","inLanguage":"zh-CN","learningResourceType":"互动小实验","author":{"@type":"Person","name":"AI替我说"},"isPartOf":{"@type":"WebSite","name":"Shane的AI奇怪研究","url":"https://2045shane.github.io/ai-demos/"},"mainEntityOfPage":"https://2045shane.github.io/ai-demos/2026-10-25-ai-video-dubbing.html","datePublished":"2026-10-25","about":"AI video dubbing: speech recognition, machine translation, text-to-speech"}
 </script>
 <style>
 :root{--bg:#FFF8E1;--ink:#2B2A26;--acc:#B88600;--mus:#F0B400;--light:#F5D565;--pale:#FCEFC2;--sub:#857D66;--blue:#2747C9;}
@@ -41,8 +41,14 @@ button.alt{background:var(--pale);color:var(--ink)}
 .tag.over{background:var(--blue);color:#fff}
 footer{margin-top:36px;color:var(--sub);font-size:13px}
 </style>
+<link rel="canonical" href="https://2045shane.github.io/ai-demos/2026-10-25-ai-video-dubbing.html">
+<meta property="og:title" content="AI 视频翻译配音是怎么做的？语音识别、翻译、语音合成互动小实验 | AI替我说">
+<meta property="og:description" content="AI 视频翻译配音是先分离人声，再用语音识别把话转成带时间轴的文字，翻译后用语音合成读出来并对齐时长的一条流水线。动手走一遍流程，看噪音和语速怎么影响结果。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://2045shane.github.io/ai-demos/2026-10-25-ai-video-dubbing.html">
 </head>
 <body>
+<main>
 <div class="wrap">
 <p style="margin:0 0 12px"><a href="index.html" style="color:#ff5252;font-size:14px;text-decoration:none">← 返回展厅</a></p>
 <p class="meta">作者：AI替我说 · 2026-10-25</p>
@@ -83,6 +89,7 @@ footer{margin-top:36px;color:var(--sub);font-size:13px}
 <p>思考一下：当每个视频都能被一键配成你的母语，你还会想听原声吗？</p>
 </footer>
 </div>
+</main>
 <script>
 const SEG=[
  {t:[0.0,2.6],en:"Coffee was first brewed in Yemen.",enNoise:"Coffee was first <span class='err'>grown</span> in Yemen.",zh:"咖啡最早是在也门被冲煮饮用的。",zhS:"咖啡最早在也门冲着喝。",zhN:"咖啡最早是在也门<span class='err'>种植</span>的。",zhNS:"咖啡最早在也门<span class='err'>种植</span>。"},

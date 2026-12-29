@@ -7,7 +7,7 @@
 <meta name="description" content="深度思考（推理模型）就是让 AI 回答前先写一段思考草稿：拆小步、验算、换思路；难题更准，但更慢、更费 token。动手切换秒答和深度思考，判断哪些任务值得开。">
 <meta name="author" content="AI替我说">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"AI「深度思考」是什么？推理模型先想再答","author":{"@type":"Person","name":"AI替我说"},"datePublished":"2026-10-30","inLanguage":"zh-CN","about":"Reasoning models and chain-of-thought: thinking before answering, reasoning tokens cost, when to use, CoT faithfulness"}
+{"@context":"https://schema.org","@type":["LearningResource","Article"],"name":"AI「深度思考」是什么？推理模型先想再答","headline":"AI「深度思考」是什么？推理模型先想再答","description":"深度思考（推理模型）就是让 AI 回答前先写一段思考草稿：拆小步、验算、换思路；难题更准，但更慢、更费 token。动手切换秒答和深度思考，判断哪些任务值得开。","url":"https://2045shane.github.io/ai-demos/2026-10-30-reasoning-models.html","inLanguage":"zh-CN","learningResourceType":"互动小实验","author":{"@type":"Person","name":"AI替我说"},"isPartOf":{"@type":"WebSite","name":"Shane的AI奇怪研究","url":"https://2045shane.github.io/ai-demos/"},"mainEntityOfPage":"https://2045shane.github.io/ai-demos/2026-10-30-reasoning-models.html","datePublished":"2026-10-30","about":"Reasoning models and chain-of-thought: thinking before answering, reasoning tokens cost, when to use, CoT faithfulness"}
 </script>
 <style>
 :root{--bg:#F1F4FF;--card:#FFFFFF;--pale:#DDE4FF;--cob:#2443D6;--light:#9DAEF5;--deep:#101A5C;--sub:#646C94;--apr:#F08018;--aprp:#FFECD9;}
@@ -44,8 +44,14 @@ input[type=range]{width:100%}
 ul{padding-left:20px}
 .end{background:var(--aprp);border-radius:16px;padding:16px 18px;font-weight:700;color:var(--apr);margin-top:26px}
 </style>
+<link rel="canonical" href="https://2045shane.github.io/ai-demos/2026-10-30-reasoning-models.html">
+<meta property="og:title" content="AI「深度思考」是什么？推理模型先想再答互动小实验 | AI替我说">
+<meta property="og:description" content="深度思考（推理模型）就是让 AI 回答前先写一段思考草稿：拆小步、验算、换思路；难题更准，但更慢、更费 token。动手切换秒答和深度思考，判断哪些任务值得开。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://2045shane.github.io/ai-demos/2026-10-30-reasoning-models.html">
 </head>
 <body>
+<main>
 <div class="wrap">
 <h1>AI「深度思考」是什么？<br>推理模型为什么要先想再答</h1>
 <div class="meta">作者：AI替我说 · 2026-10-30 · 网页为简化模拟（示意），不调用任何真实 AI</div>
@@ -94,6 +100,7 @@ ul{padding-left:20px}
 
 <div class="end">一句话总结：难题让 AI 先打草稿，简单题直接问就好。想一想：你最常问 AI 的那类问题，属于哪一种？</div>
 </div>
+</main>
 <script>
 const Q=[
 {name:"球拍和球",q:"球拍和球一共 1.1 元，球拍比球贵 1 元，球多少钱？",fast:"0.1 元",slow:"0.05 元",
